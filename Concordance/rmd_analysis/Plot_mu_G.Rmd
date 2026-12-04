@@ -1,0 +1,315 @@
+---
+title: 'Plot log-Flux Quantiles'
+author: 'Soham Das'
+date: '2026-04-30'
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+# Plots boxplots of integrals and mu_G
+# Shows target-wise grouping in G_effect
+knitr::opts_chunk$set(echo = TRUE, fig.height = 10, fig.width = 8)
+```
+
+```{r user_settings, message=FALSE, echo=FALSE, warning=FALSE}
+sources_to_delete <- c()
+instruments_to_delete <- c()
+selected_model <- '3C-st'
+cutoff_choice_per_chain <- 25000
+thin_choice <- 1
+
+main_loc <- '~/Concordance'
+```
+```{r load_libraries, echo=FALSE, warning=FALSE, message=FALSE}
+library(rstan)
+library(reshape2)
+library(gridExtra)
+library(ggplot2)
+options(mc.cores = parallel::detectCores())
+rstan_options(auto_write = TRUE)
+rstan_options(threads_per_chain = 1)
+Sys.setenv(R_MAX_VSIZE = '32GB')
+
+data_loc <- paste0(main_loc, '/realData')
+sim_loc <- paste0(main_loc, '/simulations')
+```
+```{r get_params, warning=FALSE, message=FALSE, echo=F, eval=T}
+get_stan_params <- function(fit){
+  n_warmup <<- fit@sim$warmup
+  n_chain <<- fit@sim$chains
+  n_iter <<- fit@sim$iter
+  n_thin <<- fit@sim$thin
+  n_sim <<- (fit@sim$n_save[1] - n_warmup) * n_chain
+  n_sim_per_chain <<- n_sim / n_chain
+  warmup_per_chain <<- n_warmup / n_thin
+  draws <<- rstan::extract(fit, permuted = FALSE, inc_warmup = FALSE)
+  #warmup_only <<- draws[1:warmup_per_chain, , , drop = FALSE]
+  sampling_per_chain <<- dim(draws)[1] - warmup_per_chain
+  sampling_only <<- draws[(warmup_per_chain+1):dim(draws)[1], , , drop = FALSE]
+  select_sample <- seq(1, cutoff_choice_per_chain, by=thin_choice)
+  params <<- sampling_only[select_sample,,]
+  params <<- apply(params, 3, as.vector)
+}
+
+colors <- viridis::viridis(n = 1, option = 'viridis')
+setwd(sim_loc)
+model_file <- paste0('Sim_model_',selected_model,'.rds')
+fit <- readRDS(model_file)
+get_stan_params(fit)
+colnames(params) <- fit@sim$fnames_oi
+cat('Warmup per chain: ',n_warmup,'\n', sep='')
+cat('Number of chains: ',n_chain,'\n', sep='')
+cat('Samples included per chain: ',
+    round(cutoff_choice_per_chain/thin_choice,0),'\n', sep='')
+cat('Total samples included: ',
+    round(cutoff_choice_per_chain/thin_choice*n_chain,0),'\n\n', sep='')
+```
+
+## Loading data
+
+```{r load_data, warning=FALSE, echo=FALSE}
+setwd(data_loc)
+instrument_all <- c('PN', 'MOS1', 'MOS2', 'RGS1', 'RGS2', 'HRCS.LEG',
+                    'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG')
+instrument <- instrument_all[!(instrument_all %in% instruments_to_delete)]
+I <- length(instrument)
+I_delete <- which(instrument_all %in% instruments_to_delete)
+tau_matrix <- read.csv('Tau_Matrix_May24.csv', header = T, row.names = 1)
+tau_modified <- tau_matrix[2:11,1:10]
+row.names(tau_modified) <- instrument_all
+if(length(I_delete)>0){
+  tau_modified <- tau_modified[-I_delete,]
+}
+
+filenames <- c('Bandpass015033','Bandpass033054','Bandpass054080',
+               'Bandpass080120','Bandpass120150','Bandpass150182',
+               'Bandpass182220','Bandpass220350','Bandpass350550',
+               'Bandpass550100')
+P <- length(filenames)
+
+source_to_gti <- read.table('gti_target.txt', header = T)
+source_to_gti <- subset(source_to_gti, !(Source %in% sources_to_delete))
+source <- unique(source_to_gti$Source)
+S <- length(source)
+targets <- unique(source_to_gti$Target)
+Tg <- length(targets)
+
+filenames_data <- paste0(filenames, '.txt')
+filenames_uncertainty <- paste0(filenames, '_uncertainty.txt')
+data_table <- NULL
+uncertainty <- array(0, dim = c(I,S,P))
+for(p in 1:P){
+  Dat <- read.table(filenames_data[p], header = T, row.names = 1)
+  colnames(Dat) <- instrument_all
+  uncertainty_table <- read.table(filenames_uncertainty[p], header = T, row.names = 1)
+  if(length(I_delete)>0){
+    Dat <- Dat[,-I_delete]
+    uncertainty_table <- uncertainty_table[,-I_delete]
+  }
+  if(length(sources_to_delete)>0){
+    uncertainty_table <- uncertainty_table[-which(
+      row.names(uncertainty_table) %in% sources_to_delete),]
+  }
+  Dat <- Dat * (uncertainty_table > 0)
+  Dat_new <- melt(as.matrix(Dat), varnames = c('Source','Instrument'),
+                  value.name = 'Photon')
+  Dat_new <- Dat_new[which(Dat_new$Photon > 0),]
+  Dat_new <- cbind(Dat_new, rep(p, nrow(Dat_new)))
+  Dat_new <- Dat_new[,c(2,1,4,3)]
+  data_table <- rbind(data_table, Dat_new)
+  uncertainty[,,p] <- t(as.matrix(uncertainty_table))
+}
+colnames(data_table) <- c('Instrument', 'Source', 'Passband', 'Photon')
+data_table$log_Photon <- log10(data_table$Photon)
+uncertainty <- apply(uncertainty, 1, 
+                     function(x) median(x[x != 0 & !is.na(x)]))
+```
+
+# Preprocessing
+
+```{r preprocessing-1, echo=FALSE}
+passbands <- c('0.15-0.33', '33-54', '54-80', '80-120', '120-150',
+               '150-182', '182-220', '220-350', '350-550',
+               '550-1000')
+lower_bounds <- c(0.15,0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50)
+upper_bounds <- c(0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50,10.0)
+I_unique <- unique(data_table$Instrument)
+S_unique <- unique(data_table$Source)
+P_unique <- c(1:length(passbands))
+N <- length(data_table$log_Photon)
+
+for(i in 1:I){
+  for(p in 1:P){
+    if(is.na(tau_modified[i,p])){
+      data_table <- subset(data_table, 
+                            Instrument != instrument[i] | Passband != p)
+    }
+  }
+}
+print(dim(data_table))
+IP_table <- table(data_table$Instrument, data_table$Passband)
+tau_modified[IP_table == 0] = NA
+SP_table <- table(data_table$Source, data_table$Passband)
+```
+```{r preprocessing-2, echo=FALSE}
+I_index <- NULL
+S_index <- NULL
+IP_index <- NULL
+SP_index <- NULL
+P_index <- as.integer(factor(data_table$Passband))
+N <- nrow(data_table)
+for(n in c(1:nrow(data_table))){
+  I_index <- c(I_index, which(instrument == as.character(data_table$Instrument[n])))
+  S_index <- c(S_index, which(source == as.character(data_table$Source[n])))
+  rank <- (I_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(IP_table)))[1:rank]
+  IP_index <- c(IP_index, sum(temp!=0))
+  rank <- (S_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+  SP_index <- c(SP_index, sum(temp!=0))
+}
+tau_sq <- (as.matrix(tau_modified)/100)^2
+tau_vectorized <- as.vector(t(tau_sq))
+Sigma <- tau_vectorized[!is.na(tau_vectorized)]
+IP <- max(IP_index)
+SP <- max(SP_index)
+SP2P_map <- sapply(1:SP, FUN=function(sp){unique(P_index[which(SP_index == sp)])})
+SP2S_map <- sapply(1:SP, FUN=function(sp){unique(S_index[which(SP_index == sp)])})
+S2T_map <- sapply(1:S, FUN = function(x){which(targets == source_to_gti[x,2])})
+y <- data_table$log_Photon
+```
+
+# Section 1: Intensity (integral) by target
+
+```{r target-1, echo=FALSE, eval=F}
+M <- dim(params)[1]
+integral <- array(NA, dim=c(Tg,P,M))
+for(t in 1:Tg){
+  for(p in 1:P){
+    integral[t,p,] <- params[,paste0('integral[',t,',',p,']')]
+  }
+}
+```
+```{r target-2, echo=FALSE, eval=F}
+plot_boxplot <- function(slice_index, M, show_legend = TRUE, y_limits = NULL) {
+  values <- as.vector(integral[slice_index, , ])
+  pbands <- rep(1:P, times = M)
+  models <- rep(rep(selected_model, each = P), times = M)
+  
+  df <- data.frame(
+    Passband = factor(pbands),
+    Models    = factor(models),
+    Value    = values
+  )
+  p <- ggplot(df, aes(x = Passband, y = Value, fill = Models, color = Models)) +
+    geom_boxplot(outlier.shape = NA, width = 0.6, fatten = 1.5) +
+    scale_fill_manual(values = colors) +
+    scale_color_manual(values = colors) +
+    theme_minimal() +
+    labs(
+      title = paste('target',targets[slice_index]),
+      x     = 'Passbands (in KeV)',
+      y     = 'integral'
+    ) +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    ) + 
+    scale_x_discrete(labels = passbands)
+    
+  if (show_legend) {
+    p <- p + theme(
+      legend.position      = c(0, 1),
+      legend.justification = c(0, 1),
+      legend.title         = element_text(size = 7),
+      legend.text          = element_text(size = 7),
+      legend.key.size      = unit(0.7, 'lines')
+    )
+  } else {
+    p <- p + theme(legend.position = 'none')
+  }
+    
+  if (!is.null(y_limits)) {
+    p <- p + coord_cartesian(ylim = y_limits)
+  }
+    
+  return(p)
+}
+```
+```{r target-3, echo=FALSE, warning=FALSE, eval=F}
+plots <- list()
+for (t in 1:Tg) {
+    plots[[t]] <- plot_boxplot(slice_index = t, M = M, show_legend = F, y_limits = c(0,0.8))
+}
+grid.arrange(grobs = plots, ncol = 2, nrow = round(Tg/2+0.1))
+```
+
+# Section 3: Flux-mean
+
+```{r source-1, echo=FALSE, eval=F}
+M <- dim(params)[1]
+mu_G <- array(NA, dim=c(S,P,M))
+source_vectorized <- as.vector(t(SP_table))
+sp <- 0
+for(s in 1:S){
+  for(p in 1:P){
+    rank <- P*(s-1) + p
+    if(source_vectorized[rank] != 0){
+      sp <- sp + 1
+      mu_G[s,p,] <- params[,paste0('mu_G[',s,',',p,']')]
+    }
+  }
+}
+```
+```{r source-2, echo=FALSE, eval=F}
+plot_boxplot <- function(slice_index, M, show_legend = TRUE, y_limits = NULL) {
+  values <- as.vector(mu_G[slice_index, , ])
+  pbands <- rep(1:P, times = M)
+  models <- rep(rep('Model_1', each = P), times = M)
+  
+  df <- data.frame(
+    Passband = factor(pbands),
+    Models    = factor(models),
+    Value    = values
+  )
+  p <- ggplot(df, aes(x = Passband, y = Value, fill = Models, color = Models)) +
+    geom_boxplot(outlier.shape = NA, width = 0.6, fatten = 1.5) +
+    scale_fill_manual(values = colors) +
+    scale_color_manual(values = colors) +
+    theme_minimal() +
+    labs(
+      title = paste('source',source[slice_index]),
+      x     = 'Passbands (in KeV)',
+      y     = 'mu_G'
+    ) +
+    theme(
+      axis.text.x = element_text(angle = 45, hjust = 1)
+    ) + 
+    scale_x_discrete(labels = passbands)
+    
+  if (show_legend) {
+    p <- p + theme(
+      legend.position      = c(0, 1),
+      legend.justification = c(0, 1),
+      legend.title         = element_text(size = 7),
+      legend.text          = element_text(size = 7),
+      legend.key.size      = unit(0.7, 'lines')
+    )
+  } else {
+    p <- p + theme(legend.position = 'none')
+  }
+    
+  if (!is.null(y_limits)) {
+    p <- p + coord_cartesian(ylim = y_limits)
+  }
+    
+  return(p)
+}
+```
+```{r source-3, echo=FALSE, warning=FALSE, echo=FALSE, eval=F}
+S_seq <- c(1, 20, 24, 44)
+plots <- list()
+for (s in seq_along(S_seq)) {
+    plots[[s]] <- plot_boxplot(slice_index = S_seq[s], M = M, show_legend = F, y_limits = c(-1.5,1))
+}
+grid.arrange(grobs = plots, ncol = 2, nrow = round(length(S_seq)/2+0.1))
+```

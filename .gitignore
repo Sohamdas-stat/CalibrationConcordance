@@ -1,0 +1,10 @@
+# Local R sessions and RStudio caches
+.Rproj.user/
+.Rhistory
+.RData
+.RDataTmp
+
+# macOS metadata
+.DS_Store
+._*
+Icon?

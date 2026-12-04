@@ -1,0 +1,16 @@
+INST	O  Ne
+XMM/RGS1	5 5
+XMM/MOS1	6 6
+XMM/MOS2	6 6
+XMM/pn	        2 2
+ACIS-S3	        3 3
+ACIS-I3        	3 3
+ACIS/HETG	3 3
+Suzaku/XIS0	15 10
+Suzaku/XIS1	15 10
+Suzaku/XIS2	15 10
+Suzaku/XIS3	15 10
+Swift/XRT-WT	10 7.5
+Swift/XRT-PC	10 7.5
+
+

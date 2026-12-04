@@ -1,0 +1,156 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+\usepackage{graphicx, float}
+\usepackage{natbib, pdfpages, multicol, multirow}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\newcommand{\vlk}[1]{{\bf\color{red} [VLK: #1]}}
+
+\title{Concordance Analysis}
+\author{}
+
+\begin{document}
+\maketitle
+ 
+\section{Current models}
+
+\begin{itemize}
+    \item Model I (Chen 2019, without correlation on $\boldsymbol{B}_i$): 
+   \begin{align}
+        y_{isp} &= -\sigma_{i}^2/2 + B_{ip} + G_{sp} + \epsilon_{isp}, \quad \epsilon_{isp}\sim N(0,\sigma_{i}^2),\\
+        B_{ip} & \sim N(b_{ip}=\log a_{ip}, \tau_{ip}^2), \quad \tau_{ip} \text{ are known}
+   \end{align}
+    \item Model II (Marshall 2021, correlations among effective areas $\boldsymbol{B}_i$): 
+   \begin{align}
+        y_{isp} &= -\sigma_{i}^2/2 + B_{ip} + G_{sp} + \epsilon_{isp}, \quad \epsilon_{isp}\sim N(0,\sigma_{i}^2),\\
+        \boldsymbol{B}_i & =(B_{ip})_{p=1,\ldots, P}  \sim N(\boldsymbol{0}, \Sigma_i),\quad\Sigma_i=diag(\tau)\times corr(\boldsymbol{B}_i)\times diag(\tau)\\
+        \sigma_i^2 &\sim {\rm Inv-gamma}(\nu, \gamma),\\
+        G_{sp} &\sim {\rm flat\ prior\ on\ }\mathbb{R}.
+   \end{align}
+   \item Model III (prior on $\boldsymbol{G}$ with hyperparameters $a,b,c$):
+   \begin{align}
+       y_{isp} & = -\sigma_{i}^2/2 + B_{ip} + G_{sp} + \epsilon_{isp}, \quad \epsilon_{isp}\sim N(0, \sigma_{i}^2),\\
+        \mathbf{G}_{sp} &\sim N(\mathbf{g}_p(\theta), \Lambda),\quad\Lambda=\sigma_g^2\times I\\
+        \sigma_g^2&\sim \text{Inv-gamma}(3,10)
+   \end{align}
+   where
+   \begin{align}
+    g_p(\theta) &= a + \log \int_{E\in R_p} E^{-b + c \log E} dE, \quad R_p\text{ is passband range}\\
+    a&\sim \text{flat prior on }\mathbb{R}\\
+    b&\sim uniform(1.5, 3), \quad\text{range } 1.5 < b < 3\\
+    c &\sim uniform(-0.3, 0.5),\quad \text{range } -0.3 < c < 0.5\\
+    \end{align}
+
+\newpage
+
+\section{Plots}
+\subsection{Instrument effect}
+The following is a general structure of the plots below. All the plots are 95\% CI boundaries of estimates for either instrument or source factors. Each plot shows boundaries for one instrument or source against all of 10 passbands. The zero values correspond to the cases where prior covariance is not available (tau matrix is NA) or has no observation corresponding to that index. There are two horizontal lines representing 0.2 (20\%) tolerance boundary for instrument effect.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{sample.png}
+    \caption{Caption}
+    \label{fig:enter-label}
+\end{figure}
+
+Next, I have listed the plots of instrument effects against passbands for all 3 models.
+
+\includepdf[pages=4]{Present_new.pdf}
+
+Comment: We see that there is a drastic change in estimates for Instrument 7 (ACIS.MEG) in passband 2. Also, variance $\sigma^2$ estimates for instrument 7 are significantly higher than any other instruments. We shall explore performances of the same without instrument 7 and passband 2.
+
+Here is the complete frequency table.
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|*{10}{c|}}
+\hline
+\multicolumn{1}{|c|}{\multirow{2}{*}{Instruments}} & \multicolumn{10}{c|}{Passbands} \\
+\cline{2-11}
+ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\hline
+PN & 39 & 44 & 44 & 44 & 44 & 44 & 44 & 44 & 44 & 44 \\
+M1 & 42 & 42 & 42 & 42 & 42 & 42 & 42 & 42 & 42 & 42 \\
+M2 & 39 & 39 & 39 & 39 & 39 & 39 & 39 & 39 & 39 & 39 \\
+R1 & 0 & 46 & 46 & 46 & 46 & 46 & 0 & 0 & 0 & 0 \\
+R2 & 0 & 46 & 46 & 46 & 46 & 46 & 0 & 0 & 0 & 0 \\
+%\hline
+HRCS.LEG & 8 & 8 & 8 & 8 & 8 & 8 & 8 & 8 & 8 & 8 \\
+ACIS.MEG & 0 & 16 & 16 & 16 & 16 & 16 & 16 & 16 & 16 & 16 \\
+ACIS.HEG & 0 & 0 & 0 & 17 & 17 & 17 & 17 & 17 & 17 & 17 \\
+ACIS.LEG & 0 & 18 & 18 & 18 & 18 & 18 & 18 & 18 & 18 & 18 \\
+HRCI.LEG & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 1 & 0 \\
+\hline
+\end{tabular}
+\caption{Frequency table of instruments vs passbands after preprocessing}
+\label{tab:passbands}
+\end{table}
+
+In the next plots instrument 7 and passband 2 were deleted to observed the difference in plots. Note that the zero estimates in the plots correspond to cases with no observation or deleted observation.
+
+Comments: Not much difference in estimates when instrument 7 is deleted, but deleting passband 2 changes the estimates significantly.
+
+\includepdf[pages={5-8}]{Present_new.pdf}
+\end{itemize}
+
+\newpage
+
+\subsection{Source effect}
+
+Now I have plotted the source effects of 4 sources, with and without instrument 7 and passband 2.
+
+Comments: Overall, Model 3 has the least variation than others. While we delete instrument 7, there is not so much change in estimates as before. But deleting passband 2 reduces the variation of estimates for all 3 models.
+
+\includepdf[pages={10-11}]{Present_new.pdf}
+
+\section{Plots of hyperparameters}
+In the next page we have some plots of hyperparameters from 
+Model III (prior on $\boldsymbol{G}$ with hyperparameters $a,b,c$):
+   \begin{align}
+       y_{isp} & = -\sigma_{i}^2/2 + B_{ip} + G_{sp} + \epsilon_{isp}, \quad \epsilon_{isp}\sim N(0, \sigma_{i}^2),\\
+        \mathbf{G}_{sp} &\sim N(\mathbf{g}_p(\theta), \Lambda),\quad\Lambda=100\times I
+   \end{align}
+   where
+   \begin{align}
+    g_p(\theta) &= a + \log \int_{E\in R_p} E^{-b + c \log E} dE, \quad R_p\text{ is passband range}\\
+    a&\sim \text{flat prior on }\mathbb{R}\\
+    b&\sim uniform(1.5, 3), \quad\text{range } 1.5 < b < 3\\
+    c &\sim uniform(-0.3, 0.5),\quad \text{range } -0.3 < c < 0.5\\
+    \end{align}
+
+The first plot is quantile plot for posterior mean of source effect. Then the histograms of hyperparameters a, b, c.
+
+\includepdf[pages={15}]{Present_new.pdf}
+
+
+
+
+
+
+
+\newpage
+
+
+Calibration ensures reliable measurements from space-based instruments, which may drift due to launch/orbit conditions, gas leakage, filter degradation, and more. Unlike ground-based telescopes, these instruments cannot be returned for recalibration - thus, a two-phase approach is used:
+- Lab Calibration (Pre-launch)
+- In-Flight Calibration (Post-launch)
+
+We use the following key components:
+- Source Flux: Absolute flux is the rate of luminous energy per unit area per unit time. It depends on the luminosity and distance of the source.
+- Instrument Effective Area: Reflects photon-collecting efficiency of instruments, reduced by mirror reflectivity, filter transmission, etc.
+* Energy Passband: Instruments only detect photons within specific energy ranges (e.g., $0.15-0.33 \mathrm{keV}$, etc.).
+10 Instruments, 46 Sources, 10 Energy Passbands, 2219 observations
+
+
+
+\end{document}
+
+

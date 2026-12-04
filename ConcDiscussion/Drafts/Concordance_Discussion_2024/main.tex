@@ -1,0 +1,206 @@
+  \documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\newtheorem{lemma}{Lemma}
+
+
+\newcommand{\vlk}[1]{{\bf\color{red} [VLK: #1]}}
+
+\title{Concordance Discussion}
+\author{}
+
+\begin{document}
+\maketitle
+ 
+
+\section{Definitions of Models}
+
+\begin{itemize}
+    \item Model I (Chen 2019): 
+   \begin{align}
+        y_{isp} &= -\sigma_{i}^2/2 + B_{ip} + G_{sp} + \epsilon_{isp}, \quad \epsilon_{isp}\sim N(0,\sigma_{i}^2),\\
+        B_{ip} & \sim N(b_{ip}=\log a_{ip}, \tau_{ip}^2), \quad \tau_{ip} \text{ are known}
+   \end{align}
+   Note here that the $B_{i}$ here generically refers to the $B_{ip}$ below, i.e., the index $i$ here ranges from one to $P\times N$, number of bandpasses times the number of instruments. In this model, we regard each bandpass of any instrument as a ``new instrument''. 
+    \item Model II (Marshall 2021, correlations among effective areas): 
+   \begin{align}
+        y_{isp} &= -\sigma_{i}^2/2 + B_{ip} + G_{sp} + \epsilon_{isp}, \quad \epsilon_{isp}\sim N(0,\sigma_{i}^2),\\
+        \boldsymbol{B} & =(B_{ip})_{i=1,\ldots, N; p=1,\ldots, P}  \sim N(\boldsymbol{b}, \Sigma),\\
+        \sigma_i^2 &\sim {\rm Scaled-Inv-}\chi^2(\nu, \gamma),\\
+        G_{sp} &\sim {\rm flat\ prior\ on\ }\mathbb{R}.
+   \end{align}
+   where $\boldsymbol{b} = (b_{ip})_{i=1,\ldots, N; p = 1,\ldots, P}$ are set to be zero and the variance covariance matrix $\Sigma$ is specified by
+   \begin{align}
+        {\rm Corr}(B_{ip}, B_{ip'} ) &= \rho^{(i)}_{pp'}\quad \text{zero otherwise},\\
+        {\rm Var}(B_{ip}) &= \tau_{ip}^2;
+   \end{align}
+   where the matrix $\boldsymbol{\rho}^{(i)}$ is the correlation matrix of bandpasses for instrument $i$. Thus
+   \begin{align*}
+       {\rm Var}(\vec{\mathbf{B}}) = {\rm diag} (\boldsymbol{\tau}^{(i)} \boldsymbol{\rho}^{(i)}\boldsymbol{\tau}^{(i)})_{i=1,\ldots, N},
+   \end{align*}
+   where $\boldsymbol{\tau}^{(i)} \boldsymbol{\rho}^{(i)}\boldsymbol{\tau}^{(i)}$ is the variance-covariance matrix for the vector $B_{i\cdot}$, and
+   \begin{align*}
+       \boldsymbol{\tau}^{(i)} = {\rm diag} (\tau_{ip})_{p=1,\ldots, P}.
+   \end{align*}
+   \begin{lemma}
+       $p(\vec{\boldsymbol{B}}, \vec{\boldsymbol{G}}\mid \boldsymbol{y}, \boldsymbol{\sigma}, \nu, \gamma) = N(\boldsymbol{\mu}_{BG} (\boldsymbol{\sigma},\nu, \gamma), \Sigma_{BG}(\boldsymbol{\sigma},\nu,\gamma))$.
+   \end{lemma}
+   \begin{lemma}
+      $ p(\boldsymbol{\sigma},\nu, \gamma| \boldsymbol{y})$ is proper if .....
+   \end{lemma}
+   \item Model III (not consider time, consider passband):
+   \begin{align}
+       y_{isp} & = -\sigma_{i}^2/2 + B_{ip} + G_{sp} + \epsilon_{isp}, \quad \epsilon_{isp}\sim N(0, \sigma_{i}^2),\\
+        \mathbf{G}_{s\cdot} &\sim N(\mathbf{g}(\theta_s), \Lambda_s)
+       %G_{sp} &\sim N(g_{p}(\theta_s), \lambda_s), \quad \theta_s = (c_s, \alpha_s),\\
+      %         g_{p} (\theta_s) &= \log  \int_{E\in B_p} c_s E^{-\alpha_{s}} dE = \log c_s + \log  \int_{E\in B_p}  E^{-\alpha_{s}} dE. 
+   \end{align}
+   The model for $\boldsymbol{B}$ is exactly the same as in Model II.  %\textcolor{blue}{Q: how to set priors or values for $(\alpha_s, c_s, \lambda_s)$? And correlation matrix across p for a given s.} More precisely,
+   The model for $g_{s}$ is in section 4. All other hyperparameters will be assigned flat priors unless given in section 4. Let $\boldsymbol{\theta}$ be the vector of all hyperparameters.
+      \begin{lemma}
+       $p(\vec{\boldsymbol{B}}, \vec{\boldsymbol{G}}\mid \boldsymbol{y}, \boldsymbol{\sigma}, \boldsymbol{\theta}) = N(\boldsymbol{\mu}_{BG} (\boldsymbol{\sigma},\boldsymbol{\theta}), \Sigma_{BG}(\boldsymbol{\sigma},\boldsymbol{\theta}))$.
+   \end{lemma}
+   \begin{lemma}
+       $P(\boldsymbol{\sigma},\boldsymbol{\theta}\mid\boldsymbol{y})$ is proper if...
+   \end{lemma}
+   \item Model IV: 
+       \begin{align}
+     y_{ispt} &= -\sigma_{is}^2/2 + B_{ipt} + G_{sp} + \epsilon_{is},\quad \epsilon_{is}\sim N(0,\sigma_{is}^2),\\
+     \\
+        (B_{ipt})_{p=1,\ldots, P; i =1,\ldots, I} & \sim {\rm N}(b(t, \vec{\phi}),\Sigma), \quad \Sigma \text{ is specified by equation (6)}\\
+        (G_{sp})_{p=1,\ldots, P} & \sim {\rm N} (g_{p} (\theta_s), \lambda_{s}),\\
+        g_{p} (\theta_s) &= \log  \int_{E\in B_p} c_s E^{-\alpha_{s}} dE = \log c_s + \log  \int_{E\in B_p}  E^{-\alpha_{s}} dE, \\
+        b(t,\phi_i) &= \phi_{i0} + \phi_{i1}t + \phi_{i2} t^2 + \phi_{i3}t^3,\\
+        \phi_{i0} &\sim N(b_i,\tau_i^2), \quad \text{strong prior},\\
+        \phi_{i1} & \sim N(0, \tau_i^2), \phi_{i2} \sim N(0,\tau_i^2*5), \phi_{i3}\sim N(0,\tau_i^2/3). 
+    \end{align}
+\end{itemize}
+
+
+Plan:
+\begin{enumerate}
+    \item try out models I and II numerically.
+    \item derive the likelihood, posterior for models II and IV, examine identifiability of the model
+\end{enumerate}
+
+\section{New Models, 2024}
+
+\vlk{I changed ${j}\rightarrow{s}$ for source, ${k}\rightarrow{p}$ for passband}
+
+\begin{enumerate}
+    \item Incorporate spectrum information into the concordance model. 
+    \begin{align}
+     y_{ispt} &= -\sigma_{is}^2/2 + B_{ipt} + G_{sp} + \epsilon_{is},\quad \epsilon_{is}\sim N(0,\sigma_{is}^2),\\
+     \\
+        (B_{ipt})_{p=1,\ldots, P; i =1,\ldots, I} & \sim {\rm N}(b(t, \vec{\phi}),\Sigma_i \otimes \Psi),\\
+        (G_{sp})_{p=1,\ldots, P} & \sim {\rm N} (g_{p} (\theta_s), \Lambda_{s}),\\
+        g_{p} (\theta_s) &= \log  \int_{E\in B_p} c_s E^{-\alpha_{s}} dE = \log c_s + \log  \int_{E\in B_p}  E^{-\alpha_{s}} dE, \\
+        b(t,\phi_i) &= \phi_{i0} + \phi_{i1}t + \phi_{i2} t^2 + \phi_{i3}t^3,\\
+        \phi_{i0} &\sim N(b_i,\tau_i^2), \quad \text{strong prior},\\
+        \phi_{i1} & \sim N(0, \tau_i^2), \phi_{i2} \sim N(0,\tau_i^2*5), \phi_{i3}\sim N(0,\tau_i^2/3). \\
+        b(t, \phi_i) &= b(t_0, \phi_0) + \sum_{p=1}^3 (t-t_0)^p \frac{\partial^p b}{\partial t^p}\bigg|_{(t_0,\phi_0)}\\
+        b(t_0, \phi_0)  &= b
+    \end{align}
+    where $i$ index the instrument, $s$ index source, and $p$ index the passband.
+    \begin{itemize}
+        \item Strong prior on $\phi_{i3}$ close to zero.
+        \item set $t$ to be between -1 and 1. normalize the range for t
+    \item Alternatively for g:
+    \begin{align*}
+        g_{sp}(\theta) &=  \hbox{look up table}
+    \end{align*}
+    \end{itemize}
+    \item time dependence issue
+    \item plan for funding via GCR 2025 Feb \href{https://new.nsf.gov/funding/opportunities/growing-convergence-research-gcr/nsf24-527/solicitation?utm_medium=email&utm_source=govdelivery}{link}
+    \item plan for talk at iachec meeting 2025
+    \item action plan for YC, HM -- run data with current concordance model
+    \item related to c stat: \url{https://arxiv.org/abs/2309.05705}
+\end{enumerate}
+
+% \begin{enumerate}
+%     \item Incorporate spectrum information into the concordance model. 
+%     \begin{align}
+%      y_{ijkt} &= -\sigma_{ij}^2/2 + B_{ikt} + G_{jk} + \epsilon_{ij},\quad \epsilon_{ij}\sim N(0,\sigma_{ij}^2),\\
+%      \\
+%         (B_{ikt})_{k=1,\ldots, K; i =1,\ldots, I} & \sim {\rm N}(b(t, \vec{\phi}),\Sigma_i \otimes \Psi),\\
+%         (G_{jk})_{k=1,\ldots, K} & \sim {\rm N} (g_{k} (\theta_j), \Lambda_{j}),\\
+%         g_{k} (\theta_j) &= \log  \int_{E\in B_k} c_j E^{-\alpha_{j}} dE = \log c_j + \log  \int_{E\in B_k}  E^{-\alpha_{j}} dE, \\
+%         b(t,\phi_i) &= \phi_{i0} + \phi_{i1}t + \phi_{i2} t^2 + \phi_{i3}t^3,\\
+%         \phi_{i0} &\sim N(b_i,\tau_i^2), \quad \text{strong prior},\\
+%         \phi_{i1} & \sim N(0, \tau_i^2), \phi_{i2} \sim N(0,\tau_i^2*5), \phi_{i3}\sim N(0,\tau_i^2/3). \\
+%         b(t, \phi_i) &= b(t_0, \phi_0) + \sum_{k=1}^3 (t-t_0)^k \frac{\partial^k b}{\partial t^k}\bigg|_{(t_0,\phi_0)}\\
+%         b(t_0, \phi_0)  &= b
+%     \end{align}
+%     where $i$ index the instrument, $j$ index source, and $k$ index the bandpass.
+%     \begin{itemize}
+%         \item Strong prior on $\phi_{i3}$ close to zero.
+%         \item set $t$ to be between -1 and 1. normalize the range for t
+%     \item Alternatively for g:
+%     \begin{align*}
+%         g_{jk}(\theta) &=  \hbox{look up table}
+%     \end{align*}
+%     \end{itemize}
+%     \item time dependence issue
+%     \item plan for funding via GCR 2025 Feb \href{https://new.nsf.gov/funding/opportunities/growing-convergence-research-gcr/nsf24-527/solicitation?utm_medium=email&utm_source=govdelivery}{link}
+%     \item plan for talk at iachec meeting 2025
+%     \item action plan for YC, HM -- run data with current concordance model
+%     \item related to c stat: \url{https://arxiv.org/abs/2309.05705}
+% \end{enumerate}
+
+\section{Concrete Steps}
+\begin{itemize}
+    \item Consider only correlation among instruments and bands, same as the Marshall 2021 paper. 
+    \item VK: create the correlation matrix.
+    \item Time dependency: results suggesting time dependency. 
+    \item What range of models is reasonable -- instrument experts?
+    \item Start with a powerlaw spectrum. 
+    \begin{align}
+        g_{sp} = \int_{E\in B_p} c_s E^{-\alpha_{s}} dE, 
+    \end{align}
+    Each individual band has a different time dependence, but looks similarly as a function. Some polynomial model might work here. Ten bands. Each band has a different energy bound. Parabola in the log-log space (3 parameters). 46 individual observations, a spectral model for each of these observations. Effective areas has smooth dependence on time (Polynomial with 2 or 3 parameters), including correlations that are time-dependent.
+    \item Treat ``bad" points differently, check out the sensitivity of the results. 
+\end{itemize}
+
+\section{Spectral Model}
+
+Define the spectral model with parameters $\theta=[a, b, c]$ given by
+
+\begin{equation}
+    g_p(\theta) = a + \log \int_{E\in B_p} E^{-b + c \log E} e^{-N_{\rm H} \sigma(E)}dE
+\end{equation}
+\noindent
+where the $p$th band ($B_p$) is defined by energy limits $[E_{1p},E_{2p}]$.  Let $d_p \equiv \log(E_{2p} - E_{1p})$ and $\xi_p = \log E_{0p} \equiv \log (E_{2p} E_{1p})^{1/2} = (\log E_{1p} + \log E_{2p} ) / 2$, then
+
+\begin{align}
+ \label{eq:flux_model}
+   g_p(a,b,c) & = a + K_p + \alpha_p b + \beta_p c + \gamma_p b c \\
+    K_p & = \xi_p + d_p - (E_p/E_c)^{-2.2} + 0.024 (E_p/E_c)^{-3.7} \\
+    \alpha_p & = -\xi_p -0.12 (E_p/E_c)^{-2.2} \\
+    \beta_p & = 0.014 + 0.132 \xi_p + \xi_p^2 \\
+    \gamma_p & = -0.05 \xi_p
+\end{align}
+where $E_c \approx E_0 N_{\rm H}^{3/7}$ is a ``cutoff energy'' due to absorption by cold gas in the interstellar medium and $N_{\rm H}$ is the neutral hydrogen column density to the source in units of $10^{20}$ cm$^{-2}$.  $N_{\rm H}$ is specific to each source.  Each source in the data table is an observation of a specific blazar; because blazars vary often and unpredictably, each observation of a given blazar is considered independent but $E_c$ should be the same for every observation of a given blazar.  The blazars are 3C 273, 1H1426$+$428, Mk 421, Mk 590, and PKS 2155$-$304, for which I estimate $E_c$ is 0.21, 0.178, 0.174, 0.266, and 0.204, respectively, based on the neutral hydrogen column densities toward these sources, taken from high resolution 21 cm surveys.  These $E_c$ values are not as precisely known as we'd like, so there is some latitude to allow the value to deviate by $\pm 0.02$ or so.
+
+The fitting formula should be accurate to about 1\% (i.e., $g_p$ should be accurate to about 0.01) with one or two exceptions at low energies due to the vagaries of poorly known interstellar gas abundances.  The process of obtaining Eq.~\ref{eq:flux_model} involves a bit of simple algebra, some intuitive guesswork, and a bit of trial and error, as the absorption model is not an analytic function but a lookup table with discontinuities (generally at the bandpass boundaries, defined intentionally with this issue in mind).
+The range of (nearly) guaranteed accuracy is for $1.5 < b < 3$ and $-0.3 < c< 0.5$.  Fitting formula should work reasonably well outside these limits but with somewhat reduced accuracy.  The values of $a$ are expected to be in the range $[0.1,10]$ in units of keV~cm$^{-2}$~s$^{-1}$ but I haven't checked.  The fluxes in the blazar XCAL data file are in units of $10^{-11}$ erg~cm$^{-2}$~s$^{-1}$, which differs from the model units by a factor of $1.6{\times}10^{-9}$ erg~keV$^{-1}$.
+
+\section{Other info}
+
+Dropbox folder: \href{https://www.dropbox.com/scl/fo/2iux0xg9rcne6uppj9293/h?rlkey=d9ck7f0b6toq7q3dqb769crvx&dl=0}{Link here}
+
+\bibliographystyle{plainnat}
+\bibliography{sample}
+
+\end{document}

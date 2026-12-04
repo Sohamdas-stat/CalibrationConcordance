@@ -1,0 +1,1458 @@
+\documentclass{article}
+
+% Language setting
+% Replace `english' with e.g. `spanish' to change the document language
+\usepackage[english]{babel}
+
+% Set page size and margins
+% Replace `letterpaper' with `a4paper' for UK/EU standard size
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+\usepackage{graphicx, float}
+\usepackage{natbib, multicol, multirow}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\newcommand{\vlk}[1]{{\bf\color{red} [VLK: #1]}}
+\newtheorem{lemma}{Lemma}
+\newtheorem{result}{Result}
+
+\title{Concordance Discussion}
+\author{}
+
+\begin{document}
+\maketitle
+ 
+
+\section{New Models, 2024}
+
+\vlk{I changed ${j}\rightarrow{s}$ for source, ${k}\rightarrow{p}$ for passband}
+
+\begin{enumerate}
+    \item Incorporate spectrum information into the concordance model. 
+    \begin{align}
+     y_{ispt} &= -\sigma_{is}^2/2 + B_{ipt} + G_{sp} + \epsilon_{is},\quad \epsilon_{is}\sim N(0,\sigma_{is}^2),\\
+     \\
+        (B_{ipt})_{p=1,\ldots, P; i =1,\ldots, I} & \sim {\rm N}(b(t, \vec{\phi}),\Sigma_i \otimes \Psi),\\
+        (G_{sp})_{p=1,\ldots, P} & \sim {\rm N} (g_{p} (\theta_s), \Lambda_{s}),\\
+        g_{p} (\theta_s) &= \log  \int_{E\in B_p} c_s E^{-\alpha_{s}} dE = \log c_s + \log  \int_{E\in B_p}  E^{-\alpha_{s}} dE, \\
+        b(t,\phi_i) &= \phi_{i0} + \phi_{i1}t + \phi_{i2} t^2 + \phi_{i3}t^3,\\
+        \phi_{i0} &\sim N(b_i,\tau_i^2), \quad \text{strong prior},\\
+        \phi_{i1} & \sim N(0, \tau_i^2), \phi_{i2} \sim N(0,\tau_i^2*5), \phi_{i3}\sim N(0,\tau_i^2/3). \\
+        b(t, \phi_i) &= b(t_0, \phi_0) + \sum_{p=1}^3 (t-t_0)^p \frac{\partial^p b}{\partial t^p}\bigg|_{(t_0,\phi_0)}\\
+        b(t_0, \phi_0)  &= b
+    \end{align}
+    where $i$ index the instrument, $s$ index source, and $p$ index the passband.
+    \begin{itemize}
+        \item Strong prior on $\phi_{i3}$ close to zero.
+        \item set $t$ to be between -1 and 1. normalize the range for t
+    \item Alternatively for g:
+    \begin{align*}
+        g_{sp}(\theta) &=  \hbox{look up table}
+    \end{align*}
+    \end{itemize}
+    \item time dependence issue
+    \item plan for funding via GCR 2025 Feb \href{https://new.nsf.gov/funding/opportunities/growing-convergence-research-gcr/nsf24-527/solicitation?utm_medium=email&utm_source=govdelivery}{link}
+    \item plan for talk at iachec meeting 2025
+    \item action plan for YC, HM -- run data with current concordance model
+    \item related to c stat: \url{https://arxiv.org/abs/2309.05705}
+\end{enumerate}
+
+% \begin{enumerate}
+%     \item Incorporate spectrum information into the concordance model. 
+%     \begin{align}
+%      y_{ijkt} &= -\sigma_{ij}^2/2 + B_{ikt} + G_{jk} + \epsilon_{ij},\quad \epsilon_{ij}\sim N(0,\sigma_{ij}^2),\\
+%      \\
+%         (B_{ikt})_{k=1,\ldots, K; i =1,\ldots, I} & \sim {\rm N}(b(t, \vec{\phi}),\Sigma_i \otimes \Psi),\\
+%         (G_{jk})_{k=1,\ldots, K} & \sim {\rm N} (g_{k} (\theta_j), \Lambda_{j}),\\
+%         g_{k} (\theta_j) &= \log  \int_{E\in B_k} c_j E^{-\alpha_{j}} dE = \log c_j + \log  \int_{E\in B_k}  E^{-\alpha_{j}} dE, \\
+%         b(t,\phi_i) &= \phi_{i0} + \phi_{i1}t + \phi_{i2} t^2 + \phi_{i3}t^3,\\
+%         \phi_{i0} &\sim N(b_i,\tau_i^2), \quad \text{strong prior},\\
+%         \phi_{i1} & \sim N(0, \tau_i^2), \phi_{i2} \sim N(0,\tau_i^2*5), \phi_{i3}\sim N(0,\tau_i^2/3). \\
+%         b(t, \phi_i) &= b(t_0, \phi_0) + \sum_{k=1}^3 (t-t_0)^k \frac{\partial^k b}{\partial t^k}\bigg|_{(t_0,\phi_0)}\\
+%         b(t_0, \phi_0)  &= b
+%     \end{align}
+%     where $i$ index the instrument, $j$ index source, and $k$ index the bandpass.
+%     \begin{itemize}
+%         \item Strong prior on $\phi_{i3}$ close to zero.
+%         \item set $t$ to be between -1 and 1. normalize the range for t
+%     \item Alternatively for g:
+%     \begin{align*}
+%         g_{jk}(\theta) &=  \hbox{look up table}
+%     \end{align*}
+%     \end{itemize}
+%     \item time dependence issue
+%     \item plan for funding via GCR 2025 Feb \href{https://new.nsf.gov/funding/opportunities/growing-convergence-research-gcr/nsf24-527/solicitation?utm_medium=email&utm_source=govdelivery}{link}
+%     \item plan for talk at iachec meeting 2025
+%     \item action plan for YC, HM -- run data with current concordance model
+%     \item related to c stat: \url{https://arxiv.org/abs/2309.05705}
+% \end{enumerate}
+
+\section{Concrete Steps}
+\begin{itemize}
+    \item Consider only correlation among instruments and bands, same as the Marshall 2021 paper. 
+    \item VK: create the correlation matrix.
+    \item Time dependency: results suggesting time dependency. 
+    \item What range of models is reasonable -- instrument experts?
+    \item Start with a powerlaw spectrum. 
+    \begin{align}
+        g_{sp} = \int_{E\in B_p} c_s E^{-\alpha_{s}} dE, 
+    \end{align}
+    Each individual band has a different time dependence, but looks similarly as a function. Some polynomial model might work here. Ten bands. Each band has a different energy bound. Parabola in the log-log space (3 parameters). 46 individual observations, a spectral model for each of these observations. Effective areas has smooth dependence on time (Polynomial with 2 or 3 parameters), including correlations that are time-dependent.
+    \item Treat ``bad" points differently, check out the sensitivity of the results. 
+\end{itemize}
+
+Dropbox folder: \href{https://www.dropbox.com/scl/fo/2iux0xg9rcne6uppj9293/h?rlkey=d9ck7f0b6toq7q3dqb769crvx&dl=0}{Link here}
+
+\newpage
+
+\section{Running time}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|}
+    \hline
+        200 & 31\\\hline
+        500 & 46\\\hline
+        1000 & 5.9\\\hline
+        2000 & 4.9\\\hline
+        5000 & 12\\\hline
+        10000 & 21\\\hline
+    \end{tabular}
+    \caption{Model 1}
+\end{table}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|}
+    \hline
+        200 & \\\hline
+        500 & 1.13\\\hline
+        1000 & \\\hline
+        2000 & \\\hline
+        5000 & 20\\\hline
+        10000 & 40\\\hline
+    \end{tabular}
+    \caption{Model 2}
+\end{table}
+
+\newpage
+
+\section{Posterior calculation - June 02}
+$$
+\begin{aligned}
+p(G \mid y, \sigma)&=\int p(G, B \mid y, \sigma) d B \\
+& \propto \int p(y \mid G, B, \sigma) \underbrace{p(G, B \mid \sigma)}_{=p(G) p(B)} d B \\
+& =\int \prod_{i=1}^I \prod_{s=1}^S \prod_{p=1}^p N\left(y_{i s p} ;-\frac{\sigma_{i s p}^2}{2}+B_{i p}+G_{s p}, \sigma_{i s p}^2\right) \times \prod_{i=1}^I \prod_{p=1}^p N\left(B_{i p} ; 0, \tau_{i p}^2\right) d B\times \prod_{s=1}^S \prod_{p=1}^p \underbrace{p(G_{sp})}_{=1} \\
+%& \times \prod_{i=1}^I \int \frac{1}{2 \sigma_{i s p}^2} \exp \left\{-\frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_{i s p}^2}\right\} \\
+%& \times \frac{1}{2 \tau_{i p}{ }^2} \exp \left\{-\frac{B_{i p}{ }^2}{2 \tau_{i p}{ }^2}\right\} d B_{i p} \\
+&= \prod_{i=1}^I \prod_{p=1}^P \underbrace{\frac{1}{2 \sigma_{i s p}^2} \cdot \frac{1}{2 \tau_{i p}^2}}_{\text{ignore}}\underbrace{\int \exp \left[-\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{is p}^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_{i s p}^2}-\frac{B_{i p}{ }^2}{2 \tau_{i p}^2}\right] d B_{i p}}_{J_{ip}}\\
+&\propto\prod_{i=1}^I \prod_{p=1}^P J_{ip}\\
+&\propto\prod_{i=1}^I \prod_{p=1}^P \exp \left[-\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}\right)^2}{2 \sigma_{i s p}^2}+\Gamma_{ip}^{-1}\left\{\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}\right)}{2 \sigma_{i s p}^2}\right\}\right]\\
+&=\prod_{i=1}^I \prod_{p=1}^P \exp \left[-\frac{1}{2}\left(y_{i p}+\frac{\sigma_{i p}}{2}-G_p\right)^{\top} \Sigma_{i p}^{-1}\left(y_{i p}+\frac{\sigma_{i p}^2}{2}-G_p\right)\right.\\
+&\hspace{5cm}\left.+\frac{1}{2} \Gamma_{i p}^{-1} \cdot\left(y_{i p}+\frac{\sigma_{i p}^2}{2}-G_p\right)^{\top} \Sigma_{i p} \mathbf{1} \mathbf{1}^\top \Sigma_{i p}\left(y_{i p}+\frac{\sigma_{i p}^2}{2}-G_p\right)\right]
+\end{aligned}
+$$
+Hence, $G_p\mid y,\boldsymbol{\sigma} \stackrel{i n d}{\sim} N\left(\mu_p^G, \Sigma_p^G\right)$
+where
+\[(\Sigma_{p}^{G})^{-1}=\sum_{i=1}^I\left(\Sigma_{i p}^{-1}-\Gamma_{i p}^{-1} \Sigma_{i p}^{-1} \mathbf{1}\mathbf{1}^{\top} \Sigma_{i p}^{-1}\right)\]
+\[(\Sigma_p^{G})^{-1} \mu_p^G=\sum_{i=1}^I \Sigma_{i p}^{-1}\left(y_{i p}+\frac{\sigma_{i p}^2}{2}\right)- \Gamma_{i p}^{-1}\Sigma_{i p}^{-1} \mathbf{1}\mathbf{1}^{\top} \Sigma_{i p}^{-1}\left(y_{i p}+\frac{\sigma_{i p}^2}{2}\right)\]
+
+Posterior of $G$ is a valid distribution if $\Sigma_{p}^{G}$ is PD, i.e., for every $i,p$ combination, $\Sigma_{i p}^{-1}-\Gamma_{i p}^{-1} \Sigma_{i p}^{-1} \mathbf{1}\mathbf{1}^{\top} \Sigma_{i p}^{-1}$ is PD. Note that $\Sigma_{i p}=diag(\sigma_{i1p}^2,\cdots,\sigma_{iSp}^2)=diag(\Omega)$.
+\[\therefore\Sigma_{i p}^{-1}-\Gamma_{i p}^{-1} \Sigma_{i p}^{-1} \mathbf{1}\mathbf{1}^{\top} \Sigma_{i p}^{-1}=diag(\Omega)-\Gamma_{i p}^{-1}\Omega\Omega^{-1}
+\]
+This is PD if $\Gamma_{ip}^{-1}=\left[\left(2 \tau_{i p}^2\right)^{-1}+\sum_{s=1}^S\left(2 \sigma_{i s p}^2\right)^{-1}\right]\le1$.
+
+A sufficient condition would be
+\[\tau_{ip}^2, \sigma_{isp}^2 \geq \frac{1}{2 S+2}=\frac{1}{2 \times 46+2}=\frac{1}{94} \approx 0.01\quad\text{ for every }i,s,p\text{ combination}\]
+%or
+%\[\sigma_{isp}^2\ge\frac{1}{2S}=\frac{1}{92}\approx 0.01\quad\text{ for every }i,s,p\text{ combination}\]
+
+Derivation for $J_{ip}$
+\begin{align*}
+    J_{ip}&=\int \exp \left\{-\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_{i s p}^2}-\frac{B_{i p}^2}{2 \tau_{i p}^2}\right\} d B_{i p}\\
+    &=B_{i p}^2 \underbrace{\left[\frac{-1}{2 \tau_{i p}^2}-\sum_{s=1}^s \frac{1}{2 \sigma_{i s p}^2}\right]}_{\left(2 \sigma_B^2\right)^{-1}}+\underbrace{\sum_{s=1}^S B_{i p}\left[\frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}\right)}{\sigma_{i s p}^2}\right]}_{B_{i p} \mu_B / \sigma_B^2} -\underbrace{\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}\right)^2}{2 \sigma_{i s p}^2}}_{C_B}\\
+    & =\int \exp\left[-\frac{B_{i p}^2}{2 \sigma_B^2}+\frac{B_{i p} \mu_B}{\sigma_B^2}+C_B\right] dB_{ip}\\
+    &\hspace{3cm}\text{ where }\frac{1}{2 \sigma_B^2}=\frac{1}{2 \tau_{i p}^2}+\sum_{s=1}^S \frac{1}{2 \sigma_{i s p}^2}\text{ and }\frac{\mu_B}{\sigma_B^2}=\sum_{s=1}^S \frac{y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}}{\sigma_{i s p}^2} \\
+    &=\sigma_B \cdot \exp \left(C_B+\frac{\mu_B{ }^2}{2 \sigma_B^2}\right)\\
+    &={\underbrace{\left[\frac{1}{\tau_{i p}^2}+\sum_{s=1}^S \frac{1}{\sigma_{i s p}^2}\right]}_{\text{ignore}}}^{-1 / 2}\\
+    &\hspace{2cm}\times\exp \left[-\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}\right)^2}{2 \sigma_{i s p}^2}+{\underbrace{\left\{\frac{1}{2 \tau_{i p}^2}+\sum_{s=1}^S \frac{1}{2 \sigma_{i s p}^2}\right\}}_{\Gamma_{ip}}}^{-1}\left\{\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}\right)}{2 \sigma_{i s p}^2}\right\}\right]\\
+    &\propto \exp \left[-\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}\right)^2}{2 \sigma_{i s p}^2}+\Gamma_{ip}^{-1}\left\{\sum_{s=1}^S \frac{\left(y_{i s p}+\frac{\sigma_{i s p}^2}{2}-G_{s p}\right)}{2 \sigma_{i s p}^2}\right\}\right]
+\end{align*}
+
+\newpage
+
+\section{Posterior calculation - June 12}
+Prior: $B_i\sim N(0,\Gamma_i)$.
+\begin{align*}
+    p(B,G|y,\sigma)\propto & \left[\prod_{i=1}^I\left|\Gamma_i\right|^{-1 / 2}\left|\Sigma_i\right|^{-S / 2}\right] \exp \left[\frac{-1}{2} \sum_{i=1}^I \sum_{s=1}^S\left(B_i+G_s-M_{i s}\right) \Sigma_i^{-1}\left(B_i+G_s-M_{i s}\right)\right]\\%\notag\\
+    & \hspace{5cm}\times \exp \left[-\frac{1}{2} \sum_{i=1}^I B_i^{\top} \Gamma_i^{-1} B_i\right]\\% \tag{1}\\ 
+    \propto & \exp \left[\frac{-1}{2} \sum_{i=1}^I\left\{B_i^{\top}\underbrace{\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right)}_{\Lambda_i^{-1}} B_i+\left(G-M_i\right)^{\top}\left(I_S \otimes \Sigma_i^{-1}\right)\left(G-M_i\right)\right\}\right.\\% \notag\\ 
+    & \hspace{5cm}\left.-\sum_{i=1}^I \sum_{s=1}^S B_i^{\top} \Sigma_i^{-1}\left(G_s-M_{i s}\right)\right]\\% \tag{2}\\ 
+    =& \exp \left[-\frac{1}{2}\left\{B^{\top} \Lambda^{-1} B+(G-M)^{\top}\underbrace{\left(\sum_{i=1}^I I_S \otimes \Sigma_i^{-1}\right)}_{\Delta^{-1}}(G-M)\right\}\right]\\% \notag\\ 
+    & \hspace{1cm}\times \exp \left[-\sum_{i=1}^I \sum_{s=1}^S B_i^{\top} \Sigma_i^{-1}\left(G_s-\tilde{M}_{s}\right)\right]\\%\notag\\
+    &\hspace{1cm}\times\operatorname{exp}\left[\sum_{i=1}^I \sum_{s=1}^S B_i^{\top} \Sigma_i^{-1} M_{i s}-\sum_{i=1}^I \sum_{s=1}^S B_i^{\top} \Sigma_i^{-1} \tilde{M}_s\right]\\%\tag{3}\\
+    =&\exp \left\{-\frac{1}{2}\begin{bmatrix}B \\ G-M\end{bmatrix}^{\top}\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}\begin{bmatrix}
+        B \\ G-M\end{bmatrix}\right\}  \times \exp \left\{B^{\top} \Sigma^{-1} K\right\} %\tag{4}
+\end{align*}
+where
+\begin{align*}
+    &\underset{I P \times 1}{B}=\left[B_1 \cdots B_I\right]^\top, \Lambda_{I P \times I P}=\operatorname{diag}\left(\Lambda_1, \ldots, \Lambda_I\right) \text {, } \\ & \Lambda_{i_{P \times P}}^{-1}=S \Sigma_i^{-1}+\Gamma_i^{-1}, \quad M_i=\left(M_{i 1}, \ldots, M_{i s}\right)^{\top}, \underset{S P \times 1}{M}=\sum_{i=1}^I M_i \\ & \underset{\text { IP } \times S P}{\Theta}=\left[\Sigma_1^{-1} \cdots \Sigma_I^{-1}\right]^{\top} \cdot\left(\mathbf{1}_S^{\top} \otimes I_P\right), \widetilde{M}_S=\sum_{i=1}^I M_{i s} \\ & K_i=\sum_{s=1}^S\left(M_{i s}-\tilde{M}_s\right), \Sigma=\operatorname{diag}\left(\Sigma_1, \ldots, \Sigma_I\right), K=\left(K_1, \ldots, K_I\right)^\top
+\end{align*}
+
+In order to complete the quadratic form,
+ we need to solve the following equations% where $\Sigma_{BG}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \sum_{i=1}^I I_S \otimes \Sigma_i^{-1}\end{bmatrix}$.
+\begin{align*}
+    & \Lambda^{-1} \mu_B+\Theta \mu_G=\Theta M+\Sigma^{-1} K \\ 
+    & \Delta^{-1} \mu_G+\Theta^{\top} \mu_B=\Delta^{-1} M \\ 
+    \Rightarrow & \mu_B+\Lambda \Theta \mu_G=\Lambda \Theta M +\Lambda\Sigma^{-1} K\\
+    & \mu_G+\Delta \Theta^{\top} \mu_B=M \\
+    %\Rightarrow & \mu_B+\Lambda \Theta\left(M-\Delta \oplus^{\top} \mu_B\right)=\Lambda\left(\Theta M+\Sigma^{-1} K\right) \\ 
+    %\Rightarrow & \left(I-\Lambda \Theta \Delta \Theta^{\top}\right) \mu_B=\Lambda \Sigma^{-1} K \\ 
+    \Rightarrow & \mu_B=\left(I-\Lambda \Theta \Delta \Theta^{\top}\right)^{-1} \Lambda \Sigma^{-1} K \\ 
+    & \mu_G=M-\Delta\Theta^\top\mu_B=M-\Delta\Theta^\top \left(I-\Lambda \Theta \Delta \Theta^{\top}\right)^{-1} \Lambda \Sigma^{-1} K 
+\end{align*}
+$\begin{bmatrix}
+    B\\G
+\end{bmatrix}\mid y,\sigma^2\sim N\left(\mu_{BG}=\begin{bmatrix}\mu_B\\\mu_G\end{bmatrix},\Sigma_{BG}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}^{-1}\right)$.
+
+\newpage
+
+Also need to show that the matrix $\Sigma_{BG}$ is positive definite. Sufficient condition for that is\\
+(i) $\Lambda^{-1}$ is PD and (ii) $\Delta^{-1}-\Theta^\top\Lambda\Theta$ is PD.
+
+Note that $\Lambda=\operatorname{diag}(\Lambda_1,\cdots,\Lambda_I)$ with $\Lambda_i^{-1}=S\Sigma_i^{-1}+\Gamma_i^{-1}$ are PD for all $i$. Hence $\Lambda$ is PD.
+
+\begin{align*}
+    \Theta^{\top} \Lambda \Theta&=\begin{bmatrix}\Sigma_1^{-1}&\cdots & \Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1} & \cdots & \Sigma_I^{-1}\end{bmatrix}^{\top}\begin{bmatrix}\Lambda_1 & & \\ & \ddots & \\ & & \Lambda_I\end{bmatrix}\left[\begin{array}{ccc}\Sigma_1^{-1} & \cdots & \Sigma_1^{-1} \\ \vdots & & \vdots \\ \Sigma_I^{-1} & \cdots & \Sigma_I^{-1}\end{array}\right]_{I P \times S P}\\
+    &=\left[\begin{array}{ccc}\Sigma_1^{-1} \Lambda_1 & \cdots & \Sigma_I^{-1} \Lambda_I \\ &\vdots  &  \\ \Sigma_1^{-1} \Lambda_1 & & \Sigma_I^{-1} \Lambda_I\end{array}\right]\left[\begin{array}{ccc}\Sigma_1^{-1} & \cdots & \Sigma_1^{-1} \\ \vdots & & \vdots \\ \Sigma_I^{-1} & \cdots & \Sigma_I^{-1}\end{array}\right]\\
+    & =J_S \otimes\left(\sum_{i=1}^I \Sigma_i^{-1} \Lambda_i \Sigma_i^{-1}\right) \\ 
+    \Delta^{-1}-\Theta^{\top} \Lambda \Theta&=\left(I_S \otimes \sum_{i=1}^I \Sigma_i^{-1}\right)-J_S \otimes\left(\sum_{i=1}^I \Sigma_i^{-1} \Lambda_i \Sigma_i^{-1}\right)
+\end{align*}
+\begin{align*}
+    \Sigma_i^{-1} \Lambda_i \Sigma_i^{-1}&=\Sigma_i^{-1}\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right)^{-1} \Sigma_i^{-1} =\left(S \Sigma_i+\Sigma_i \Gamma_i^{-1} \Sigma_i\right)^{-1} \\ 
+    & =\left(S \sigma_i^2 I_p+\sigma_i^4 \Gamma_i^{-1}\right)^{-1} =\frac{1}{S \sigma_i^2}\left(I_p+\frac{\sigma_i^2}{S} \Gamma_i^{-1}\right)^{-1} \\ 
+    & =\frac{1}{S \sigma_i^2} \cdot\left[I_p-\frac{\sigma_i^2}{S} \Gamma_i^{-1}\left(I_p+\frac{\sigma_i^2}{S} \Gamma_i^{-1}\right)^{-1}\right] \\ 
+    & =\frac{1}{S} \Sigma_i^{-1}-\frac{1}{S^2} \Gamma_i^{-1}\left(I_p+\frac{\sigma_i^2}{S} \Gamma_i^{-1}\right)^{-1}\\
+    & =\left(S \sigma_i^2 I_p+\sigma_i^4 \Gamma_i^{-1}\right)^{-1}  \approx\left(S \sigma_i^2 I_p+\sigma_i^4 R_i^{-1}/\tau_i^2\right)^{-1}
+\end{align*}
+
+
+
+\newpage
+
+\section{Posterior calculation - June 18}
+\begin{align}
+p(\theta,\sigma|y)\propto\frac{\prod_i\left|\Sigma_i\right|^{-s / 2}\left|\Gamma_i\right|^{-1 / 2} \exp \left[-\frac{1}{2} M^{\top} \Delta^{-1} M\right] p\left(\sigma^2 \mid \theta\right)}{\exp \left[\frac{-1}{2} \left(\mu_G^{\top} \Delta^{-1} \mu_G+\mu_B^{\top} \Lambda^{-1} \mu_B+2 \mu_B^{\top}\Theta \mu_G\right)\right]}
+\end{align}\label{post_theta}
+
+We know
+\begin{align*}
+    &\underset{I P \times 1}{B}=\left[B_1 \cdots B_I\right]^\top, \Lambda_{I P \times I P}=\operatorname{diag}\left(\Lambda_1, \ldots, \Lambda_I\right) \text {, } \\ & \Lambda_{P \times P}^{-1}=S \Sigma_i^{-1}+\Gamma_i^{-1}, \quad M_i=\left(M_{i 1}, \ldots, M_{i s}\right)^{\top}, \underset{S P \times 1}{M}=\sum_{i=1}^I M_i \\ & \underset{\text { IP } \times S P}{\Theta}=\left[\Sigma_1^{-1} \cdots \Sigma_I^{-1}\right]^{\top} \cdot\left(\mathbf{1}_S^{\top} \otimes I_P\right), \widetilde{M}_S=\sum_{i=1}^I M_{i s} \\ & K_i=\sum_{s=1}^S\left(M_{i s}-\tilde{M}_s\right), \Sigma=\operatorname{diag}\left(\Sigma_1, \ldots, \Sigma_I\right), K=\left(K_1, \ldots, K_I\right)^\top
+\end{align*}
+
+and
+\begin{align*}
+    & \mu_B=\left(I-\Lambda \Theta \Delta \Theta^{\top}\right)^{-1} \Lambda \Sigma^{-1} K =\left(\Lambda^{-1}- \Theta \Delta \Theta^{\top}\right)^{-1} \Sigma^{-1} K \\ 
+    & \mu_G=M-\Delta\Theta^\top\mu_B=M-\Delta\Theta^\top \left(I-\Lambda \Theta \Delta \Theta^{\top}\right)^{-1} \Lambda \Sigma^{-1} K 
+\end{align*}
+\begin{align*}
+\therefore\mu_G^{\top} \Delta^{-1} \mu_G&=\left(M-\Delta \Theta^{\top} \mu_B\right)^{\top}\left(\Delta^{-1} M-\Theta^{\top} \mu_B\right) \\ 
+&= M^{\top} \Delta^{-1} M-2\mu_B^{\top} \Theta M +\mu_B^{\top} \Theta \Delta \Theta^{\top} \mu_B \\ %\mu_B^{\top} \Lambda^{-1} \mu_B&=\\
+2 \mu_B^{\top} \Theta \mu_G&= 2 \mu_B^{\top} \Theta\left(M-\Delta \Theta^{\top} \mu_B\right) \\ &= 2 \mu_B^{\top}\Theta M-2 \mu_B^{\top} \Theta \Delta \Theta^{\top} \mu_B 
+\end{align*}
+Adding all, the exponential part of (\ref{post_theta})
+\begin{align*}
+\mu_G^{\top} \Delta^{-1} \mu_G + \mu_B^{\top} \Lambda^{-1} \mu_B + 2\mu_B^{\top} \Theta \mu_G- M^{\top} \Delta^{-1} M&=\mu_B^{\top} \Lambda^{-1} \mu_B-\mu_B^{\top} \Theta \Delta \Theta^{\top} \mu_B \\
+&=\mu_B^{\top}\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right) \mu_B\\
+&=K^{\top} \Sigma^{-1}\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1} \Sigma^{-1} K\\
+& =K^{\top}\left(\Sigma \Lambda^{-1} \Sigma-\Sigma \Theta \Delta \Theta^{\top} \Sigma\right)^{-1} K\\
+& =K^{\top}\left[\Sigma (S\Sigma^{-1}+\Gamma^{-1}) \Sigma-\Sigma \Theta \Delta \Theta^{\top} \Sigma\right]^{-1} K\\
+& =K^{\top}\left[S\Sigma+\Sigma \Gamma^{-1} \Sigma-\Sigma \Theta \Delta \Theta^{\top} \Sigma\right]^{-1} K\\
+& =K^{\top}\left[S\Sigma+\Sigma \Gamma^{-1} \Sigma-J_I\otimes\left(\frac{1}{S}\sum_j \Sigma_j^{-1}\right)^{-1}
+\right]^{-1} K\\
+& =K^{\top}\left[S\Sigma+\Sigma \Gamma^{-1} \Sigma- J_I\otimes\left(\frac{1}{S}\sum_j \sigma_j^{-2}\right)^{-1}I_P\right]^{-1} K\\
+%& \leq K^{\top}\left[S\Sigma+\Sigma \Gamma^{-1} \Sigma- J_I\otimes\left(\frac{1}{S}\sum_j \Sigma_j\right)\right]^{-1} K\\
+& \le K^{\top}\left[S\Sigma+\Sigma \Gamma^{-1} \Sigma- J_I\otimes\left(\frac{1}{S}\sum_j \sigma_j^2\right)I_P\right]^{-1} K\\
+& =K^{\top}\left[S\Sigma+\Sigma \Gamma^{-1} \Sigma- J_I\otimes I_P\cdot\frac{1}{S}\sum_j \sigma_j^2\right]^{-1} K
+\end{align*}
+
+\begin{align*}
+\Sigma \Theta \Delta \Theta^{\top} \Sigma &=\left[\begin{array}{ccc}\Sigma_1 & & \\ & \ddots & \\ & & \Sigma_I\end{array}\right]\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right] \cdot\left(\mathbf{1}_S^{\top} \otimes I_P\right) \cdot\left(I_S \otimes \sum_j \Sigma_j^{-1}\right)^{-1} \cdot\left(\mathbf{1}_S \otimes I_P\right)\left[\Sigma_1^{-1} \cdots \Sigma_I^{-1}\right]\left[\begin{array}{ccc}\Sigma_1 & & \\ & \ddots & \\ & & \Sigma_I\end{array}\right]\\
+&=\left[\begin{array}{c}I_P \\ \vdots \\ I_P\end{array}\right]\left(\mathbf{1}_S^T I_S \mathbf{1}_S \otimes I_P \cdot \left(\sum_j \Sigma_j^{-1}\right)^{-1} \cdot I_P\right)\left[I_P \ldots I_{P}\right]\\
+&=S\left(\mathbf{1}_I \otimes I_P\right) \cdot\left(\sum_j \Sigma_j^{-1}\right)^{-1} \cdot\left(\mathbf{1}_I^{\top} \otimes I_P\right)\\
+&=S\left(\mathbf{1}_I \mathbf{1}_I^{\top}\right) \otimes\left(\sum_j \Sigma_j^{-1}\right)^{-1}=J_I\otimes\left(\frac{1}{S}\sum_j \Sigma_j^{-1}\right)^{-1}\preceq J_I\otimes\left(\frac{1}{S}\sum_j \Sigma_j\right)
+\end{align*}
+
+
+
+\newpage
+
+\section{Posterior calculation - July 28}
+
+Data distribution $y_{isp}\sim N(-\sigma_i^2/2+B_{ip}+G_{sp},\sigma_i^2)$. Prior distributions $B_{i}\sim N(\boldsymbol{0}_P,\Gamma_i)$, where $\boldsymbol{0}_P$ is a zero-vector of length $P$. $\Lambda_i$ is the covariance matrix for $i$-th instrument effect as described before. $G_{sp}$ has non-informative prior. Then the posterior distribution of $G,B$ given $\sigma^2$ will be
+
+\begin{align*}
+    p\left(G, B \mid y, \sigma^2\right) & \propto p\left(y \mid G, B, \sigma^2\right) p\left(G, B \mid \sigma^2\right)=p\left(y \mid G, B, \sigma^2\right) p\left(B \mid \sigma^2\right) p\left(G \mid \sigma^2\right) \\ 
+    & \propto\prod_{i, s, p} \frac{1}{\sqrt{\sigma_i^2}} \exp \left[-\frac{\left(y_{i s p}+\frac{\sigma_i^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_i^2}\right] \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} \exp \left[-{B_{i}^\top\Gamma_i^{-1}B_i}\right]\\
+    & \propto \prod_{i, s, p}\left|\Sigma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} {\boldsymbol{1}}_p\right)^{\top} \Sigma_i^{-1}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} \boldsymbol{1}_p\right)\right] \\ 
+    & \hspace{8cm}\times \prod_i\left|\Gamma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right] \\ 
+    & \propto \prod_{i, s} \exp \left[-\frac{1}{2}\left\{B_i^{\top}\Sigma_i^{-1} B_i+G_s^{\top} \Sigma_i^{-1} G_s + 2B_i^{\top} \Sigma_i^{-1} G_s-2\left(B_i+G_s\right)^{\top} \Sigma_i^{-1} M_{i s}\right\}\right] \\
+    &\hspace{8cm}\times \prod_i \exp \left[-\frac{1}{2} B_i^{\top} \Gamma_i^{-1} B_i\right]\\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I B_i^{\top}\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right) B_i + \sum_{i=1}^I G^{\top}\left(I_S \otimes \Sigma_i^{-1}\right) G+2 B^{\top} \Theta G\right.\right. \\ 
+    & \hspace{6cm}\left.\left.-2 \sum_{i=1}^I B_i^{\top} \Sigma_i^{-1} K_i-2 \sum_{i=1}^I \sum_{s=1}^S G_s^{\top} \Sigma_i^{-1} M_{is}\right\}\right] \\
+    & =\exp \left[-\frac{1}{2}\left\{B^{\top} \Lambda^{-1} B+G^{\top} \Delta^{-1} G+2 B^{\top} \Theta G-2 B^{\top} \Sigma^{-1} K-2 G^{\top} Q\right\}\right]
+\end{align*}
+This implies $\begin{bmatrix}B \\ G\end{bmatrix}\mid\sigma^2\sim N\left(\begin{bmatrix}\mu_B \\ \mu_G\end{bmatrix},\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}^{-1}\right)$,
+where $\Lambda^{-1} \mu_B+\Theta \mu_G=\Sigma^{-1} K$ and\\ $\Delta^{-1} \mu_G+\Theta^{\top} \mu_B=Q$. This solves for $\mu_B$ and $\mu_G$.
+\begin{align*}
+    \mu_B&=\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} K-\Theta \Delta Q\right) \\
+    \mu_G&=\Delta Q-\Delta \Theta^{\top} \mu_B
+\end{align*}
+A few notations used in this derivation 
+\begin{align*}
+ %\Gamma_{P \times P}=\operatorname{diag}\left(\tau_i\right) \times R_i \times \operatorname{diag}\left(\tau_i\right), \tau_i \equiv \operatorname{var} \text { of } B_i ' s, R_i \equiv \operatorname{corr} \text { of } B_i \\ 
+\boldsymbol{B}_i&=\left(B_{i 1}, \ldots, B_{i P}\right)^{\top}\quad
+&\boldsymbol{B}&=\left(\boldsymbol{B}_1, \ldots, \boldsymbol{B}_I\right)^{\top}\quad
+&\Sigma_{i}&=\sigma_i^2 I_P \\
+\boldsymbol{G}_s&=\left(G_{s 1}, \ldots, G_{s P}\right)^{\top}\quad
+&\boldsymbol{G}&=\left(\boldsymbol{G}_1, \ldots, \boldsymbol{G}_S\right)^{\top}\quad
+&{\Lambda}_i^{-1}&=S \Sigma_i^{-1}+\Gamma_i^{-1} \\
+\Lambda&=\operatorname{diag}\left(\Lambda_1, \ldots, \Lambda_I\right) \quad
+&y_{i s}&=\left(y_{i s1}, \ldots, y_{i s P}\right)^{\top} \quad
+&\boldsymbol{M}_{is}&=\boldsymbol{y}_{i s}+\frac{\sigma_i^2}{2} {\boldsymbol{1}}_p \\
+\Sigma&=\operatorname{diag}\left(\Sigma_1, \ldots, \Sigma_I\right) \quad
+&{\boldsymbol{K}}&=\left(\boldsymbol{K}_1, \ldots, \boldsymbol{K}_I\right)^{\top}\quad
+&\boldsymbol{K}_{i}&=\sum_s \boldsymbol{M}_{i s} \\
+\Delta^{-1}&=\left(I_S \otimes \sum_i \Sigma_i^{-1}\right) \quad
+&{\boldsymbol{Q}}&=\left(\boldsymbol{Q}_1, \ldots, \boldsymbol{Q}_S\right)^{\top} \quad
+&{\boldsymbol{Q}_s}&=\sum_i \Sigma_i^{-1} \boldsymbol{M}_{i s} \\
+\end{align*}
+Also, $\Theta =\begin{bmatrix}\Sigma_1^{-1} &\cdots & \Sigma_1^{-1} \\ \vdots&&\vdots\\\Sigma_I^{-1} &\cdots & \Sigma_I^{-1}\end{bmatrix}_{IP\times SP}=\boldsymbol{1}_S^\top\otimes\begin{bmatrix}\Sigma_1^{-1}\\ \vdots\\\Sigma_I^{-1}\end{bmatrix}$
+
+A necessary and sufficient condition for $\begin{bmatrix}B\\G\end{bmatrix}$ being normal is the covariance matrix being positive definite. The matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite if and only if (a) $\Lambda$ is positive definite and (b) $\Lambda^{-1}-\Theta\Delta\Theta^\top$ is positive definite. Condition (a) is satisfied by construction of matrix $\Lambda$. All we need to prove that matrix $\Lambda^{-1}-\Theta\Delta\Theta^\top$ is positive definite.
+
+$$\begin{aligned}
+\Theta \Delta \Theta^{\top}& =\left(\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\right)\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1}\left(\boldsymbol{1}_S \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top}\right) \\ 
+& =S \cdot\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right] \left(\sum_i \Sigma_i^{-1}\right)^{-1}\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top} \\ 
+& =S\left(\left[\begin{array}{c}{\sigma_1^{-2}} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)\left(\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \otimes I_P\right)\left(\left[\begin{array}{c}\sigma_1^{-2} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)^\top \\ 
+& =S \cdot\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \eta \eta^{\top} \otimes I_P,\quad\text{where }\eta=(\sigma_1^{-2},\cdots,\sigma_I^{-2})^\top
+\end{aligned}$$
+From the definition of $\eta$, $\eta\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1}\le\boldsymbol{1}_I$. Hence
+
+$$\begin{aligned}
+\Lambda^{-1}-\Theta\Delta\Theta^\top &=\operatorname{diag}\left(\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-\Theta \Delta \Theta^{\top} \\
+& =\operatorname{diag}\left(\left(\frac{S}{\sigma_i^2} I_P+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-S \eta \eta^{\top}\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \otimes I_P\\
+&=S\operatorname{diag}(\eta)\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}-S\eta\eta^\top\left(\eta^\top\boldsymbol{1}\right)^{-1}\otimes I_P\\
+&=S\left(\operatorname{diag}(\eta)-\eta\eta^\top\left(\eta^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\\
+&\succeq \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\succ 0\\
+\end{aligned}$$
+Note that $A\succeq B$ implies $A-B$ is non-negative definite and $A\succ0$ means $A$ is positive definite. The last inequality holds because using Cauchy-Schwarz inequality we can say for every $x$,
+\begin{align*}
+    x^\top\left(\operatorname{diag}(\eta)-\eta\eta^\top\left(\eta^\top\boldsymbol{1}\right)^{-1}\right)x=\sum_i\eta_ix_i^2-(\sum_i\eta_ix_i)^2/\sum_i\eta_i\ge0
+\end{align*}
+
+
+\newpage
+
+\section{Posterior calculation - July 30}
+
+Next we need to show that the posterior of $\sigma^2$ is proper, i.e., $\int p(\sigma^2\mid y)d\sigma^2<\infty$. This is necessary since we assumed non-informative prior for $G$. The posterior for $\sigma^2$
+
+$$\begin{aligned} 
+p\left(\sigma^2 \mid y\right)&=\frac{p\left(\sigma^2, B, G \mid y\right)}{p\left(B, G \mid \sigma^2, y\right)} \propto \frac{p\left(y \mid B, G, \sigma^2\right) p\left(B, G \mid \sigma^2\right) p\left(\sigma^2\right)}{p\left(B, G \mid y, \sigma^2\right)} \\ 
+& =\frac{\prod_{i, s, p} N\left(y_{i s p} ; \frac{\sigma_i^2}{2}-B_{i p}-G_{s p}, \sigma_i^2\right) \cdot \prod_{i} N\left(B_{i p} ; 0, \Gamma_i\right) \cdot p\left(\sigma^2\right)}{
+N\left(\begin{bmatrix}B \\ G\end{bmatrix} ;\begin{bmatrix}\mu_B \\ \mu_G\end{bmatrix},\begin{bmatrix}
+    \Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}
+\end{bmatrix}^{-1}\right)} \\ 
+& =\frac{\prod_i\left|\Sigma_i\right|^{-S / 2}\left|\Gamma_i\right|^{-1 / 2}}{|\Omega|^{-1 / 2}} \cdot p(\sigma^2)\cdot \exp \left[\frac{1}{2}\left\{\mu_B^{\top} \Lambda^{-1} \mu_B+\mu_G^{\top} \Delta^{-1} \mu_G+2 \mu_B^{\top} \Theta \mu_G-\sum_{i, s} M_{i s}^{\top} \Sigma_i^{-1} M_{i s}\right\}\right]\\
+& =L \cdot p\left(\sigma^2\right) \cdot \exp \left[\frac{1}{2}\left\{\mu_B^{\top} \Sigma^{-1} K+\mu_G^{\top} Q-\sum_{i, s} M_{i s}^{\top} \Sigma_i^{-1} M_{i s}\right\}\right] \\
+& =L \cdot p\left(\sigma^2\right) \exp \left[\frac{1}{2}\left\{\left(\Sigma^{-1} K-\Theta \Delta Q\right)^{\top}\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} K-\Theta \Delta Q\right)+Q^{\top} \Delta Q\right.\right. \\ 
+& \hspace{10cm}\left.\left.-\sum_{i, s} M_{i s}^{\top} \Sigma_i^{-1} M_{i s}\right\}\right]
+\end{aligned}$$
+
+Now we shall start upper-bounding the exponential part. We use Cauchy-Schwarz inequality we prove the following.
+\begin{align*}
+    Q^{\top} \Delta Q-\sum_{i, s} M_{i s}^{\top} \Sigma_i^{-1} M_{i s}& =Q^{\top}\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1} Q-\sum_i \sum_s M_{i s}^{\top}\left(\frac{1}{\sigma_i^2} I_p\right) M_{i s}\\
+    &=\sum_s Q_s^{\top}\left(\sum_i \Sigma_i^{-1}\right)^{-1} Q_s -\sum_i \sum_s\frac{1}{\sigma_i^2} \|M_{i s}\|^2\\ 
+    & =\sum_s\left(\sum_i \frac{1}{\sigma_i^2} M_{i s}\right)^{\top}\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} I_P\left(\sum_i \frac{1}{\sigma_i} M_{i s}\right)-\sum_s \sum_i\frac{1}{\sigma_i^2} \|M_{i s}\|^2\\
+    &=\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \sum_s\left\|\sum_i \frac{1}{\sigma_i^2} M_{i s}\right\|^2-\sum_s \sum_i\frac{1}{\sigma_i^2} \|M_{i s}\|^2
+\end{align*}
+From Cauchy-schwarz inequality for every $\boldsymbol{x}_i\ge0$,
+\[\left\|\sum_i a_i \boldsymbol{x}_i\right\|^2 \leq\left(\sum_i a_i^2\right)\sum_i\| \boldsymbol{x}_i\|^2 \leq\left(\sum_i a_i^2\right)\| \sum_i \boldsymbol{x}_i \|^2\]
+Putting $a_i=\sigma_i^{-2}$ and $\boldsymbol{x}_i=M_{is}$ we get an upper bound
+\begin{align*}
+    Q^{\top} \Delta Q-\sum_{i, s} M_{i s}^{\top} \Sigma_i^{-1} M_{i s}\le 0
+\end{align*}
+We have proved that matrix $\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)$ is positive definite and $\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\preceq(\operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I})^{-1}$. hence the posterior density
+\begin{align*}
+    p\left(\sigma^2 \mid y\right)\le L \cdot p\left(\sigma^2\right) \exp \left[\frac{1}{2}\left\{\left(\Sigma^{-1} K-\Theta \Delta Q\right)^{\top}(\operatorname{diag}((\Gamma_i))_{i=1,\ldots,I})\left(\Sigma^{-1} K-\Theta \Delta Q\right)\right\}\right]
+\end{align*}
+
+$$\begin{aligned}
+\Sigma^{-1} K-\Theta \Delta Q
+&=\begin{bmatrix}
+    \Sigma_1^{-1} K_1\\\vdots\\\Sigma_I^{-1} K_I
+\end{bmatrix}-\boldsymbol{1}_S^{\top} \otimes\begin{bmatrix}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{bmatrix} \cdot I_S \otimes\left(\sum_i\Sigma_i^{-1}\right)^{-1}\cdot Q\\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} K_1\\\vdots\\\sigma_I^{-2} K_I
+\end{bmatrix}-\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1}\left(\sum_i \sigma_i^{-2}\right)^{-1}I_P \\ \vdots \\ \Sigma_I^{-1}\left(\sum_i \sigma_i^{-2}\right)^{-1}I_P\end{array}\right] Q \\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} K_1\\\vdots\\\sigma_I^{-2} K_I
+\end{bmatrix}-\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\begin{bmatrix}Q_1 \\ \vdots \\ Q_s\end{bmatrix} \\
+& =\begin{bmatrix}
+    \sigma_1^{-2} \sum_sM_{1s}\\\vdots\\\sigma_I^{-2} \sum_sM_{Is}
+\end{bmatrix}-\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1}\begin{bmatrix}\Sigma_1^{-1} \sum_s Q_s \\ \vdots \\ \Sigma_I^{-1} \sum_s Q_s\end{bmatrix} \\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} \sum_sM_{1s}\\\vdots\\\sigma_I^{-2} \sum_sM_{Is}
+\end{bmatrix}-\left(\sum_j \frac{1}{\sigma_j{ }^2}\right)^{-1}\begin{bmatrix}
+    \frac{1}{\sigma_1^2} \sum_s \sum_i {\sigma_i^{-2}} M_{i s}\\\vdots\\
+    \frac{1}{\sigma_I^2} \sum_s \sum_i {\sigma_i^{-2}} M_{i s}
+\end{bmatrix}\\
+& =\begin{bmatrix}
+    \frac{1}{\sigma_1^{2}} \sum_s\{M_{1s}-\left(\sum_j {\sigma_j^{-2}}\right)^{-1} \sum_j {\sigma_j^{-2}} M_{j s}\}\\
+    \vdots\\
+    \frac{1}{\sigma_I^{2}} \sum_s\{M_{Is}-\left(\sum_j {\sigma_j^{-2}}\right)^{-1} \sum_j {\sigma_j^{-2}} M_{j s}\}
+\end{bmatrix},\text{ call it }\begin{bmatrix}
+        \frac{1}{\sigma_I^{2}}\boldsymbol{x}_1\\
+        \vdots\\
+        \frac{I}{\sigma_I^{2}}\boldsymbol{x}_I
+    \end{bmatrix}
+\end{aligned}$$
+where $M_{js}=\boldsymbol{y}_{js}+\frac{\sigma_j^2}{2}\boldsymbol{1}_P$. This leads to the final form of the posterior
+\begin{align*}
+    p\left(\sigma^2 \mid y\right)
+    &\le L \cdot p\left(\sigma^2\right) \cdot\exp \left[\frac{1}{2}\left\{\left(\Sigma^{-1} K-\Theta \Delta Q\right)^{\top}(\operatorname{diag}((\Gamma_i))_{i=1,\ldots,I})\left(\Sigma^{-1} K-\Theta \Delta Q\right)\right\}\right]\\
+    &=L \cdot \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot\exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^4}\boldsymbol{x}_i^\top\Gamma_i\boldsymbol{x}_i\right]\\
+    &\le L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot \exp\left[C_2^2\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\boldsymbol{x}_i^\top R_i\boldsymbol{x}_i\right]\\
+    &\le L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot \exp\left[C_2^2\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\lambda_{\operatorname{max}}\|\boldsymbol{x}_i\|^2\right]\\
+    &= L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1} \cdot \exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\left(C_2^2IP\gamma^2-\frac{1}{\beta}\right)\right]
+\end{align*}
+If every $\boldsymbol{x}_i\le \gamma\boldsymbol{1}_P$ has constant bound, then 
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\newpage
+\section{Posterior calculation - Sept 28}
+
+In the presented models, the log-flux values $y_{isp}$ are linearly dependant on the instrument effect $B_{ip}$ and the source effect $G_{sp}$, with a normally distributed error term $\varepsilon_i$.
+\begin{equation}
+    y_{isp}=-\sigma_i^2/2+B_{ip}+G_{sp}+\varepsilon_{i}\quad\text{where}\quad\varepsilon_i\sim N(0,\sigma_i^2)
+\end{equation}
+
+Consequently, $y_{isp}$ is normally distributed given $B,G$ and $\sigma^2$. The indices $i,s,p$ refer to the instrument, source and passband indices respectively. Based on various hierarchical priors on $B,G$ and $\sigma^2$,  we develop total four distinct models.
+
+The priors for Model 1 and 2 are as follows: $B_{i}\sim N(\boldsymbol{0}_P,\Gamma_i)$, where $\boldsymbol{0}_P$ is a zero-vector of length $P$ and $\Gamma_i$ is the covariance matrix for $i$-th instrument effect. $G_{sp}$ is assigned a non-informative prior, and $\sigma_i^2\sim\text{Inv-Gamma}(\nu,\gamma)$. Models 1 and 2 differ on the structure of prior covariance matrix $\Gamma_i$. In Model 1, the covariance matrix is assumed to be diagonal, ignoring any correlation between different passbands, whereas in Model 2, correlation is included. Since both Model 1 and 2 assign non-informative prior on $G_{sp}$, we need to check whether the posterior distributions of $B,G$ and $\boldsymbol{\sigma}$ are proper or not. Additionally, because Model 1 is a special case of Model 2, the calculations are presented only for Model 2. Models 3 and 4 assign a normal prior on $G$, thus eliminating the need for any sanity check on the posteriors.
+
+We first explore the joint posterior of $B$ and $G$. Due to the presence of $-\sigma_i^2/2$ as an additive term in the model, we shall consider the conditional posterior $p(\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma})$ instead of the more complex marginal posterior.
+
+% Lemma 1: Posterior of B, G
+
+\begin{lemma}\label{lemma:BG_normal}
+       The posterior distribution of $p({\boldsymbol{B}}, {\boldsymbol{G}}\mid \boldsymbol{y}, \boldsymbol{\sigma})$ is given by a normal distribution $N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))$.
+\end{lemma}
+\begin{proof}
+The conditional posterior distribution of $G,B$ is:
+\begin{align*}
+    p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}, \boldsymbol{\sigma}\right) & \propto p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}\right)=p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B} \mid \boldsymbol{\sigma}\right) p\left(\boldsymbol{G} \mid \boldsymbol{\sigma}\right) \\ 
+    & \propto\prod_{i, s, p} \frac{1}{\sqrt{\sigma_i^2}} \exp \left[-\frac{\left(y_{i s p}+\frac{\sigma_i^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_i^2}\right] \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} \exp \left[-{\boldsymbol{B}_{i}^\top\Gamma_i^{-1}\boldsymbol{B}_i}\right]\\
+    & \propto \prod_{i, s, p}\left|\Sigma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} {\boldsymbol{1}}_p\right)^{\top} \Sigma_i^{-1}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} \boldsymbol{1}_p\right)\right] \\ 
+    & \hspace{8cm}\times \prod_i\left|\Gamma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right] \\ 
+    & \propto \prod_{i, s} \exp \left[-\frac{1}{2}\left\{\boldsymbol{B}_i^{\top}\Sigma_i^{-1} \boldsymbol{B}_i+\boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{G}_s + 2\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s-2\left(\boldsymbol{B}_i+\boldsymbol{G}_s\right)^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\right\}\right] \\
+    &\hspace{8cm}\times \prod_i \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right]\\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right) \boldsymbol{B}_i + \sum_{i=1}^I \boldsymbol{G}^{\top}\left(I_S \otimes \Sigma_i^{-1}\right) \boldsymbol{G}+2 \sum_{i=1}^I\sum_{s=1}^S\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s\right.\right. \\ 
+    & \hspace{6cm}\left.\left.-2 \sum_{i=1}^I\sum_{s=1}^S \boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}-2 \sum_{i=1}^I \sum_{s=1}^S \boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}\right\}\right] \\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\Lambda_i^{-1} \boldsymbol{B}_i +  \boldsymbol{G}^{\top}\Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \sum_{i=1}^I \boldsymbol{B}_i^{\top} \Sigma_i^{-1} K_i-2 \sum_{s=1}^S \boldsymbol{G}_s^{\top} \boldsymbol{Q}_s\right\}\right] \\
+    & =\exp \left[-\frac{1}{2}\left\{\boldsymbol{B}^{\top} \Lambda^{-1} \boldsymbol{B}+\boldsymbol{G}^{\top} \Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \boldsymbol{B}^{\top} \Sigma^{-1} \boldsymbol{K}-2 \boldsymbol{G}^{\top} \boldsymbol{Q}\right\}\right]
+\end{align*}
+
+This quadratic form in the exponent of posterior density proves that the joint posterior of $\boldsymbol{B}$ and $\boldsymbol{G}$ is indeed normally distributed. \[\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma}^2\sim N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))\]
+where the posterior mean $\boldsymbol{\mu}_{BG}=\begin{bmatrix}\boldsymbol{\mu}_B\\\boldsymbol{\mu}_G\end{bmatrix}$ and posterior covariance $\Sigma_{BG}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}^{-1}$. In result \ref{PD}, we have proved that this covariance matrix is positive definite. The means $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ are related by the following linear equations
+\begin{align}\label{eqn_mu}
+    \Lambda^{-1} \boldsymbol{\mu}_B+\Theta \boldsymbol{\mu}_G=\Sigma^{-1} \boldsymbol{K}\\
+    \Delta^{-1} \boldsymbol{\mu}_G+\Theta^{\top} \boldsymbol{\mu}_B=\boldsymbol{Q}
+\end{align}
+These can be solved for $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ as
+\begin{align}\label{solved_mu}
+    \boldsymbol{\mu}_B&=\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right) \\
+    \boldsymbol{\mu}_G&=\Delta \boldsymbol{Q}-\Delta \Theta^{\top} \boldsymbol{\mu}_B
+\end{align}
+A few notations used in this derivation 
+\begin{align*}
+\boldsymbol{B}_i&=\left(B_{i 1}, \ldots, B_{i P}\right)^{\top}\quad
+&\boldsymbol{B}&=\left(\boldsymbol{B}_1, \ldots, \boldsymbol{B}_I\right)^{\top}\quad
+&\Sigma_{i}&=\sigma_i^2 I_P \\
+\boldsymbol{G}_s&=\left(G_{s 1}, \ldots, G_{s P}\right)^{\top}\quad
+&\boldsymbol{G}&=\left(\boldsymbol{G}_1, \ldots, \boldsymbol{G}_S\right)^{\top}\quad
+&{\Lambda}_i^{-1}&=S \Sigma_i^{-1}+\Gamma_i^{-1} \\
+\Lambda&=\operatorname{diag}\left(\Lambda_1, \ldots, \Lambda_I\right) \quad
+&\boldsymbol{y}_{i s}&=\left(y_{i s1}, \ldots, y_{i s P}\right)^{\top} \quad
+&\boldsymbol{M}_{is}&=\boldsymbol{y}_{i s}+\frac{\sigma_i^2}{2} {\boldsymbol{1}}_P \\
+\Sigma&=\operatorname{diag}\left(\Sigma_1, \ldots, \Sigma_I\right) \quad
+&{\boldsymbol{K}}&=\left(\boldsymbol{K}_1, \ldots, \boldsymbol{K}_I\right)^{\top}\quad
+&\boldsymbol{K}_{i}&=\sum_s \boldsymbol{M}_{i s} \\
+\Delta^{-1}&=\left(I_S \otimes \sum_i \Sigma_i^{-1}\right) \quad
+&{\boldsymbol{Q}}&=\left(\boldsymbol{Q}_1, \ldots, \boldsymbol{Q}_S\right)^{\top} \quad
+&{\boldsymbol{Q}_s}&=\sum_i \Sigma_i^{-1} \boldsymbol{M}_{i s}
+\end{align*}
+\[\Theta =\begin{bmatrix}\Sigma_1^{-1} &\cdots & \Sigma_1^{-1} \\ \vdots&&\vdots\\\Sigma_I^{-1} &\cdots & \Sigma_I^{-1}\end{bmatrix}_{}=\boldsymbol{1}_S^\top\otimes\begin{bmatrix}\Sigma_1^{-1}\\ \vdots\\\Sigma_I^{-1}\end{bmatrix}\hspace{2cm}\Omega^{-1}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}\hspace{1cm}\]
+\end{proof}
+
+% Result 1: Proving PD matrix
+
+\begin{result}\label{PD}
+    The posterior covariance matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite.
+\end{result}
+\begin{proof}
+    A necessary and sufficient condition for $\begin{bmatrix}\boldsymbol{B}\\\boldsymbol{G}\end{bmatrix}$ to follow a normal distribution is the covariance matrix being positive definite. According to Schur's complement, the matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite if and only if (a) $\Lambda$ is positive definite and (b) $\Lambda^{-1}-\Theta\Delta\Theta^\top$ is positive definite. The condition (a) is satisfied by the construction of the matrix $\Lambda$. To complete the proof, it is shown that $\Lambda^{-1} - \Theta \Delta \Theta^\top$ is also positive definite through the application of the Cauchy-Schwarz inequality. We have
+
+$$\begin{aligned}
+\Theta \Delta \Theta^{\top}& =\left(\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\right)\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1}\left(\boldsymbol{1}_S \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top}\right) \\ 
+& =S \cdot\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right] \left(\sum_i \Sigma_i^{-1}\right)^{-1}\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top} \\ 
+& =S\left(\left[\begin{array}{c}{\sigma_1^{-2}} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)\left(\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \otimes I_P\right)\left(\left[\begin{array}{c}\sigma_1^{-2} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)^\top \\ 
+& =S \cdot\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P,\quad\text{where }\boldsymbol{\eta}=(\sigma_1^{-2},\cdots,\sigma_I^{-2})^\top\\
+&=S \cdot\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P
+\end{aligned}$$
+and
+$$\begin{aligned}
+\Lambda^{-1}-\Theta\Delta\Theta^\top &=\operatorname{diag}\left(\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-\Theta \Delta \Theta^{\top} \\
+& =\operatorname{diag}\left(\left(\frac{S}{\sigma_i^2} I_P+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-S \boldsymbol{\eta} \boldsymbol{\eta}^{\top}\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \otimes I_P\\
+&=S\operatorname{diag}(\boldsymbol{\eta})\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}-S\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\otimes I_P\\
+&=S\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\\
+&\succeq \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\succ 0\\
+\end{aligned}$$
+Note that matrix inequality $A\succeq B$ implies $A-B$ is non-negative definite and $A\succ0$ means $A$ is positive definite. The last inequality in the derivation holds true because by Cauchy-Schwarz inequality, for every $\boldsymbol{x}$,
+\begin{align*}
+    \boldsymbol{x}^\top\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\boldsymbol{x}=\sum_i\eta_ix_i^2-(\sum_i\eta_ix_i)^2/\sum_i\eta_i\ge0
+\end{align*}
+Since $\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}$ is non-negative definite, $\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P$ is also non-negative definite. At the same time, diag$((\Gamma_i^{-1}))_{i=1,\ldots,I}$ is a positive definite matrix because each $\Gamma_i$ is a positive definite covariance matrix. Hence the overall posterior covariance matrix is positive definite. This completes our proof this result.
+\end{proof}
+
+The normality of posterior distributions of $B,G$ is enough to prove that it is proper. Next, we shall consider the posterior distribution of $\boldsymbol{\sigma}^2$.
+
+% Lemma 2: Posterior of sigma is proper.
+\begin{lemma}
+    $ p(\boldsymbol{\sigma}| \boldsymbol{y})$ is proper, i.e., $\int p(\boldsymbol{\sigma}^2\mid \boldsymbol{y})d\boldsymbol{\sigma}^2<\infty$.
+\end{lemma}
+    
+\begin{proof}
+    Marginal posterior of $\boldsymbol{\sigma}^2$ is
+    $$\begin{aligned}
+p\left(\boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)&=\frac{p\left(\boldsymbol{\sigma}^2, \boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}\right)}{p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}^2, \boldsymbol{y}\right)} \propto \frac{p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2\right) p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}^2\right) p\left(\boldsymbol{\sigma}^2\right)}{p\left(\boldsymbol{B}, \boldsymbol{G} \mid  \boldsymbol{\sigma}^2,\boldsymbol{y}\right)} \\ 
+& =\frac{\prod_{i, s, p} N\left(y_{i s p} ; \frac{\sigma_i^2}{2}-B_{i p}-G_{s p}, \sigma_i^2\right) \cdot \prod_{i} N\left(B_{i p} ; 0, \Gamma_i\right) \cdot p\left(\boldsymbol{\sigma}^2\right)}{
+N\left(\begin{bmatrix}\boldsymbol{B} \\ \boldsymbol{G}\end{bmatrix} ;\begin{bmatrix}\boldsymbol{\mu}_B \\ \boldsymbol{\mu}_G\end{bmatrix},\begin{bmatrix}
+    \Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}
+\end{bmatrix}^{-1}\right)} \\ 
+& =\underbrace{\frac{\prod_i\left|\Sigma_i\right|^{-S / 2}\left|\Gamma_i\right|^{-1 / 2}}{|\Omega|^{-1 / 2}}}_{L}\cdot p(\boldsymbol{\sigma}^2)\cdot \exp \left[\frac{1}{2}\left\{\boldsymbol{\mu}_B^{\top} \Lambda^{-1} \boldsymbol{\mu}_B+\boldsymbol{\mu}_G^{\top} \Delta^{-1} \boldsymbol{\mu}_G+2 \boldsymbol{\mu}_B^{\top} \Theta \boldsymbol{\mu}_G-\sum_{i, s} M_{i s}^{\top} \Sigma_i^{-1} M_{i s}\right\}\right]\\
+& =L \cdot p\left(\boldsymbol{\sigma}^2\right) \cdot \exp \left[\frac{1}{2}\left\{\boldsymbol{\mu}_B^{\top} \Sigma^{-1} \boldsymbol{K}+\boldsymbol{\mu}_G^{\top} \boldsymbol{Q}-\sum_{i, s} \boldsymbol{M}_{i s}^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\right\}\right] \\
+& =L \cdot p\left(\boldsymbol{\sigma}^2\right) \cdot\exp \bigg[\frac{1}{2}\bigg\{\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)^{\top}\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)+\boldsymbol{Q}^{\top} \Delta \boldsymbol{Q}\\ 
+& \hspace{10cm}-\sum_{i, s} \boldsymbol{M}_{i s}^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\bigg\}\bigg]
+\end{aligned}$$
+Here $N(x;\mu,\sigma^2)$ implies density of normal distribution with mean $\mu$ and variance $\sigma^2$. We have borrowed some calculation from the proof of Lemma \ref{lemma:BG_normal}. Now we need some upper-bound to the exponential part to prove that the integral is finite. We use Cauchy-Schwarz inequality to show that the last two terms of the exponent can be bounded by zero.
+\begin{align*}
+    \boldsymbol{Q}^{\top} \Delta \boldsymbol{Q}-\sum_{i, s} \boldsymbol{M}_{i s}^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}& =\boldsymbol{Q}^{\top}\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1} \boldsymbol{Q}-\sum_i \sum_s \boldsymbol{M}_{i s}^{\top}\left(\frac{1}{\sigma_i^2} I_p\right) \boldsymbol{M}_{i s}\\
+    &=\sum_s \boldsymbol{Q}_s^{\top}\left(\sum_i \Sigma_i^{-1}\right)^{-1} \boldsymbol{Q}_s -\sum_i \sum_s\frac{1}{\sigma_i^2} \|\boldsymbol{M}_{i s}\|^2\\ 
+    & =\sum_s\left(\sum_i \frac{1}{\sigma_i^2} \boldsymbol{M}_{i s}\right)^{\top}\cdot\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} I_P\cdot\left(\sum_i \frac{1}{\sigma_i^2} \boldsymbol{M}_{i s}\right)-\sum_s \sum_i\frac{1}{\sigma_i^2} \|\boldsymbol{M}_{i s}\|^2\\
+    &=\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \sum_s\left\|\sum_i \frac{1}{\sigma_i^2} \boldsymbol{M}_{i s}\right\|^2-\sum_s \sum_i\frac{1}{\sigma_i^2} \|\boldsymbol{M}_{i s}\|^2
+\end{align*}
+From Cauchy-schwarz inequality we get, for every $\boldsymbol{x}_i\ge0$,
+\[\left\|\sum_i a_i \boldsymbol{x}_i\right\|^2 \leq\left(\sum_i a_i^2\right)\sum_i\| \boldsymbol{x}_i\|^2 \]
+%\leq\left(\sum_i a_i^2\right)\| \sum_i \boldsymbol{x}_i \|^2
+Putting $a_i=\sigma_i^{-1}$ and $\boldsymbol{x}_i=\sigma_i^{-1}\boldsymbol{M}_{is}$ we get the upper bound
+\begin{align}\label{CS_1}
+    \left\|\sum_i \frac{1}{\sigma_i^2} \boldsymbol{M}_{i s}\right\|^2\le\left(\sum_i \frac{1}{\sigma_i^2}\right)\sum_i\frac{1}{\sigma_i^2} \|\boldsymbol{M}_{i s}\|^2
+\hspace{1cm}
+    \Rightarrow \boldsymbol{Q}^{\top} \Delta \boldsymbol{Q}-\sum_{i, s} \boldsymbol{M}_{i s}^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\le 0
+\end{align}
+We have already proved in Result \ref{PD} that the matrix $\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\preceq(\operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I})^{-1}$, hence from \eqref{CS_1}, the posterior density of $\boldsymbol{\sigma}^2$
+\begin{align}
+    p\left(\boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)\le L \cdot p\left(\boldsymbol{\sigma}^2\right) \exp \left[\frac{1}{2}\left\{\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)^{\top}(\operatorname{diag}((\Gamma_i))_{i=1,\ldots,I})\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)\right\}\right]
+\end{align}
+Simplifying the following expression
+$$\begin{aligned}
+\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}
+&=\begin{bmatrix}
+    \Sigma_1^{-1} \boldsymbol{K}_1\\\vdots\\\Sigma_I^{-1} \boldsymbol{K}_I
+\end{bmatrix}-\boldsymbol{1}_S^{\top} \otimes\begin{bmatrix}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{bmatrix} \cdot I_S \otimes\left(\sum_i\Sigma_i^{-1}\right)^{-1}\cdot \boldsymbol{Q}\\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} \boldsymbol{K}_1\\\vdots\\\sigma_I^{-2} \boldsymbol{K}_I
+\end{bmatrix}-\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1}\left(\sum_i \sigma_i^{-2}\right)^{-1}I_P \\ \vdots \\ \Sigma_I^{-1}\left(\sum_i \sigma_i^{-2}\right)^{-1}I_P\end{array}\right] \boldsymbol{Q} \\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} \boldsymbol{K}_1\\\vdots\\\sigma_I^{-2} \boldsymbol{K}_I
+\end{bmatrix}-\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\begin{bmatrix}\boldsymbol{Q}_1 \\ \vdots \\ \boldsymbol{Q}_s\end{bmatrix} \\
+& =\begin{bmatrix}
+    \sigma_1^{-2} \sum_s\boldsymbol{M}_{1s}\\\vdots\\\sigma_I^{-2} \sum_s\boldsymbol{M}_{Is}
+\end{bmatrix}-\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1}\begin{bmatrix}\Sigma_1^{-1} \sum_s \boldsymbol{Q}_s \\ \vdots \\ \Sigma_I^{-1} \sum_s \boldsymbol{Q}_s\end{bmatrix} \\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} \sum_s\boldsymbol{M}_{1s}\\\vdots\\\sigma_I^{-2} \sum_s\boldsymbol{M}_{Is}
+\end{bmatrix}-\left(\sum_j \frac{1}{\sigma_j{ }^2}\right)^{-1}\begin{bmatrix}
+    \frac{1}{\sigma_1^2} \sum_s \sum_i {\sigma_i^{-2}} \boldsymbol{M}_{i s}\\\vdots\\
+    \frac{1}{\sigma_I^2} \sum_s \sum_i {\sigma_i^{-2}} \boldsymbol{M}_{i s}
+\end{bmatrix}\\
+& =\begin{bmatrix}
+    \frac{1}{\sigma_1^{2}} \sum_s\{\boldsymbol{M}_{1s}-\left(\sum_j {\sigma_j^{-2}}\right)^{-1} \sum_j {\sigma_j^{-2}} \boldsymbol{M}_{j s}\}\\
+    \vdots\\
+    \frac{1}{\sigma_I^{2}} \sum_s\{\boldsymbol{M}_{Is}-\left(\sum_j {\sigma_j^{-2}}\right)^{-1} \sum_j {\sigma_j^{-2}} \boldsymbol{M}_{j s}\}
+\end{bmatrix},\text{ call it }\begin{bmatrix}
+        \frac{1}{\sigma_I^{2}}\boldsymbol{x}_1\\
+        \vdots\\
+        \frac{I}{\sigma_I^{2}}\boldsymbol{x}_I
+    \end{bmatrix}
+\end{aligned}$$
+where $\boldsymbol{M}_{js}=\boldsymbol{y}_{js}+\frac{\sigma_j^2}{2}\boldsymbol{1}_P$. This leads to the final form of the posterior
+\begin{align}
+    p\left(\boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)
+    &\le L \cdot p\left(\boldsymbol{\sigma}^2\right) \cdot\exp \left[\frac{1}{2}\left\{\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)^{\top}(\operatorname{diag}((\Gamma_i))_{i=1,\ldots,I})\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)\right\}\right]\\
+    &=L \cdot \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot\exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^4}\boldsymbol{x}_i^\top\Gamma_i\boldsymbol{x}_i\right]\label{posterior_factorize}
+    %&\le L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot \exp\left[C_2^2\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\boldsymbol{x}_i^\top R_i\boldsymbol{x}_i\right]\\
+    %&\le L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot \exp\left[C_2^2\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\lambda_{\operatorname{max}}\|\boldsymbol{x}_i\|^2\right]\\
+    %&= L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1} \cdot \exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\left(C_2^2IP\gamma^2-\frac{1}{\beta}\right)\right]
+\end{align}
+where $\boldsymbol{x}_i=\sum_s\{\boldsymbol{M}_{is}-\left(\sum_j {\sigma_j^{-2}}\right)^{-1} \sum_j {\sigma_j^{-2}} \boldsymbol{M}_{j s}\}$ and
+\begin{align*}
+    \frac{1}{\sigma_i^2} \boldsymbol{x}_i & =\frac{1}{\sigma_i^2} \sum_s\left\{M_{i s}-\left(\sum_j \sigma_j^{-2}\right)^{-1} \sum_j \sigma_j^{-2} M_{j s}\right\} \\ 
+    & =\frac{1}{\sigma_i^2} \sum_s\left\{\boldsymbol{y}_{i s}-\left(\sum_j \sigma_j^{-2}\right)^{-1} \sum_j \sigma_j^{-2} \boldsymbol{y}_{j s}\right\}+\frac{1}{\sigma_i^2} \sum_s\left\{\frac{\sigma_i^2}{2} \mathbf{1}_P-\left(\sum_j \sigma_j^{-2}\right)^{-1} \sum_j \sigma_j^{-2} \frac{\sigma_j^2}{2} \mathbf{1}_P\right\} \\ 
+    & =\frac{1}{\sigma_i^2} \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)+\frac{1}{2} \sum_s\left\{\mathbf{1}_P-\frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}} \sum_j \mathbf{1}_P\right\} \\ 
+    & =\frac{1}{\sigma_i^2} \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)+\frac{1}{2} S \cdot\left(1-J \cdot \frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}\right) \mathbf{1}_P
+\end{align*}
+Here $\bar{\boldsymbol{y}}_s$ is a weighted average of $\boldsymbol{y}$ vectors lying within the range of $\boldsymbol{y}_{is}$'s. Also the fraction $\frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}$ is bounded by 0 and 1. Incorporating all these, we can factorize the integral in \eqref{posterior_factorize} into individual integrals of $\sigma_i$'s.
+\begin{align*}
+    \int p\left(\boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)d\boldsymbol{\sigma}^2
+    &\le L \cdot \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}\prod_{i=1}^I\int e^{-1/\beta\sigma_i^2} \cdot\exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^4}\boldsymbol{x}_i^\top\Gamma_i\boldsymbol{x}_i\right]d\sigma_i^2\\
+    &\textcolor{red}{[\text{Ignoring $\sigma_i^2$ in the coefficient}]}
+\end{align*}
+In order prove that the integration of $p(\boldsymbol{\sigma}\mid \boldsymbol{y})$ is finite, we need to particularly consider the cases where $\sigma_i$'s are too large or too small.
+
+If $\sigma_i$ is very large, lets assume $\sigma_i^2>M$ for some large $M$.
+
+\begin{align}
+\left(\frac{1}{\sigma_i^2} \boldsymbol{x}_i\right)^{\top} \Gamma_i\left(\frac{1}{\sigma_i^2} \boldsymbol{x}_i\right)&=\frac{1}{\sigma_i^4} \sum_{s}\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \Gamma_i \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \\
+&\hfill+\frac{1}{\sigma_i^2}S\left(1-J \frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}\right) \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^\top\Gamma_i\mathbf{1}_P+ \frac{S^2}{4}\left(1-J \frac{\sigma_i^2}{\sum_j \sigma_j^{-2}}\right)^2 \mathbf{1}_P^{\top} \Gamma_i \mathbf{1}_P \\ 
+& \le \sum_{s}\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \Gamma_i \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} +S\left(1-J \frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}\right) \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^\top\Gamma_i\mathbf{1}_P\\
+&\hspace{4cm}+ \frac{S^2}{4}\left(1-J \frac{\sigma_i^2}{\sum_j \sigma_j^{-2}}\right)^2 \mathbf{1}_P^{\top} \Gamma_i \mathbf{1}_P\label{sigma_large}
+\end{align}
+
+Since $\bar{\boldsymbol{y}}_s$ is within finite range of $\boldsymbol{y}_{is}$'s and $\frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}$ is bounded by 0 and 1, the expression in \eqref{sigma_large} is upper bounded by $\sigma$-free constant. This implies the integral $\int e^{-1/\beta\sigma_i^2} \exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^4}\boldsymbol{x}_i^\top\Gamma_i\boldsymbol{x}_i\right]d\sigma_i^2<\infty$ when $\sigma_i$ is large.\\
+
+Now if $\sigma_i\ll 1$, lets assume $0<\sigma_i^2<\varepsilon$ for small $\varepsilon$, then according to our assumption, $0<\tau_{ip}\lesssim \sigma_i$ for every $i,p$. We can assume that $\Gamma_i\preceq\sigma_i^2\Psi_i$, where $\Psi_i$ is a bounded matrix for every $i$. The exponent would be
+\begin{align}
+\left(\frac{1}{\sigma_i^2} \boldsymbol{x}_i\right)^{\top} \Gamma_i\left(\frac{1}{\sigma_i^2} \boldsymbol{x}_i\right)&=\frac{1}{\sigma_i^4} \sum_{s}\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \Gamma_i \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} +\frac{1}{\sigma_i^2}S\left(1-J \frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}\right) \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^\top\Gamma_i\mathbf{1}_P\\
+&\hspace{4cm}+ \frac{S^2}{4}\left(1-J \frac{\sigma_i^2}{\sum_j \sigma_j^{-2}}\right)^2 \mathbf{1}_P^{\top} \Gamma_i \mathbf{1}_P \\ 
+& \le \frac{1}{\sigma_i^2}\sum_{s}\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \Psi_i \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} +S\left(1-J \frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}\right) \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^\top\Psi_i\mathbf{1}_P\\
+&\hspace{4cm}+\frac{S^2}{4}\left(1-J \frac{\sigma_i^2}{\sum_j \sigma_j^{-2}}\right)^2 \mathbf{1}_P^{\top} \Psi_i \mathbf{1}_P\label{sigma_small}
+\end{align}
+
+The last two terms in \eqref{sigma_small} can be bounded finitely, only the first term is left with $\sigma_i^2$. So the integral 
+\begin{align*}
+    \int e^{-1/\beta\sigma_i^2} \exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^4}\boldsymbol{x}_i^\top\Gamma_i\boldsymbol{x}_i\right]d\sigma_i^2&\le\xi\int e^{-1/\beta\sigma_i^2} \exp\left[\frac{1}{\sigma_i^2}\sum_{s}\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \Psi_i \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top}\right]d\sigma_i^2\\
+    &\le\xi\int \exp\left[-\frac{1}{\beta\sigma_i^2}+\frac{1}{\sigma_i^2}\sum_{s}\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \Psi_i \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top}\right]d\sigma_i^2
+    &<\infty
+\end{align*}
+
+\end{proof}
+
+
+\section{Running time}
+
+\begin{table}[h!]
+    \centering
+    \begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+        \hline
+        Total & Chains & Thins &Warmup& Sims per&Adapt & Max& Time & Comment\\
+        Simulation& & & &chain &delta &Treedepth & (mins)&\\
+        \hline
+        10 &2&2&10 &20 &0.8&10&1.7 &All 3 warns\\
+        100 &4&2&100 &150 &0.90&10&33 &All 3 warns\\
+        \hline
+    \end{tabular}
+    \caption{Table with parameters for simulation setup}
+    \label{tab:simulation_table}
+\end{table}
+
+
+
+\newpage
+
+
+\section{Posterior calculation - October 15}
+In the presented models, the log-photon count values $y_{isp}$ are linearly dependent on the instrument effect $B_{ip}$ and the source effect $G_{sp}$, with a normally distributed error term $\varepsilon_i$.
+\begin{equation}
+    y_{isp}=-\sigma_i^2/2+B_{ip}+G_{sp}+\varepsilon_{i}\quad\text{where}\quad\varepsilon_i\sim N(0,\sigma_i^2)
+\end{equation}
+
+Consequently, $y_{isp}$ is normally distributed given $B,G$ and $\sigma^2$. The indices $i,s,p$ refer to the instrument, source and passband indices respectively. Based on various hierarchical priors on $B,G$ and $\sigma^2$,  we develop total four distinct models.
+
+The priors for Model 1 and 2 are as follows: $B_{i}\sim N(\boldsymbol{0}_P,\Gamma_i)$, where $\boldsymbol{0}_P$ is a zero-vector of length $P$ and $\Gamma_i$ is the covariance matrix for $i$-th instrument effect. $G_{sp}$ is assigned a non-informative prior, and $\sigma_i^2\sim\text{Inv-Gamma}(\nu,\gamma)$. Models 1 and 2 differ on the structure of prior covariance matrix $\Gamma_i$. In Model 1, the covariance matrix is assumed to be diagonal, ignoring any correlation between different passbands, whereas in Model 2, correlation is included. Since both Model 1 and 2 assign non-informative prior on $G_{sp}$, we need to check whether the posterior distributions of $B,G$ and $\boldsymbol{\sigma}$ are proper or not. Additionally, because Model 1 is a special case of Model 2, the calculations are presented only for Model 2. Models 3 and 4 assign a normal prior on $G$, thus eliminating the need for any sanity check on the posteriors.
+
+We first explore the joint posterior of $B$ and $G$. Due to the presence of $-\sigma_i^2/2$ as an additive term in the model, we shall consider the conditional posterior $p(\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma})$ instead of the more complex marginal posterior.
+
+
+% Lemma 1: Posterior of B, G
+
+\begin{lemma}\label{lemma:BG_normal}
+       The posterior distribution of $p({\boldsymbol{B}}, {\boldsymbol{G}}\mid \boldsymbol{y}, \boldsymbol{\sigma})$ is given by a normal distribution $N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))$.
+\end{lemma}
+\begin{proof}
+The conditional posterior distribution of $G,B$ is:
+\begin{align*}
+    p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}, \boldsymbol{\sigma}\right) & \propto p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}\right)=p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B} \mid \boldsymbol{\sigma}\right) p\left(\boldsymbol{G} \mid \boldsymbol{\sigma}\right) \\ 
+    & \propto\prod_{i, s, p} \frac{1}{\sqrt{\sigma_i^2}} \exp \left[-\frac{\left(y_{i s p}+\frac{\sigma_i^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_i^2}\right] \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} \exp \left[-{\boldsymbol{B}_{i}^\top\Gamma_i^{-1}\boldsymbol{B}_i}\right]\\
+    & \propto \prod_{i, s, p}\left|\Sigma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} {\boldsymbol{1}}_p\right)^{\top} \Sigma_i^{-1}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} \boldsymbol{1}_p\right)\right] \\ 
+    & \hspace{8cm}\times \prod_i\left|\Gamma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right] \\ 
+    & \propto \prod_{i, s} \exp \left[-\frac{1}{2}\left\{\boldsymbol{B}_i^{\top}\Sigma_i^{-1} \boldsymbol{B}_i+\boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{G}_s + 2\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s-2\left(\boldsymbol{B}_i+\boldsymbol{G}_s\right)^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\right\}\right] \\
+    &\hspace{8cm}\times \prod_i \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right]\\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right) \boldsymbol{B}_i + \sum_{i=1}^I \boldsymbol{G}^{\top}\left(I_S \otimes \Sigma_i^{-1}\right) \boldsymbol{G}+2 \sum_{i=1}^I\sum_{s=1}^S\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s\right.\right. \\ 
+    & \hspace{6cm}\left.\left.-2 \sum_{i=1}^I\sum_{s=1}^S \boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}-2 \sum_{i=1}^I \sum_{s=1}^S \boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}\right\}\right] \\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\Lambda_i^{-1} \boldsymbol{B}_i +  \boldsymbol{G}^{\top}\Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \sum_{i=1}^I \boldsymbol{B}_i^{\top} \Sigma_i^{-1} K_i-2 \sum_{s=1}^S \boldsymbol{G}_s^{\top} \boldsymbol{Q}_s\right\}\right] \\
+    & =\exp \left[-\frac{1}{2}\left\{\boldsymbol{B}^{\top} \Lambda^{-1} \boldsymbol{B}+\boldsymbol{G}^{\top} \Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \boldsymbol{B}^{\top} \Sigma^{-1} \boldsymbol{K}-2 \boldsymbol{G}^{\top} \boldsymbol{Q}\right\}\right]
+\end{align*}
+
+This quadratic form in the exponent of posterior density proves that the joint posterior of $\boldsymbol{B}$ and $\boldsymbol{G}$ is indeed normally distributed. \[\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma}^2\sim N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))\]
+where the posterior mean $\boldsymbol{\mu}_{BG}=\begin{bmatrix}\boldsymbol{\mu}_B\\\boldsymbol{\mu}_G\end{bmatrix}$ and posterior covariance $\Sigma_{BG}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}^{-1}$. In result \ref{PD}, we have proved that this covariance matrix is positive definite. The means $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ are related by the following linear equations
+\begin{align}\label{eqn_mu}
+    \Lambda^{-1} \boldsymbol{\mu}_B+\Theta \boldsymbol{\mu}_G=\Sigma^{-1} \boldsymbol{K}\\
+    \Delta^{-1} \boldsymbol{\mu}_G+\Theta^{\top} \boldsymbol{\mu}_B=\boldsymbol{Q}
+\end{align}
+These can be solved for $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ as
+\begin{align}\label{solved_mu}
+    \boldsymbol{\mu}_B&=\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right) \\
+    \boldsymbol{\mu}_G&=\Delta \boldsymbol{Q}-\Delta \Theta^{\top} \boldsymbol{\mu}_B
+\end{align}
+A few notations used in this derivation 
+\begin{align*}
+\boldsymbol{B}_i&=\left(B_{i 1}, \ldots, B_{i P}\right)^{\top}\quad
+&\boldsymbol{B}&=\left(\boldsymbol{B}_1, \ldots, \boldsymbol{B}_I\right)^{\top}\quad
+&\Sigma_{i}&=\sigma_i^2 I_P \\
+\boldsymbol{G}_s&=\left(G_{s 1}, \ldots, G_{s P}\right)^{\top}\quad
+&\boldsymbol{G}&=\left(\boldsymbol{G}_1, \ldots, \boldsymbol{G}_S\right)^{\top}\quad
+&{\Lambda}_i^{-1}&=S \Sigma_i^{-1}+\Gamma_i^{-1} \\
+\Lambda&=\operatorname{diag}\left(\Lambda_1, \ldots, \Lambda_I\right) \quad
+&\boldsymbol{y}_{i s}&=\left(y_{i s1}, \ldots, y_{i s P}\right)^{\top} \quad
+&\boldsymbol{M}_{is}&=\boldsymbol{y}_{i s}+\frac{\sigma_i^2}{2} {\boldsymbol{1}}_P \\
+\Sigma&=\operatorname{diag}\left(\Sigma_1, \ldots, \Sigma_I\right) \quad
+&{\boldsymbol{K}}&=\left(\boldsymbol{K}_1, \ldots, \boldsymbol{K}_I\right)^{\top}\quad
+&\boldsymbol{K}_{i}&=\sum_s \boldsymbol{M}_{i s} \\
+\Delta^{-1}&=\left(I_S \otimes \sum_i \Sigma_i^{-1}\right) \quad
+&{\boldsymbol{Q}}&=\left(\boldsymbol{Q}_1, \ldots, \boldsymbol{Q}_S\right)^{\top} \quad
+&{\boldsymbol{Q}_s}&=\sum_i \Sigma_i^{-1} \boldsymbol{M}_{i s}
+\end{align*}
+\[\Theta =\begin{bmatrix}\Sigma_1^{-1} &\cdots & \Sigma_1^{-1} \\ \vdots&&\vdots\\\Sigma_I^{-1} &\cdots & \Sigma_I^{-1}\end{bmatrix}_{}=\boldsymbol{1}_S^\top\otimes\begin{bmatrix}\Sigma_1^{-1}\\ \vdots\\\Sigma_I^{-1}\end{bmatrix}\hspace{2cm}\Omega^{-1}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}\hspace{1cm}\]
+\end{proof}
+
+% Result 1: Proving PD matrix
+
+\begin{result}\label{PD}
+    The posterior covariance matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite.
+\end{result}
+\begin{proof}
+    A necessary and sufficient condition for $\begin{bmatrix}\boldsymbol{B}\\\boldsymbol{G}\end{bmatrix}$ to follow a normal distribution is the covariance matrix being positive definite. According to Schur's complement, the matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite if and only if (a) $\Lambda$ is positive definite and (b) $\Lambda^{-1}-\Theta\Delta\Theta^\top$ is positive definite. The condition (a) is satisfied by the construction of the matrix $\Lambda$. To complete the proof, it is shown that $\Lambda^{-1} - \Theta \Delta \Theta^\top$ is also positive definite through the application of the Cauchy-Schwarz inequality. We have
+
+$$\begin{aligned}
+\Theta \Delta \Theta^{\top}& =\left(\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\right)\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1}\left(\boldsymbol{1}_S \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top}\right) \\ 
+& =S \cdot\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right] \left(\sum_i \Sigma_i^{-1}\right)^{-1}\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top} \\ 
+& =S\left(\left[\begin{array}{c}{\sigma_1^{-2}} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)\left(\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \otimes I_P\right)\left(\left[\begin{array}{c}\sigma_1^{-2} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)^\top \\ 
+& =S \cdot\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P,\quad\text{where }\boldsymbol{\eta}=(\sigma_1^{-2},\cdots,\sigma_I^{-2})^\top\\
+&=S \cdot\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P
+\end{aligned}$$
+and
+$$\begin{aligned}
+\Lambda^{-1}-\Theta\Delta\Theta^\top &=\operatorname{diag}\left(\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-\Theta \Delta \Theta^{\top} \\
+& =\operatorname{diag}\left(\left(\frac{S}{\sigma_i^2} I_P+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-S \boldsymbol{\eta} \boldsymbol{\eta}^{\top}\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \otimes I_P\\
+&=S\operatorname{diag}(\boldsymbol{\eta})\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}-S\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\otimes I_P\\
+&=S\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\\
+&\succeq \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\succ 0\\
+\end{aligned}$$
+Note that matrix inequality $A\succeq B$ implies $A-B$ is non-negative definite and $A\succ0$ means $A$ is positive definite. The last inequality in the derivation holds true because by Cauchy-Schwarz inequality, for every $\boldsymbol{x}$,
+\begin{align*}
+    \boldsymbol{x}^\top\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\boldsymbol{x}=\sum_i\eta_ix_i^2-(\sum_i\eta_ix_i)^2/\sum_i\eta_i\ge0
+\end{align*}
+Since $\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}$ is non-negative definite, $\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P$ is also non-negative definite. At the same time, diag$((\Gamma_i^{-1}))_{i=1,\ldots,I}$ is a positive definite matrix because each $\Gamma_i$ is a positive definite covariance matrix. Hence the overall posterior covariance matrix is positive definite. This completes our proof this result.
+\end{proof}
+
+The normality of posterior distributions of $B,G$ is enough to prove that it is proper. Next, we shall consider the posterior distribution of $\boldsymbol{\sigma}^2$.
+
+% Lemma 2: Posterior of sigma is proper.
+\begin{lemma}
+    $ p(\boldsymbol{\sigma}| \boldsymbol{y})$ is proper, i.e., $\int p(\boldsymbol{\sigma}^2\mid \boldsymbol{y})d\boldsymbol{\sigma}^2<\infty$.
+\end{lemma}
+
+\begin{proof}
+    Marginal posterior of $\boldsymbol{\sigma}^2$ is
+    $$\begin{aligned}
+p\left(\boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)&=\frac{p\left(\boldsymbol{\sigma}^2, \boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}\right)}{p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}^2, \boldsymbol{y}\right)} \propto \frac{p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2\right) p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}^2\right) p\left(\boldsymbol{\sigma}^2\right)}{p\left(\boldsymbol{B}, \boldsymbol{G} \mid  \boldsymbol{\sigma}^2,\boldsymbol{y}\right)} \\ 
+& =\frac{\prod_{i, s, p} N\left(y_{i s p} ; \frac{\sigma_i^2}{2}-B_{i p}-G_{s p}, \sigma_i^2\right) \cdot \prod_{i} N\left(B_{i p} ; 0, \Gamma_i\right) \cdot p\left(\boldsymbol{\sigma}^2\right)}{
+N\left(\begin{bmatrix}\boldsymbol{B} \\ \boldsymbol{G}\end{bmatrix} ;\begin{bmatrix}\boldsymbol{\mu}_B \\ \boldsymbol{\mu}_G\end{bmatrix},\begin{bmatrix}
+    \Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}
+\end{bmatrix}^{-1}\right)} \\ 
+& =\underbrace{\frac{\prod_i\left|\Sigma_i\right|^{-S / 2}\left|\Gamma_i\right|^{-1 / 2}}{|\Omega|^{-1 / 2}}}_{L}\cdot p(\boldsymbol{\sigma}^2)\cdot \exp \left[\frac{1}{2}\left\{\boldsymbol{\mu}_B^{\top} \Lambda^{-1} \boldsymbol{\mu}_B+\boldsymbol{\mu}_G^{\top} \Delta^{-1} \boldsymbol{\mu}_G+2 \boldsymbol{\mu}_B^{\top} \Theta \boldsymbol{\mu}_G-\sum_{i, s} M_{i s}^{\top} \Sigma_i^{-1} M_{i s}\right\}\right]\\
+& =L \cdot p\left(\boldsymbol{\sigma}^2\right) \cdot \exp \left[\frac{1}{2}\left\{\boldsymbol{\mu}_B^{\top} \Sigma^{-1} \boldsymbol{K}+\boldsymbol{\mu}_G^{\top} \boldsymbol{Q}-\sum_{i, s} \boldsymbol{M}_{i s}^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\right\}\right] \\
+& =L \cdot p\left(\boldsymbol{\sigma}^2\right) \cdot\exp \bigg[\frac{1}{2}\bigg\{\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)^{\top}\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)+\boldsymbol{Q}^{\top} \Delta \boldsymbol{Q}\\ 
+& \hspace{10cm}-\sum_{i, s} \boldsymbol{M}_{i s}^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\bigg\}\bigg]
+\end{aligned}$$
+Here $N(x;\mu,\sigma^2)$ implies density of normal distribution with mean $\mu$ and variance $\sigma^2$. We have borrowed some calculation from the proof of Lemma \ref{lemma:BG_normal}. Now we need some upper-bound to the exponential part to prove that the integral is finite. We use Cauchy-Schwarz inequality to show that the last two terms of the exponent can be bounded by zero.
+
+\begin{align*}
+    \boldsymbol{Q}^{\top} \Delta \boldsymbol{Q}-\sum_{i, s} \boldsymbol{M}_{i s}^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}& =\boldsymbol{Q}^{\top}\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1} \boldsymbol{Q}-\sum_i \sum_s \boldsymbol{M}_{i s}^{\top}\left(\frac{1}{\sigma_i^2} I_p\right) \boldsymbol{M}_{i s}\\
+    &=\sum_s \boldsymbol{Q}_s^{\top}\left(\sum_i \Sigma_i^{-1}\right)^{-1} \boldsymbol{Q}_s -\sum_i \sum_s\frac{1}{\sigma_i^2} \|\boldsymbol{M}_{i s}\|^2\\ 
+    & =\sum_s\left(\sum_i \frac{1}{\sigma_i^2} \boldsymbol{M}_{i s}\right)^{\top}\cdot\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} I_P\cdot\left(\sum_i \frac{1}{\sigma_i^2} \boldsymbol{M}_{i s}\right)-\sum_s \sum_i\frac{1}{\sigma_i^2} \|\boldsymbol{M}_{i s}\|^2\\
+    &=\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \sum_s\left\|\sum_i \frac{1}{\sigma_i^2} \boldsymbol{M}_{i s}\right\|^2-\sum_s \sum_i\frac{1}{\sigma_i^2} \|\boldsymbol{M}_{i s}\|^2
+\end{align*}
+From Cauchy-schwarz inequality we get, for every $\boldsymbol{x}_i\ge0$,
+\[\left\|\sum_i a_i \boldsymbol{x}_i\right\|^2 \leq\left(\sum_i a_i^2\right)\sum_i\| \boldsymbol{x}_i\|^2 \]
+%\leq\left(\sum_i a_i^2\right)\| \sum_i \boldsymbol{x}_i \|^2
+Putting $a_i=\sigma_i^{-1}$ and $\boldsymbol{x}_i=\sigma_i^{-1}\boldsymbol{M}_{is}$ we get the upper bound
+\begin{align}\label{CS_1}
+    \left\|\sum_i \frac{1}{\sigma_i^2} \boldsymbol{M}_{i s}\right\|^2\le\left(\sum_i \frac{1}{\sigma_i^2}\right)\sum_i\frac{1}{\sigma_i^2} \|\boldsymbol{M}_{i s}\|^2
+\hspace{1cm}
+    \Rightarrow \boldsymbol{Q}^{\top} \Delta \boldsymbol{Q}-\sum_{i, s} \boldsymbol{M}_{i s}^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\le 0
+\end{align}
+We have already proved in Result \ref{PD} that the matrix $\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\preceq(\operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I})^{-1}$, hence from \eqref{CS_1}, the posterior density of $\boldsymbol{\sigma}^2$
+\begin{align}
+    p\left(\boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)\le L \cdot p\left(\boldsymbol{\sigma}^2\right)\cdot \exp \left[\frac{1}{2}\left\{\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)^{\top}(\operatorname{diag}((\Gamma_i))_{i=1,\ldots,I})\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)\right\}\right]
+\end{align}
+Simplifying the following expression
+$$\begin{aligned}
+\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}
+&=\begin{bmatrix}
+    \Sigma_1^{-1} \boldsymbol{K}_1\\\vdots\\\Sigma_I^{-1} \boldsymbol{K}_I
+\end{bmatrix}-\boldsymbol{1}_S^{\top} \otimes\begin{bmatrix}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{bmatrix} \cdot I_S \otimes\left(\sum_i\Sigma_i^{-1}\right)^{-1}\cdot \boldsymbol{Q}\\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} \boldsymbol{K}_1\\\vdots\\\sigma_I^{-2} \boldsymbol{K}_I
+\end{bmatrix}-\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1}\left(\sum_i \sigma_i^{-2}\right)^{-1}I_P \\ \vdots \\ \Sigma_I^{-1}\left(\sum_i \sigma_i^{-2}\right)^{-1}I_P\end{array}\right] \boldsymbol{Q} \\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} \boldsymbol{K}_1\\\vdots\\\sigma_I^{-2} \boldsymbol{K}_I
+\end{bmatrix}-\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\begin{bmatrix}\boldsymbol{Q}_1 \\ \vdots \\ \boldsymbol{Q}_s\end{bmatrix} \\
+& =\begin{bmatrix}
+    \sigma_1^{-2} \sum_s\boldsymbol{M}_{1s}\\\vdots\\\sigma_I^{-2} \sum_s\boldsymbol{M}_{Is}
+\end{bmatrix}-\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1}\begin{bmatrix}\Sigma_1^{-1} \sum_s \boldsymbol{Q}_s \\ \vdots \\ \Sigma_I^{-1} \sum_s \boldsymbol{Q}_s\end{bmatrix} \\ 
+& =\begin{bmatrix}
+    \sigma_1^{-2} \sum_s\boldsymbol{M}_{1s}\\\vdots\\\sigma_I^{-2} \sum_s\boldsymbol{M}_{Is}
+\end{bmatrix}-\left(\sum_j \frac{1}{\sigma_j{ }^2}\right)^{-1}\begin{bmatrix}
+    \frac{1}{\sigma_1^2} \sum_s \sum_i {\sigma_i^{-2}} \boldsymbol{M}_{i s}\\\vdots\\
+    \frac{1}{\sigma_I^2} \sum_s \sum_i {\sigma_i^{-2}} \boldsymbol{M}_{i s}
+\end{bmatrix}\\
+& =\begin{bmatrix}
+    \frac{1}{\sigma_1^{2}} \sum_s\{\boldsymbol{M}_{1s}-\left(\sum_j {\sigma_j^{-2}}\right)^{-1} \sum_j {\sigma_j^{-2}} \boldsymbol{M}_{j s}\}\\
+    \vdots\\
+    \frac{1}{\sigma_I^{2}} \sum_s\{\boldsymbol{M}_{Is}-\left(\sum_j {\sigma_j^{-2}}\right)^{-1} \sum_j {\sigma_j^{-2}} \boldsymbol{M}_{j s}\}
+\end{bmatrix},\text{ call it }\begin{bmatrix}
+        \frac{1}{\sigma_I^{2}}\boldsymbol{x}_1\\
+        \vdots\\
+        \frac{I}{\sigma_I^{2}}\boldsymbol{x}_I
+    \end{bmatrix}
+\end{aligned}$$
+where $\boldsymbol{M}_{js}=\boldsymbol{y}_{js}+\frac{\sigma_j^2}{2}\boldsymbol{1}_P$. This leads to the final form of the posterior
+\begin{align}
+    p\left(\boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)
+    &\le L \cdot p\left(\boldsymbol{\sigma}^2\right) \cdot\exp \left[\frac{1}{2}\left\{\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)^{\top}(\operatorname{diag}((\Gamma_i))_{i=1,\ldots,I})\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right)\right\}\right]\\
+    &=L \cdot \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot\exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^4}\boldsymbol{x}_i^\top\Gamma_i\boldsymbol{x}_i\right]\label{posterior_factorize}
+    %&\le L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot \exp\left[C_2^2\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\boldsymbol{x}_i^\top R_i\boldsymbol{x}_i\right]\\
+    %&\le L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot \exp\left[C_2^2\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\lambda_{\operatorname{max}}\|\boldsymbol{x}_i\|^2\right]\\
+    %&= L \prod_{i=1}^I(\sigma_i^2)^{-\alpha-1} \cdot \exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^2}\left(C_2^2IP\gamma^2-\frac{1}{\beta}\right)\right]
+\end{align}
+where $\boldsymbol{x}_i=\sum_s\{\boldsymbol{M}_{is}-\left(\sum_j {\sigma_j^{-2}}\right)^{-1} \sum_j {\sigma_j^{-2}} \boldsymbol{M}_{j s}\}$ and
+\begin{align*}
+    \frac{1}{\sigma_i^2} \boldsymbol{x}_i & =\frac{1}{\sigma_i^2} \sum_s\left\{M_{i s}-\left(\sum_j \sigma_j^{-2}\right)^{-1} \sum_j \sigma_j^{-2} M_{j s}\right\} \\ 
+    & =\frac{1}{\sigma_i^2} \sum_s\left\{\boldsymbol{y}_{i s}-\left(\sum_j \sigma_j^{-2}\right)^{-1} \sum_j \sigma_j^{-2} \boldsymbol{y}_{j s}\right\}+\frac{1}{\sigma_i^2} \sum_s\left\{\frac{\sigma_i^2}{2} \mathbf{1}_P-\left(\sum_j \sigma_j^{-2}\right)^{-1} \sum_j \sigma_j^{-2} \frac{\sigma_j^2}{2} \mathbf{1}_P\right\} \\ 
+    & =\frac{1}{\sigma_i^2} \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)+\frac{1}{2} \sum_s\left\{\mathbf{1}_P-\frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}} \sum_j \mathbf{1}_P\right\} \\ 
+    & =\frac{1}{\sigma_i^2} \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)+\frac{1}{2} S \cdot\left(1-J \cdot \frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}\right) \mathbf{1}_P
+\end{align*}
+Here $\bar{\boldsymbol{y}}_s$ is a weighted average of $\boldsymbol{y}$ vectors lying within the range of $\boldsymbol{y}_{is}$'s. Also the fraction $\frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}$ is bounded by 0 and 1. Hence incorporating all these, we can factorize the integral in \eqref{posterior_factorize} into separate integrals of $\sigma_i$'s.
+\begin{align*}
+    \int p\left(\boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)d\boldsymbol{\sigma}^2
+    &\le L \cdot \prod_{i=1}^I\int (\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \cdot\exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^4}\boldsymbol{x}_i^\top\Gamma_i\boldsymbol{x}_i\right]d\sigma_i^2
+\end{align*}
+In order prove that the integration of $p(\boldsymbol{\sigma}\mid \boldsymbol{y})$ is finite, we need to particularly consider the cases where $\sigma_i$'s are too large or too small. Before moving into case-wise proof, we shal simplify the constant $L$.
+\begin{align*}
+    L&=\frac{\prod_i|\Sigma_i|^{-S/2}|\Gamma_i|^{-1/2}}{|\Omega|^{-1/2}}=\frac{\prod_i|\sigma_i^2I_P|^{-S/2}|\Gamma_i|^{-1/2}}{\left[|\Delta^{-1}|\cdot|\Lambda^{-1}-\Theta\Delta\Theta^\top|\right]^{-1/2}}\\
+    &\le\frac{\prod_i|\sigma_i^2I_P|^{-S/2}|\Gamma_i|^{-1/2}}{\left[\left|I_S \otimes \sum_i \Sigma_i^{-1}\right|\cdot\left|\operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\right|\right]^{-1/2}}=\frac{\prod_i|\sigma_i^2I_P|^{-S/2}}{\left[\left|I_S \otimes \sum_i \Sigma_i^{-1}\right|\right]^{-1/2}}\\
+    &=\frac{\prod_i|\sigma_i^{-2}|^{SP/2}}{\left(\sum_i\sigma_i^{-2}\right)^{SP/2}}\\
+\end{align*}
+
+\noindent
+Case 1: If all $\sigma_i$'s are very large, lets assume $\sigma_i^2>M$ for every $i=1,\ldots,I$ for some large $M$.
+
+\begin{align}
+\left(\frac{1}{\sigma_i^2} \boldsymbol{x}_i\right)^{\top} \Gamma_i\left(\frac{1}{\sigma_i^2} \boldsymbol{x}_i\right)&=\frac{1}{\sigma_i^4} \sum_{s}\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \Gamma_i \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} +\frac{1}{\sigma_i^2}S\left(1-J \frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}\right) \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^\top\Gamma_i\mathbf{1}_P\\
+&\hspace{4cm}+ \frac{S^2}{4}\left(1-J \frac{\sigma_i^2}{\sum_j \sigma_j^{-2}}\right)^2 \mathbf{1}_P^{\top} \Gamma_i \mathbf{1}_P \\ 
+& \le \sum_{s}\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} \Gamma_i \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^{\top} +S\left(1-J \frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}\right) \sum_s\left(\boldsymbol{y}_{i s}-\bar{\boldsymbol{y}}_s\right)^\top\Gamma_i\mathbf{1}_P\\
+&\hspace{4cm}+ \frac{S^2}{4}\left(1-J \frac{\sigma_i^2}{\sum_j \sigma_j^{-2}}\right)^2 \mathbf{1}_P^{\top} \Gamma_i \mathbf{1}_P\label{sigma_large}
+\end{align}
+
+Since $\bar{\boldsymbol{y}}_s$ is within finite range of $\boldsymbol{y}_{is}$'s and $\frac{\sigma_i^{-2}}{\sum_j \sigma_j^{-2}}$ is bounded by 0 and 1, the expression in \eqref{sigma_large} is upper bounded by $\sigma$-free constant. At the same time, $\frac{\sigma_1^2}{\sum_i\sigma_i^2}\le 1$ and $\sigma_i^2<1$ for all $i$. Hence $L\le 1$ for large $M$. This implies that the integral $\int (\sigma_i^2)^{-\alpha-1}e^{-1/\beta\sigma_i^2} \exp\left[\frac{1}{2}\sum_i\frac{1}{\sigma_i^4}\boldsymbol{x}_i^\top\Gamma_i\boldsymbol{x}_i\right]d\sigma_i^2<\infty$ when $\sigma_i$ is large.\\
+
+\noindent
+Case 2: Now if there is at least one $\sigma_i\ll 1$, lets assume $0<\sigma_1^2<\varepsilon$ for small $\varepsilon$, then the matrix $\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}$ is singular. Its only eigenvector corresponding to zero eigenvalue is $\boldsymbol{1}$, all other eigenvalues are positive. Hence the kronecker product matrix has $\boldsymbol{1}\otimes I_P$ as an eigenvector for zero eigenvalue, and hence it is singular. Since $\Gamma_i$'s are fixed matrices and do not depend on $\sigma^2$, the minimum eigenvalue of the positive definite in matrix $S\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}$ that correspond to $\sigma_1$ is equal to the minimum eigenvalue of $\operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}$ which is fixed irrespective of the value of $\sigma_1$. As a result, its inverse has at least one eigenvalue that is upper bounded by a constant. While at least one eigenvalue of the inverse matrix is of $O(1)$ function of $\sigma_1^2$, and every vector $\frac{\boldsymbol{x}_i}{\sigma_i^{-2}}$ is of $O(\sigma_1^2)$, as a result, the quadratic form in the exponent is $O(\sigma_1^{-4})$. At the same time, the other two terms (bounded by zero) from \eqref{CS_1} in the exponent are of $O(\sigma_1^{-2})$. Hence the whole exponent is of $O(\sigma_1^{-4})$ which is not finitely integrable with respect to $\sigma_1^2$.
+
+\end{proof}
+
+
+
+
+\newpage
+
+
+\section{Posterior calculation - October 29}
+In the presented models, the log-photon count values $y_{isp}$ are linearly dependent on the instrument effect $B_{ip}$ and the source effect $G_{sp}$, with a normally distributed error term $\varepsilon_i$.
+\begin{equation}
+    y_{isp}=-\sigma_i^2/2+B_{ip}+G_{sp}+\varepsilon_{i}\quad\text{where}\quad\varepsilon_i\sim N(0,\sigma_i^2)
+\end{equation}
+
+Consequently, $y_{isp}$ is normally distributed given $B,G$ and $\sigma^2$. The indices $i,s,p$ refer to the instrument, source and passband indices respectively. Based on various hierarchical priors on $B,G$ and $\sigma^2$,  we develop total four distinct models.
+
+The priors for Model 1 and 2 are as follows: $B_{i}\sim N(\boldsymbol{0}_P,\Gamma_i)$, where $\boldsymbol{0}_P$ is a zero-vector of length $P$ and $\Gamma_i$ is the covariance matrix for $i$-th instrument effect. $G_{sp}$ is assigned a non-informative prior, and $\sigma_i^2\sim\text{Inv-Gamma}(\nu,\gamma)$. Models 1 and 2 differ on the structure of prior covariance matrix $\Gamma_i$. In Model 1, the covariance matrix is assumed to be diagonal, ignoring any correlation between different passbands, whereas in Model 2, correlation is included. Since both Model 1 and 2 assign non-informative prior on $G_{sp}$, we need to check whether the posterior distributions of $B,G$ and $\boldsymbol{\sigma}$ are proper or not. Additionally, because Model 1 is a special case of Model 2, the calculations are presented only for Model 2. Models 3 and 4 assign a normal prior on $G$, thus eliminating the need for any sanity check on the posteriors.
+
+We first explore the joint posterior of $B$ and $G$. Due to the presence of $-\sigma_i^2/2$ as an additive term in the model, we shall consider the conditional posterior $p(\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma})$ instead of the more complex marginal posterior.
+
+
+% Lemma 1: Posterior of B, G
+
+\begin{lemma}\label{lemma:BG_normal}
+       The posterior distribution of $p({\boldsymbol{B}}, {\boldsymbol{G}}\mid \boldsymbol{y}, \boldsymbol{\sigma})$ is given by a normal distribution $N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))$.
+\end{lemma}
+\begin{proof}
+The conditional posterior distribution of $G,B$ is:
+\begin{align*}
+    p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}, \boldsymbol{\sigma}\right) & \propto p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}\right)=p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B} \mid \boldsymbol{\sigma}\right) p\left(\boldsymbol{G} \mid \boldsymbol{\sigma}\right) \\ 
+    & \propto\prod_{i, s, p} \frac{1}{\sqrt{\sigma_i^2}} \exp \left[-\frac{\left(y_{i s p}+\frac{\sigma_i^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_i^2}\right] \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} \exp \left[-{\boldsymbol{B}_{i}^\top\Gamma_i^{-1}\boldsymbol{B}_i}\right]\\
+    & \propto \prod_{i, s, p}\left|\Sigma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} {\boldsymbol{1}}_p\right)^{\top} \Sigma_i^{-1}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} \boldsymbol{1}_p\right)\right] \\ 
+    & \hspace{8cm}\times \prod_i\left|\Gamma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right] \\ 
+    & \propto \prod_{i, s} \exp \left[-\frac{1}{2}\left\{\boldsymbol{B}_i^{\top}\Sigma_i^{-1} \boldsymbol{B}_i+\boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{G}_s + 2\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s-2\left(\boldsymbol{B}_i+\boldsymbol{G}_s\right)^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\right\}\right] \\
+    &\hspace{8cm}\times \prod_i \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right]\\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right) \boldsymbol{B}_i + \sum_{i=1}^I \boldsymbol{G}^{\top}\left(I_S \otimes \Sigma_i^{-1}\right) \boldsymbol{G}+2 \sum_{i=1}^I\sum_{s=1}^S\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s\right.\right. \\ 
+    & \hspace{6cm}\left.\left.-2 \sum_{i=1}^I\sum_{s=1}^S \boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}-2 \sum_{i=1}^I \sum_{s=1}^S \boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}\right\}\right] \\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\Lambda_i^{-1} \boldsymbol{B}_i +  \boldsymbol{G}^{\top}\Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \sum_{i=1}^I \boldsymbol{B}_i^{\top} \Sigma_i^{-1} K_i-2 \sum_{s=1}^S \boldsymbol{G}_s^{\top} \boldsymbol{Q}_s\right\}\right] \\
+    & =\exp \left[-\frac{1}{2}\left\{\boldsymbol{B}^{\top} \Lambda^{-1} \boldsymbol{B}+\boldsymbol{G}^{\top} \Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \boldsymbol{B}^{\top} \Sigma^{-1} \boldsymbol{K}-2 \boldsymbol{G}^{\top} \boldsymbol{Q}\right\}\right]
+\end{align*}
+
+This quadratic form in the exponent of posterior density proves that the joint posterior of $\boldsymbol{B}$ and $\boldsymbol{G}$ is indeed normally distributed. \[\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma}^2\sim N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))\]
+where the posterior mean $\boldsymbol{\mu}_{BG}=\begin{bmatrix}\boldsymbol{\mu}_B\\\boldsymbol{\mu}_G\end{bmatrix}$ and posterior covariance $\Sigma_{BG}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}^{-1}$. In result \ref{PD}, we have proved that this covariance matrix is positive definite. The means $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ are related by the following linear equations
+\begin{align}\label{eqn_mu}
+    \Lambda^{-1} \boldsymbol{\mu}_B+\Theta \boldsymbol{\mu}_G=\Sigma^{-1} \boldsymbol{K}\\
+    \Delta^{-1} \boldsymbol{\mu}_G+\Theta^{\top} \boldsymbol{\mu}_B=\boldsymbol{Q}
+\end{align}
+These can be solved for $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ as
+\begin{align}\label{solved_mu}
+    \boldsymbol{\mu}_B&=\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right) \\
+    \boldsymbol{\mu}_G&=\Delta \boldsymbol{Q}-\Delta \Theta^{\top} \boldsymbol{\mu}_B
+\end{align}
+A few notations used in this derivation 
+\begin{align*}
+\boldsymbol{B}_i&=\left(B_{i 1}, \ldots, B_{i P}\right)^{\top}\quad
+&\boldsymbol{B}&=\left(\boldsymbol{B}_1, \ldots, \boldsymbol{B}_I\right)^{\top}\quad
+&\Sigma_{i}&=\sigma_i^2 I_P \\
+\boldsymbol{G}_s&=\left(G_{s 1}, \ldots, G_{s P}\right)^{\top}\quad
+&\boldsymbol{G}&=\left(\boldsymbol{G}_1, \ldots, \boldsymbol{G}_S\right)^{\top}\quad
+&{\Lambda}_i^{-1}&=S \Sigma_i^{-1}+\Gamma_i^{-1} \\
+\Lambda&=\operatorname{diag}\left(\Lambda_1, \ldots, \Lambda_I\right) \quad
+&\boldsymbol{y}_{i s}&=\left(y_{i s1}, \ldots, y_{i s P}\right)^{\top} \quad
+&\boldsymbol{M}_{is}&=\boldsymbol{y}_{i s}+\frac{\sigma_i^2}{2} {\boldsymbol{1}}_P \\
+\Sigma&=\operatorname{diag}\left(\Sigma_1, \ldots, \Sigma_I\right) \quad
+&{\boldsymbol{K}}&=\left(\boldsymbol{K}_1, \ldots, \boldsymbol{K}_I\right)^{\top}\quad
+&\boldsymbol{K}_{i}&=\sum_s \boldsymbol{M}_{i s} \\
+\Delta^{-1}&=\left(I_S \otimes \sum_i \Sigma_i^{-1}\right) \quad
+&{\boldsymbol{Q}}&=\left(\boldsymbol{Q}_1, \ldots, \boldsymbol{Q}_S\right)^{\top} \quad
+&{\boldsymbol{Q}_s}&=\sum_i \Sigma_i^{-1} \boldsymbol{M}_{i s}
+\end{align*}
+\[\Theta =\begin{bmatrix}\Sigma_1^{-1} &\cdots & \Sigma_1^{-1} \\ \vdots&&\vdots\\\Sigma_I^{-1} &\cdots & \Sigma_I^{-1}\end{bmatrix}_{}=\boldsymbol{1}_S^\top\otimes\begin{bmatrix}\Sigma_1^{-1}\\ \vdots\\\Sigma_I^{-1}\end{bmatrix}\hspace{2cm}\Omega^{-1}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}\hspace{1cm}\]
+\end{proof}
+
+% Result 1: Proving PD matrix
+
+\begin{result}\label{PD}
+    The posterior covariance matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite.
+\end{result}
+\begin{proof}
+    A necessary and sufficient condition for $\begin{bmatrix}\boldsymbol{B}\\\boldsymbol{G}\end{bmatrix}$ to follow a normal distribution is the covariance matrix being positive definite. According to Schur's complement, the matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite if and only if (a) $\Lambda$ is positive definite and (b) $\Lambda^{-1}-\Theta\Delta\Theta^\top$ is positive definite. The condition (a) is satisfied by the construction of the matrix $\Lambda$. To complete the proof, it is shown that $\Lambda^{-1} - \Theta \Delta \Theta^\top$ is also positive definite through the application of the Cauchy-Schwarz inequality. We have
+
+$$\begin{aligned}
+\Theta \Delta \Theta^{\top}& =\left(\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\right)\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1}\left(\boldsymbol{1}_S \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top}\right) \\ 
+& =S \cdot\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right] \left(\sum_i \Sigma_i^{-1}\right)^{-1}\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top} \\ 
+& =S\left(\left[\begin{array}{c}{\sigma_1^{-2}} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)\left(\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \otimes I_P\right)\left(\left[\begin{array}{c}\sigma_1^{-2} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)^\top \\ 
+& =S \cdot\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P,\quad\text{where }\boldsymbol{\eta}=(\sigma_1^{-2},\cdots,\sigma_I^{-2})^\top\\
+&=S \cdot\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P
+\end{aligned}$$
+and
+$$\begin{aligned}
+\Lambda^{-1}-\Theta\Delta\Theta^\top &=\operatorname{diag}\left(\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-\Theta \Delta \Theta^{\top} \\
+& =\operatorname{diag}\left(\left(\frac{S}{\sigma_i^2} I_P+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-S \boldsymbol{\eta} \boldsymbol{\eta}^{\top}\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \otimes I_P\\
+&=S\operatorname{diag}(\boldsymbol{\eta})\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}-S\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\otimes I_P\\
+&=S\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\\
+&\succeq \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\succ 0\\
+\end{aligned}$$
+Note that matrix inequality $A\succeq B$ implies $A-B$ is non-negative definite and $A\succ0$ means $A$ is positive definite. The last inequality in the derivation holds true because by Cauchy-Schwarz inequality, for every $\boldsymbol{x}$,
+\begin{align*}
+    \boldsymbol{x}^\top\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\boldsymbol{x}=\sum_i\eta_ix_i^2-(\sum_i\eta_ix_i)^2/\sum_i\eta_i\ge0
+\end{align*}
+Since $\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}$ is non-negative definite, $\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P$ is also non-negative definite. At the same time, diag$((\Gamma_i^{-1}))_{i=1,\ldots,I}$ is a positive definite matrix because each $\Gamma_i$ is a positive definite covariance matrix. Hence the overall posterior covariance matrix is positive definite. This completes our proof this result.
+\end{proof}
+
+The normality of posterior distributions of $B,G$ is enough to prove that it is proper. Next, we shall consider the posterior distribution of $\boldsymbol{\sigma}^2$.
+
+% Lemma 2: Posterior of sigma is proper.
+\begin{lemma}
+    $ p(\boldsymbol{\sigma}| \boldsymbol{y})$ is proper, i.e., $\int p(\boldsymbol{\sigma}^2\mid \boldsymbol{y})d\boldsymbol{\sigma}^2<\infty$.
+\end{lemma}
+
+\begin{proof}
+The joint posterior density is given by:
+\begin{align}\label{jt_post}
+    p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) 
+    &\propto\prod_{i, s} \frac{1}{\sqrt{\sigma_i^{2P}}} 
+    \exp \left[-\frac{\|\boldsymbol{y}_{is} + \frac{\sigma_i^2}{2} \boldsymbol{1}_P - \boldsymbol{B}_{i} - \boldsymbol{G}_{s}\|^2}{2 \sigma_i^2}\right] 
+    \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2)
+\end{align}
+Let $\boldsymbol{y}_{is}$, $\boldsymbol{B}_i$, and $\boldsymbol{G}_s$ be vectorized notations of length $P$ for the respective variables. Define \(\boldsymbol{y}_{is}^{\prime} = \boldsymbol{y}_{is} + \frac{\sigma_i^2}{2} \boldsymbol{1}_P\). Assume that \(\mathcal{I}\) is a random index such that \(\text{Pr}(\mathcal{I} = i) \propto \sigma_i^{-2}\). Then by Jensen's inequality
+
+\begin{align*}
+    \frac{\sum_i \sigma_i^{-2} \|\boldsymbol{y}_{is}^{\prime} - \boldsymbol{B}_i - \boldsymbol{G}_s\|^2}{\sum_i \sigma_i^{-2}} 
+    &= \mathbb{E}\| \boldsymbol{y}_{\mathcal{I} s}' - \boldsymbol{B}_{\mathcal{I}} - \boldsymbol{G}_s \|^2 \\
+    &= \mathbb{E}\left\| \boldsymbol{y}_{\mathcal{I}s}^{\prime} - B_{\mathcal{I}} \right\|^2 + \left\| \boldsymbol{G}_s \right\|^2 
+    - 2 \boldsymbol{G}_s^\top \mathbb{E}\left( \boldsymbol{y}_{\mathcal{I}s}^{\prime} - B_{\mathcal{I}} \right) \\
+    &\geq \left\| \mathbb{E}\left( \boldsymbol{y}_{\mathcal{I}s}^{\prime} - B_{\mathcal{I}} \right) \right\|^2 
+    + \left\| \boldsymbol{G}_s \right\|^2 - 2 \boldsymbol{G}_s^\top \mathbb{E}\left( \boldsymbol{y}_{\mathcal{I}s}^{\prime} - B_{\mathcal{I}} \right) \\
+    &= \left\| \mathbb{E}\left( \boldsymbol{y}_{\mathcal{I}s}^{\prime} - B_{\mathcal{I}} \right) - \boldsymbol{G}_s \right\|^2.
+\end{align*}
+Since \(\mathbb{E}\left( \boldsymbol{y}_{\mathcal{I}s}^{\prime} - B_{\mathcal{I}} \right)\) is independent of \(\boldsymbol{G}_s\), denote it as \(\boldsymbol{C}_s\). Then
+\[
+\int \exp \left[-\frac{1}{2} \sum_i \sigma_i^{-2} \| \boldsymbol{y}_{is}^{\prime} - \boldsymbol{B}_{i} - \boldsymbol{G}_{s} \|^2\right] \, d \boldsymbol{G}_s 
+\leq \int \exp \left[-\frac{1}{2} \left( \sum_i \sigma_i^{-2} \right) \| \boldsymbol{C}_s - \boldsymbol{G}_s \|^2\right] \, d \boldsymbol{G}_s
+\]
+Thus, the joint posterior in \eqref{jt_post} is bounded by:
+\begin{align*}
+    \int p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G} 
+    &\leq C \prod_i \sigma_i^{-SP} |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) 
+    \times \prod_s \int_{\boldsymbol{G}_s} \exp \left[-\frac{1}{2} \left( \sum_i \sigma_i^{-2} \right) \| C_s - \boldsymbol{G}_s \|^2\right] \, d \boldsymbol{G}_s \\
+    &= C^* \prod_i \sigma_i^{-SP} |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) 
+    \times \left( \sum_i \sigma_i^{-2} \right)^{-SP/2}.
+\end{align*}
+Using the AM-GM inequality: $\left( \sum_i \sigma_i^{-2} \right)^{-1} \leq \frac{1}{I} \left( \prod_i \sigma_i^{-2} \right)^{-1/I}$.
+Integrating the posterior with respect to \(\boldsymbol{B}\) yields:
+\begin{align*}
+    \int \int p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G} \, d\boldsymbol{B} 
+    &= C^* \left( \sum_i \sigma_i^{-2} \right)^{-SP/2} \prod_i \sigma_i^{-SP} p(\sigma_i^2) 
+    \int_{\boldsymbol{B}_i} |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] \, d \boldsymbol{B}_i \\
+    &\leq C^{**} \left( \prod_i \sigma_i^{-2} \right)^{-SP/2I} \prod_i \sigma_i^{-SP} p(\sigma_i^2).
+\end{align*}
+With an inverse-gamma prior for \(\sigma_i^2\), we have
+\begin{align*}
+    p(\boldsymbol{\sigma} \mid \boldsymbol{y}) 
+    &\leq C^{**} \prod_i (\sigma_i^2)^{-\alpha - SP/2 - 1 + SP/2I} \exp \left[-\frac{\beta}{\sigma_i^2}\right].
+\end{align*}
+Given the data, with \(S = 46\) and \(I = 10\), the condition \(\alpha + S/2 - S/I \geq 20\) ensures the expression defines a valid inverse-gamma density. Therefore, the posterior distribution of $p(\boldsymbol{\sigma} \mid \boldsymbol{y})$ is proper. This concludes the proof.
+\end{proof}
+
+
+
+\newpage
+
+
+
+\section{Posterior calculation - October 30}
+In the presented models, the log-photon count values $y_{isp}$ are linearly dependent on the instrument effect $B_{ip}$ and the source effect $G_{sp}$, with a normally distributed error term $\varepsilon_i$.
+\begin{equation}
+    y_{isp}=-\sigma_i^2/2+B_{ip}+G_{sp}+\varepsilon_{i}\quad\text{where}\quad\varepsilon_i\sim N(0,\sigma_i^2)
+\end{equation}
+
+Consequently, $y_{isp}$ is normally distributed given $B,G$ and $\sigma^2$. The indices $i,s,p$ refer to the instrument, source and passband indices respectively. Based on various hierarchical priors on $B,G$ and $\sigma^2$,  we develop total four distinct models.
+
+The priors for Model 1 and 2 are as follows: $B_{i}\sim N(\boldsymbol{0}_P,\Gamma_i)$, where $\boldsymbol{0}_P$ is a zero-vector of length $P$ and $\Gamma_i$ is the covariance matrix for $i$-th instrument effect. $G_{sp}$ is assigned a non-informative prior, and $\sigma_i^2\sim\text{Inv-Gamma}(\nu,\gamma)$. Models 1 and 2 differ on the structure of prior covariance matrix $\Gamma_i$. In Model 1, the covariance matrix is assumed to be diagonal, ignoring any correlation between different passbands, whereas in Model 2, correlation is included. Since both Model 1 and 2 assign non-informative prior on $G_{sp}$, we need to check whether the posterior distributions of $B,G$ and $\boldsymbol{\sigma}$ are proper or not. Additionally, because Model 1 is a special case of Model 2, the calculations are presented only for Model 2. Models 3 and 4 assign a normal prior on $G$, thus eliminating the need for any sanity check on the posteriors.
+
+We first explore the joint posterior of $B$ and $G$. Due to the presence of $-\sigma_i^2/2$ as an additive term in the model, we shall consider the conditional posterior $p(\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma})$ instead of the more complex marginal posterior.
+
+
+% Lemma 1: Posterior of B, G
+
+\begin{lemma}\label{lemma:BG_normal}
+       The posterior distribution of $p({\boldsymbol{B}}, {\boldsymbol{G}}\mid \boldsymbol{y}, \boldsymbol{\sigma})$ is given by a normal distribution $N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))$.
+\end{lemma}
+\begin{proof}
+The conditional posterior distribution of $G,B$ is:
+\begin{align*}
+    p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}, \boldsymbol{\sigma}\right) & \propto p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}\right)=p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B} \mid \boldsymbol{\sigma}\right) p\left(\boldsymbol{G} \mid \boldsymbol{\sigma}\right) \\ 
+    & \propto\prod_{i, s, p} \frac{1}{\sqrt{\sigma_i^2}} \exp \left[-\frac{\left(y_{i s p}+\frac{\sigma_i^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_i^2}\right] \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} \exp \left[-{\boldsymbol{B}_{i}^\top\Gamma_i^{-1}\boldsymbol{B}_i}\right]\\
+    & \propto \prod_{i, s, p}\left|\Sigma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} {\boldsymbol{1}}_p\right)^{\top} \Sigma_i^{-1}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} \boldsymbol{1}_p\right)\right] \\ 
+    & \hspace{8cm}\times \prod_i\left|\Gamma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right] \\ 
+    & \propto \prod_{i, s} \exp \left[-\frac{1}{2}\left\{\boldsymbol{B}_i^{\top}\Sigma_i^{-1} \boldsymbol{B}_i+\boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{G}_s + 2\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s-2\left(\boldsymbol{B}_i+\boldsymbol{G}_s\right)^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\right\}\right] \\
+    &\hspace{8cm}\times \prod_i \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right]\\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right) \boldsymbol{B}_i + \sum_{i=1}^I \boldsymbol{G}^{\top}\left(I_S \otimes \Sigma_i^{-1}\right) \boldsymbol{G}+2 \sum_{i=1}^I\sum_{s=1}^S\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s\right.\right. \\ 
+    & \hspace{6cm}\left.\left.-2 \sum_{i=1}^I\sum_{s=1}^S \boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}-2 \sum_{i=1}^I \sum_{s=1}^S \boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}\right\}\right] \\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\Lambda_i^{-1} \boldsymbol{B}_i +  \boldsymbol{G}^{\top}\Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \sum_{i=1}^I \boldsymbol{B}_i^{\top} \Sigma_i^{-1} K_i-2 \sum_{s=1}^S \boldsymbol{G}_s^{\top} \boldsymbol{Q}_s\right\}\right] \\
+    & =\exp \left[-\frac{1}{2}\left\{\boldsymbol{B}^{\top} \Lambda^{-1} \boldsymbol{B}+\boldsymbol{G}^{\top} \Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \boldsymbol{B}^{\top} \Sigma^{-1} \boldsymbol{K}-2 \boldsymbol{G}^{\top} \boldsymbol{Q}\right\}\right]
+\end{align*}
+
+This quadratic form in the exponent of posterior density proves that the joint posterior of $\boldsymbol{B}$ and $\boldsymbol{G}$ is indeed normally distributed. \[\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma}^2\sim N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))\]
+where the posterior mean $\boldsymbol{\mu}_{BG}=\begin{bmatrix}\boldsymbol{\mu}_B\\\boldsymbol{\mu}_G\end{bmatrix}$ and posterior covariance $\Sigma_{BG}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}^{-1}$. In result \ref{PD}, we have proved that this covariance matrix is positive definite. The means $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ are related by the following linear equations
+\begin{align}\label{eqn_mu}
+    \Lambda^{-1} \boldsymbol{\mu}_B+\Theta \boldsymbol{\mu}_G=\Sigma^{-1} \boldsymbol{K}\\
+    \Delta^{-1} \boldsymbol{\mu}_G+\Theta^{\top} \boldsymbol{\mu}_B=\boldsymbol{Q}
+\end{align}
+These can be solved for $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ as
+\begin{align}\label{solved_mu}
+    \boldsymbol{\mu}_B&=\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right) \\
+    \boldsymbol{\mu}_G&=\Delta \boldsymbol{Q}-\Delta \Theta^{\top} \boldsymbol{\mu}_B
+\end{align}
+A few notations used in this derivation 
+\begin{align*}
+\boldsymbol{B}_i&=\left(B_{i 1}, \ldots, B_{i P}\right)^{\top}\quad
+&\boldsymbol{B}&=\left(\boldsymbol{B}_1, \ldots, \boldsymbol{B}_I\right)^{\top}\quad
+&\Sigma_{i}&=\sigma_i^2 I_P \\
+\boldsymbol{G}_s&=\left(G_{s 1}, \ldots, G_{s P}\right)^{\top}\quad
+&\boldsymbol{G}&=\left(\boldsymbol{G}_1, \ldots, \boldsymbol{G}_S\right)^{\top}\quad
+&{\Lambda}_i^{-1}&=S \Sigma_i^{-1}+\Gamma_i^{-1} \\
+\Lambda&=\operatorname{diag}\left(\Lambda_1, \ldots, \Lambda_I\right) \quad
+&\boldsymbol{y}_{i s}&=\left(y_{i s1}, \ldots, y_{i s P}\right)^{\top} \quad
+&\boldsymbol{M}_{is}&=\boldsymbol{y}_{i s}+\frac{\sigma_i^2}{2} {\boldsymbol{1}}_P \\
+\Sigma&=\operatorname{diag}\left(\Sigma_1, \ldots, \Sigma_I\right) \quad
+&{\boldsymbol{K}}&=\left(\boldsymbol{K}_1, \ldots, \boldsymbol{K}_I\right)^{\top}\quad
+&\boldsymbol{K}_{i}&=\sum_s \boldsymbol{M}_{i s} \\
+\Delta^{-1}&=\left(I_S \otimes \sum_i \Sigma_i^{-1}\right) \quad
+&{\boldsymbol{Q}}&=\left(\boldsymbol{Q}_1, \ldots, \boldsymbol{Q}_S\right)^{\top} \quad
+&{\boldsymbol{Q}_s}&=\sum_i \Sigma_i^{-1} \boldsymbol{M}_{i s}
+\end{align*}
+\[\Theta =\begin{bmatrix}\Sigma_1^{-1} &\cdots & \Sigma_1^{-1} \\ \vdots&&\vdots\\\Sigma_I^{-1} &\cdots & \Sigma_I^{-1}\end{bmatrix}_{}=\boldsymbol{1}_S^\top\otimes\begin{bmatrix}\Sigma_1^{-1}\\ \vdots\\\Sigma_I^{-1}\end{bmatrix}\hspace{2cm}\Omega^{-1}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}\hspace{1cm}\]
+\end{proof}
+
+% Result 1: Proving PD matrix
+
+\begin{result}\label{PD}
+    The posterior covariance matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite.
+\end{result}
+\begin{proof}
+    A necessary and sufficient condition for $\begin{bmatrix}\boldsymbol{B}\\\boldsymbol{G}\end{bmatrix}$ to follow a normal distribution is the covariance matrix being positive definite. According to Schur's complement, the matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite if and only if (a) $\Lambda$ is positive definite and (b) $\Lambda^{-1}-\Theta\Delta\Theta^\top$ is positive definite. The condition (a) is satisfied by the construction of the matrix $\Lambda$. To complete the proof, it is shown that $\Lambda^{-1} - \Theta \Delta \Theta^\top$ is also positive definite through the application of the Cauchy-Schwarz inequality. We have
+
+$$\begin{aligned}
+\Theta \Delta \Theta^{\top}& =\left(\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\right)\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1}\left(\boldsymbol{1}_S \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top}\right) \\ 
+& =S \cdot\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right] \left(\sum_i \Sigma_i^{-1}\right)^{-1}\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top} \\ 
+& =S\left(\left[\begin{array}{c}{\sigma_1^{-2}} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)\left(\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \otimes I_P\right)\left(\left[\begin{array}{c}\sigma_1^{-2} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)^\top \\ 
+& =S \cdot\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P,\quad\text{where }\boldsymbol{\eta}=(\sigma_1^{-2},\cdots,\sigma_I^{-2})^\top\\
+&=S \cdot\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P
+\end{aligned}$$
+and
+$$\begin{aligned}
+\Lambda^{-1}-\Theta\Delta\Theta^\top &=\operatorname{diag}\left(\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-\Theta \Delta \Theta^{\top} \\
+& =\operatorname{diag}\left(\left(\frac{S}{\sigma_i^2} I_P+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-S \boldsymbol{\eta} \boldsymbol{\eta}^{\top}\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \otimes I_P\\
+&=S\operatorname{diag}(\boldsymbol{\eta})\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}-S\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\otimes I_P\\
+&=S\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\\
+&\succeq \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\succ 0\\
+\end{aligned}$$
+Note that matrix inequality $A\succeq B$ implies $A-B$ is non-negative definite and $A\succ0$ means $A$ is positive definite. The last inequality in the derivation holds true because by Cauchy-Schwarz inequality, for every $\boldsymbol{x}$,
+\begin{align*}
+    \boldsymbol{x}^\top\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\boldsymbol{x}=\sum_i\eta_ix_i^2-(\sum_i\eta_ix_i)^2/\sum_i\eta_i\ge0
+\end{align*}
+Since $\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}$ is non-negative definite, $\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P$ is also non-negative definite. At the same time, diag$((\Gamma_i^{-1}))_{i=1,\ldots,I}$ is a positive definite matrix because each $\Gamma_i$ is a positive definite covariance matrix. Hence the overall posterior covariance matrix is positive definite. This completes our proof of this result.
+\end{proof}
+
+The normality of posterior distributions of $B,G$ is enough to prove that it is proper. Next, we shall consider the posterior distribution of $\boldsymbol{\sigma}^2$.
+
+% Lemma 2: Posterior of sigma is proper.
+\begin{lemma}
+    $ p(\boldsymbol{\sigma}| \boldsymbol{y})$ is proper, i.e., $\int p(\boldsymbol{\sigma}^2\mid \boldsymbol{y})d\boldsymbol{\sigma}^2<\infty$.
+\end{lemma}
+
+
+\begin{proof}
+Let $S_p$ be the set of sources that are measured by passband $p$, $P_s$ be the set of passbands used to measure source $s$, and $I_{sp}$ be the set of instruments that were used to measure source $s$ using passband $p$. %With a little abuse of notation, we shall also use this notation for the number elements in this set.
+The joint posterior density is given by:
+\begin{align}\label{jt_post}
+    p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) 
+    &\propto\prod_{p}\prod_{s\in S_{p}}\prod_{i\in I_{sp}} \frac{1}{\sqrt{\sigma_i^{2}}} 
+    \exp \left[-\frac{({y}_{isp} + \frac{\sigma_i^2}{2} - {B}_{ip} - {G}_{sp})^2}{2 \sigma_i^2}\right] 
+    \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2)
+\end{align}
+For every $p \in\{1, \ldots, P\}$, fix $s \in S_p$. Let $I_{sp}$ be the set of instruments used for source $s$ with passband $p$. Assume that \(\mathcal{I}\) is a random index such that \(\text{Pr}(\mathcal{I} = i, \mathcal{I}\in I_{sp}) \propto \sigma_i^{-2}\). Then by Jensen's inequality
+$$\begin{aligned}
+\frac{\sum_{i \in I_{s p}} \sigma_i^{-2}\left(y_{i s p}^{\prime}-B_{i p}-G_{s p}\right)^2}{\sum_{i \in I_{s p}} \sigma_i^{-2}}&=\mathbb{E}\left[\left(y_{\mathcal{I} s p}^{\prime}-B_{\mathcal{I}p}-G_{s p}\right)^2\right] \\
+& \geq\left[\mathbb{E}\left(y_{\mathcal{I} s p}^{\prime}-B_{\mathcal{I}p}\right)-G_{s p}\right]^2 \\
+&=\left[C_{s p}-G_{s p}\right]^2
+\end{aligned}$$
+%Let $\boldsymbol{y}_{is}$, $\boldsymbol{B}_i$, and $\boldsymbol{G}_s$ be vectorized notations of length $P$ for the respective variables. Define \(\boldsymbol{y}_{is}^{\prime} = \boldsymbol{y}_{is} + \frac{\sigma_i^2}{2} \boldsymbol{1}_P\). 
+Since \(\mathbb{E}\left({y}_{\mathcal{I}sp}^{\prime} - B_{\mathcal{I}p} \right)\) is independent of \({G}_{sp}\), denote it as \({C}_{sp}\). Thus, the joint posterior in \eqref{jt_post} is bounded by:
+
+\begin{align*}
+    p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G}
+    &\leq C \prod_i |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) \\
+    &\hspace{2cm}\times \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right) \exp \left[-\frac{1}{2} \left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right) (C_{sp} - {G}_{sp})^2\right] \\
+    \int p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G}
+    &\leq C \prod_i |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) \\
+    &\hspace{2cm}\times \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right) \int_{{G}_{sp}} \exp \left[-\frac{1}{2} \left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right) (C_{sp} - {G}_{sp})^2\right]dG_{sp} \\
+    &= C^* \prod_i |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) 
+    \times \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/2}.
+\end{align*}
+Using the AM-GM inequality: $\left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1} \leq \frac{1}{|I_{sp}|} \left( \prod_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/|I_{sp}|}$. Also, the following integration $\int|\Gamma_i|^{-\frac{1}{2}} \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right]d\boldsymbol{B}_i$ is constant and free of $\boldsymbol{B},\boldsymbol{\sigma}$. Therefore, integrating the posterior with respect to \(\boldsymbol{B}\) yields:
+\begin{align*}
+    \int \int p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G} \, d\boldsymbol{B} 
+    &\le C^* \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/2}\\
+    &\hspace{2cm}\times \prod_i p(\sigma_i^2) \int_{\boldsymbol{B}_i}|\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] d\boldsymbol{B}_i\\
+    &\le C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\left( \prod_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/2|I_{sp}|}\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\\
+    &= C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1+1/|I_{sp}|}\right)\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\\
+    %&= C^{**} \prod_{s}\prod_{p\in{P_s}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1+1/|I_{sp}|-(2\alpha+2)/|I_{sp}|}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\right)\\
+    %&= C^{**} \prod_{s}\prod_{p\in{P_s}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1-(2\alpha+1)/|I_{sp}|}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\right)
+\end{align*}
+In order to show that the last expression is upper bounded by a valid inverse-gamma density of $\sigma_i^2$, we shall split this into two cases:
+
+Case 1: When $\sigma_i \geq 1$ or $\sigma_i^{-2} \leq 1$, then we use the fact that $|I_{sp}|\ge1$ and $\sigma_i^{-1+1/|I_{sp}|}\le1$. Hence
+$$\begin{aligned}
+C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1+1/|I_{sp}|}\right)\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]
+\le C^{**} \prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]
+\end{aligned}$$
+The right-hand side is proportional to inverse-gamma$(\alpha,\beta)$ density.
+
+Case 2:  When $\sigma_i < 1$ or $\sigma_i^{-2} > 1$, then $\sigma_i^{1/|I_{sp}|}\le1$. Hence
+$$\begin{aligned}
+&C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1+1/|I_{sp}|}\right)\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\\
+&\hspace{2cm}\le C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\\
+&\hspace{2cm}= C^{**} \prod_{i=1}^I\sigma_i^{-J_i}\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]
+\end{aligned}$$
+where $J_i$ is the number of observations available for instrument $i$. The right-hand side is proportional to inverse-gamma($\alpha+J_i/2,\beta$) density.
+
+Therefore, piece-wise integration of the posterior with respect to $\sigma_i^2$'s would be finite. This proves that the marginal posterior of $\boldsymbol{\sigma}$ given $\boldsymbol{y}$ is proper and concludes the proof.
+\end{proof}
+
+
+\newpage
+
+\section{WAIC - January 17}
+In order to compare the submodels under Model 3, we used \textit{Watanabe-Akaike information criterion} (WAIC), under the different prior covariance formats. WAIC chooses the model with maximum predictive accuracy adjusted to the number of parameters used in the model. This selects the best performing submodel for us to compare with previously discussed Model 1 and 2. This citerion is computed using \textit{log pointwise predictive density} (lppd) and \textit{effective number of parameters} ($p_{WAIC}$) in the model. For example, lets assume a model with parameter $\theta$ tries to predict $(y_i)_{i=1}^n$ with $n$ observations and we have $S$ many replicates of $\theta^s, s=1,\ldots,n$ from its posterior distribution $p(\theta|y)$. Then WAIC is defined as
+\[\mathrm{WAIC}=-2 \mathrm{lppd}+2 p_{\mathrm{WAIC}}\]
+where $\text { lppd }=\sum_{i=1}^n \log \left(\frac{1}{S} \sum_{s=1}^S p\left(y_i \mid \theta^s\right)\right)$ and $p_{\text{WAIC}}$ is computed in two ways 
+\[p_{\text {WAIC } 1}=2 \sum_{i=1}^n\left(\log \left(\frac{1}{S} \sum_{s=1}^S p\left(y_i \mid \theta^s\right)\right)-\frac{1}{S} \sum_{s=1}^S \log p\left(y_i \mid \theta^s\right)\right)\]
+\[p_{\text {WAIC } 2}=\sum_{i=1}^n \text{V}_{s=1}^S\left(\log p\left(y_i \mid \theta^s\right)\right)\]
+Based on this we have two formulas for WAIC. Lower the value of WAIC the better model we have. Table 2 shows the comparative criterion values for all submodels in Model 3. It has been discussed in more detail in the Appendix.
+
+In order to calculate the WAIC values, we need to calculate $p(y|\theta)$. In our case, we shall calculate $p(y|\sigma,\theta)$, where $\theta=(a,b,c)$. All notations in the following derivation are similar as before
+\begin{align*}
+    p(B,G|y,\sigma,\theta)&\propto p(y|B,G,\sigma) p(B,G|\sigma,\theta)\\
+   &\propto \prod_{i,s}\exp\left[-\frac{1}{2}\left\{B_i^\top\Sigma_i^{-1}B_i+G_s^\top\Sigma_i^{-1}G_s+2B_i^\top\Sigma_i^{-1}G_s-2(B_i+G_s)^\top\Sigma_i^{-1}M_{is}\right\}\right]\\
+   &\hspace{3cm}\times\prod_i\exp\left[-\frac{1}{2}B_i^\top\Gamma_i^{-1}B_i\right]\times\prod_s\exp\left[-\frac{1}{2}(G_s-\mu_G)^\top\Gamma_G^{-1}(G_s-\mu_G)\right]\\
+   &\propto\exp\left[-\frac{1}{2}\{B^\top\Lambda_B^{-1}B+G^\top\Lambda_G^{-1}G+2B^\top\Theta G\}\right]\\
+   &\hspace{2cm}\times\exp\left[-\frac{1}{2}\sum_s\left\{\sum_i(B_i^\top\Sigma_i^{-1}M_{is}+G_s^\top\Sigma_i^{-1}M_{is})+G_s^\top\Gamma_G^{-1}\mu_G\right\}\right]
+\end{align*}
+Hence the joint conditional posterior distribution 
+\[B,G\mid y,\sigma,\theta\sim\text{}N\left(\begin{bmatrix}
+    \mu_1\\\mu_2
+\end{bmatrix}, \begin{bmatrix}
+    \Lambda_B^{-1}&\Theta\\\Theta^\top&\Lambda_G^{-1}
+\end{bmatrix}^{-1}\right)\]
+Lets call the covariance matrix $\Omega$. Comparing to the derivation and distribution parameters, we have 
+\begin{align*}
+B^\top(\Lambda_B^{-1}\mu_1+\Theta\mu_2)+G^\top(\Lambda_G^{-1}\mu_2+\Theta^\top\mu_1)&=\sum_s\left\{\sum_i(B_i^\top\Sigma_i^{-1}M_{is}+G_s^\top\Sigma_i^{-1}M_{is})+G_s^\top\Gamma_G^{-1}\mu_G\right\}\\
+&=B^\top\Sigma^{-1}K+G^\top Q+G^\top(\mathbf{1}_S\otimes\Lambda_G^{-1}\mu_G)
+\end{align*} 
+From here we get the forms for $\mu_1$ and $\mu_2$ by solving the following set of equations
+\begin{align*}
+\Lambda_B^{-1}\mu_1+\Theta\mu_2&=\Sigma^{-1}K\\
+\Lambda_G^{-1}\mu_2+\Theta^\top\mu_1&=Q+\mathbf{1}_S\otimes\Lambda_G^{-1}\mu_G
+\end{align*}
+which is same as solving
+\begin{equation}\label{eq:solve_mu}
+    \Omega^{-1}\begin{bmatrix}
+    \mu_1\\\mu_2
+\end{bmatrix}=\begin{bmatrix}
+    \Sigma^{-1}K\\
+    Q+\mathbf{1}_S\otimes\Lambda_G^{-1}\mu_G
+\end{bmatrix}
+\end{equation}
+Now the predictive distribution for $y$ will be
+\begin{align*}
+    p(y|\sigma,\theta)&=\frac{p(y,B,G|\sigma,\theta)}{p(B,G|y,\sigma,\theta)}=\frac{p(y|B,G,\sigma,\theta)p(B,G|\sigma,\theta)}{p(B,G|y,\sigma,\theta)}\\
+    &=L\cdot\frac{
+        \begin{aligned}
+            &\exp\left[-\frac{1}{2}\{B^\top\Lambda_B^{-1}B+G^\top\Lambda_G^{-1}G+2B^\top\Theta G\}\right]\\
+            &\hspace{1cm}\times\exp\left[-\frac{1}{2}\sum_i\sum_s\left\{B_i^\top\Sigma_i^{-1}M_{is}+G_s^\top(\Sigma_i^{-1}M_{is}+\Gamma_G^{-1}\mu_G)+M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]
+        \end{aligned}}{
+           \exp\left[ -\frac{1}{2}\begin{bmatrix}
+                B-\mu_1\\G-\mu_2
+\end{bmatrix}^\top\Omega^{-1}\begin{bmatrix}
+                B-\mu_1\\G-\mu_2
+            \end{bmatrix}\right]
+        }\\
+&=L\cdot\frac{
+        \exp\left[-\frac{1}{2}\sum_i\sum_s\left\{B_i^\top\Sigma_i^{-1}M_{is}+G_s^\top(\Sigma_i^{-1}M_{is}+\Gamma_G^{-1}\mu_G)+M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]}{
+           \exp\left[ -\frac{1}{2}\left\{-2B^\top(\Lambda_B^{-1}\mu_1+\Theta\mu_2)-2G^\top(\Lambda_G^{-1}\mu_2+\Theta^\top\mu_1)+\mu_1^\top\Lambda_B^{-1}\mu_1+\mu_2^\top\Lambda_G^{-1}\mu_2+2\mu_1^\top\Theta\mu_2\right\}\right]
+        }\\
+        &=L\cdot\frac{
+        \exp\left[-\frac{1}{2}\sum_i\sum_s\left\{M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]}{
+           \exp\left[ -\frac{1}{2}\left\{\mu_1^\top\Lambda_B^{-1}\mu_1+\mu_2^\top\Lambda_G^{-1}\mu_2+2\mu_1^\top\Theta\mu_2\right\}\right]
+        }\\
+        &=L\cdot\frac{
+        \exp\left[-\frac{1}{2}\sum_i\sum_s\left\{M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]}{
+           \exp\left[ -\frac{1}{2}\left\{\mu_1^\top\Sigma^{-1}K+\mu_2^\top(Q+\mathbf{1}_S\otimes\Lambda_G^{-1}\mu_G)\right\}\right]
+        }\\
+        &=L\cdot\frac{
+        \exp\left[-\frac{1}{2}\sum_i\sum_s\left\{M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]}{
+           \exp\left[ -\frac{1}{2}\left\{\mu_1^\top\Lambda_B^{-1}\mu_1+\mu_2^\top\Lambda_G^{-1}\mu_2+2\mu_1^\top\Theta\mu_2\right\}\right]
+        }
+\end{align*}
+where $L$ is the multiplicative term involving all the likelihood coefficients, $L=\Big[\frac{|\Omega|}{|\Gamma_G^S\prod_{i}\Sigma_i^S\Gamma_i|}\Big]^{1/2}$.  We calculate this WAIC value by simulating from the posteriors of $(\sigma,\theta)$, and calculating $p(y|\sigma,\theta)$ where $(\mu_1,\mu_2)$ comes from numerically solving equation \eqref{eq:solve_mu}.
+
+\newpage
+Questions
+\begin{itemize}
+    \item Do I need to cite Gelman's book for WAIC formula?
+    \item What is luminosity/photon energy distribution?
+    \item y, B, G are independent.
+    \item Missing-ness due to no observation or $c_{ij}=0$.
+\end{itemize}
+
+\newpage
+\begin{table}[tbph]
+    \centering
+    \begin{tabular}{|c|c|}
+    \hline
+    Method & Variants (References) \\
+    \hline
+       Diffusion Models  &  \\
+       Normalizing Flow  &\\
+       Varational Autoecoder & VAE, $\beta$-VAE\\
+       \hline
+    \end{tabular}
+    \caption{A summary (and references) of the variants of the generative models that we consider: DDPM, NF and VAE. }
+    \label{tab:models}
+\end{table}
+
+
+
+\begin{table}[tbph]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+    \multicolumn{2}{|c|}{Method} & Objective Function & Computational Algorithm \\
+    \hline
+       \multicolumn{2}{|c|}{Diffusion Models}  &  &\\
+       \multicolumn{2}{|c|}{Normalizing Flow}  &  &\\\hline
+       \multirow{2}{*}{Varational Autoecoder} & VAE & $\mathcal{L}_{\mathrm recon}=\frac{1}{N} \sum_{i=1}^N\left\|x_i-\hat{x}_i\right\|^2$ & \\
+       &$\beta$-VAE & $\mathcal{L}_\beta=\mathcal{L}_{\mathrm{recon}}-\mathcal{L}_{\rm KL}$, $\mathcal{L}_{\rm KL}=-\frac{1}{2} \sum_{j=1}^d\left(1+\log \sigma_j^2-\mu_j^2-\sigma_j^2\right)$ &\\
+       \hline
+    \end{tabular}
+    \caption{A comparison of the objective functions and computational algorithms for the generative models. Notations: $p(\boldsymbol{x})$ denotes the sampling distribution \textcolor{blue}{please add here for other notations used}. }
+    \label{tab:models}
+\end{table}
+
+
+
+
+\begin{table}[tbph]
+    \centering
+    \begin{tabular}{|c|c|c|}
+    \hline
+    Method & Input & Output \\
+    \hline
+       Diffusion Models  & & \\
+       Normalizing Flow  & &\\
+       Varational Autoecoder & &\\
+       \hline
+    \end{tabular}
+    \caption{A list of different input and output formats (such as time series, images, videos, text data) that each of the three models can handle.}
+    \label{tab:models}
+\end{table}
+
+\newpage
+
+\begin{table}[tbph]
+    \centering
+    \begin{tabular}{|c|c|c|}
+    \hline
+    Method & Application Domain & Examples \\
+    \hline
+       Diffusion Models  & & \\
+       Normalizing Flow  & &\\
+       Varational Autoecoder & &\\
+       \hline
+    \end{tabular}
+    \caption{}
+    \label{tab:models}
+\end{table}
+
+
+
+\begin{table}[tbph]
+    \centering
+    \begin{tabular}{|c|c|c|}
+    \hline
+    Method & Computational Cost & Algorithmic Complexity \\
+    \hline
+       Diffusion Models  & & \\
+       Normalizing Flow  & &\\
+       Varational Autoecoder & &\\
+       \hline
+    \end{tabular}
+    \caption{}
+    \label{tab:models}
+\end{table}
+
+\newpage
+\begin{table}[tbph]
+    \centering
+    \begin{tabular}{|c|c|c|}
+    \hline
+    Method & Key Assumptions & Dimensionality\\
+    \hline
+       Diffusion Models  & & \\
+       Normalizing Flow  & &\\
+       Varational Autoecoder & &\\
+       \hline
+    \end{tabular}
+    \caption{}
+    \label{tab:models}
+\end{table}
+
+
+
+\begin{table}[tbph]
+    \centering
+    \begin{tabular}{|c|c|c|}
+    \hline
+    Method & Theory & Limitations \\
+    \hline
+       Diffusion Models  & & \\
+       Normalizing Flow  & &\\
+       Varational Autoecoder & &\\
+       \hline
+    \end{tabular}
+    \caption{}
+    \label{tab:models}
+\end{table}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\end{document}

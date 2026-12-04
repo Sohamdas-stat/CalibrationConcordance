@@ -1,0 +1,266 @@
+---
+title: 'Heatmaps of tau and log_Photon'
+author: 'Soham Das'
+date: '2025-05-31'
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+# Plots and saves heatmaps of tau and data by source
+# Plots for the draft
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r user_settings, message=FALSE, warning=FALSE, echo=F}
+sources_to_delete <- c()
+instruments_to_delete <- c()
+save_plot <- T
+
+seed <- 42
+set.seed(seed)
+main_loc <- '~/Concordance'
+```
+
+```{r load_libraries, warning=FALSE, message=FALSE, echo=T}
+library(rstan)
+library(reshape2)
+library(ggplot2)
+Sys.setenv(R_MAX_VSIZE = '32GB')
+
+data_loc <- paste0(main_loc, '/realData')
+sim_loc <- paste0(main_loc, '/simulations')
+plot_loc <- paste0(main_loc, '/plots')
+```
+
+## Loading data
+
+```{r load_data, warning=FALSE}
+setwd(data_loc)
+instrument_all <- c('PN', 'MOS1', 'MOS2', 'RGS1', 'RGS2', 'HRCS.LEG',
+                    'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG')
+instrument <- instrument_all[!(instrument_all %in% instruments_to_delete)]
+I <- length(instrument)
+I_delete <- which(instrument_all %in% instruments_to_delete)
+tau_matrix <- read.csv('Tau_Matrix_May24.csv', header = T, row.names = 1)
+tau_modified <- tau_matrix[2:11,1:10]
+row.names(tau_modified) <- instrument_all
+if(length(I_delete)>0){
+  tau_modified <- tau_modified[-I_delete,]
+}
+filenames <- c('Bandpass015033','Bandpass033054','Bandpass054080',
+               'Bandpass080120','Bandpass120150','Bandpass150182',
+               'Bandpass182220','Bandpass220350','Bandpass350550',
+               'Bandpass550100')
+P <- length(filenames)
+source_to_gti <- read.table('gti_target.txt', header = T)
+source_to_gti <- subset(source_to_gti, !(Source %in% sources_to_delete))
+source <- unique(source_to_gti$Source)
+S <- length(source)
+targets <- unique(source_to_gti$Target)
+Tg <- length(targets)
+filenames_data <- paste0(filenames, '.txt')
+filenames_uncertainty <- paste0(filenames, '_uncertainty.txt')
+data_table <- NULL
+uncertainty <- array(0, dim = c(I,S,P))
+for(p in 1:P){
+  Dat <- read.table(filenames_data[p], header = T, row.names = 1)
+  colnames(Dat) <- instrument_all
+  uncertainty_table <- read.table(filenames_uncertainty[p], header = T, row.names = 1)
+  if(length(I_delete)>0){
+    Dat <- Dat[,-I_delete]
+    uncertainty_table <- uncertainty_table[,-I_delete]
+  }
+  if(length(sources_to_delete)>0){
+    uncertainty_table <- uncertainty_table[-which(
+      row.names(uncertainty_table) %in% sources_to_delete),]
+  }
+  Dat <- Dat * (uncertainty_table > 0)
+  Dat_new <- melt(as.matrix(Dat), varnames = c('Source','Instrument'),
+                  value.name = 'Photon')
+  Dat_new <- Dat_new[which(Dat_new$Photon > 0),]
+  Dat_new <- cbind(Dat_new, rep(p, nrow(Dat_new)))
+  Dat_new <- Dat_new[,c(2,1,4,3)]
+  data_table <- rbind(data_table, Dat_new)
+  uncertainty[,,p] <- t(as.matrix(uncertainty_table))
+}
+colnames(data_table) <- c('Instrument', 'Source', 'Passband', 'Photon')
+data_table$log_Photon <- log10(data_table$Photon)
+
+uncertainty <- apply(uncertainty, 1, 
+                     function(x) median(x[x != 0 & !is.na(x)]))
+```
+
+# Preprocessing
+
+```{r preprocessing-1}
+passbands <- c('0.15-0.33', '0.33-0.54', '0.54-0.80', '0.80-1.20', '1.20-1.50',
+               '1.50-1.82', '1.82-2.20', '2.20-3.50', '3.50-5.50',
+               '5.50-10.00')
+lower_bounds <- c(0.15,0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50)
+upper_bounds <- c(0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50,10.0)
+I_unique <- unique(data_table$Instrument)
+S_unique <- unique(data_table$Source)
+P_unique <- c(1:length(passbands))
+N <- length(data_table$log_Photon)
+
+for(i in 1:I){
+  for(p in 1:P){
+    if(is.na(tau_modified[i,p])){
+      data_table <- subset(data_table, 
+                            Instrument != instrument[i] | Passband != p)
+    }
+  }
+}
+IP_table <- table(data_table$Instrument, data_table$Passband)
+tau_modified[IP_table == 0] = NA
+SP_table <- table(data_table$Source, data_table$Passband)
+```
+
+```{r data_array}
+data_matrix <- array(data = NA, dim = c(I, P, S))
+for(s in 1:S){
+  temp_tab <- subset(data_table, Source == source[s])
+  for(i in 1:I){
+    for(p in 1:P){
+      y_temp <- temp_tab[temp_tab$Instrument == instrument[i] & temp_tab$Passband == p,]
+      if(nrow(y_temp) > 0){
+        data_matrix[i, p, s] <- y_temp$log_Photon
+      }
+    }
+  }
+}
+```
+
+# heatmap for tau
+
+```{r heatmap_tau, warning=FALSE, eval=T}
+global_min <- min(tau_modified/100, na.rm = TRUE)
+global_max <- max(tau_modified/100, na.rm = TRUE)
+
+  mat <- as.matrix(tau_modified/100)
+  rownames(mat) <- instrument
+  colnames(mat) <- passbands
+  mat <- mat[nrow(mat):1,]
+  df <- melt(mat, varnames = c('Instrument', 'Passband'), value.name = 'Value')
+  df$NA_label <- ifelse(is.na(df$Value), 'NA', '')
+  
+  p <- ggplot(df, aes(x = Passband, y = Instrument, fill = Value)) +
+    geom_tile(color = 'gray80', size = 0.2) +
+    geom_text(aes(label = NA_label), na.rm = TRUE, size = 4) +
+    scale_fill_gradient(
+      low = '#f0f0f0',#'#deebf7',#'#fee6ce'
+      high = '#252525',#'#08519c',#'#e6550d'
+      na.value = 'white',
+      limits = c(global_min, global_max)
+    ) +
+    scale_x_discrete(limits = passbands) +
+    theme_minimal() +
+    labs(x = 'Passbands (in keV)', y = 'Instruments', 
+         fill = expression(italic(tau)[ip])) +
+    theme(
+      axis.title.x = element_text(size = 20),
+      axis.title.y = element_text(size = 20),
+      axis.text.x  = element_text(angle = 45, hjust = 1, vjust = 1, size = 15),
+      axis.text.y  = element_text(size = 15),
+      legend.title = element_text(size = 20),
+      legend.text  = element_text(size = 12),
+      panel.grid = element_blank(),
+      panel.background = element_rect(fill = NA, color = NA),
+      plot.background = element_rect(fill = NA, color = NA)
+    )
+  print(p)
+  if(save_plot){
+    setwd(plot_loc)
+    ggsave('heatmap_tau.pdf', plot = p,
+            width = 7, height = 6, dpi = 600, device = cairo_pdf)
+  }
+```
+
+# Heatmap for log-photon
+
+```{r heatmap_log_photon, warning=FALSE, eval=T}
+global_min <- min(data_matrix, na.rm = TRUE)
+global_max <- max(data_matrix, na.rm = TRUE)
+
+for(s in 1:S){
+  mat <- data_matrix[,,s]
+  rownames(mat) <- instrument
+  mat <- mat[nrow(mat):1,]
+  df <- melt(mat, varnames = c('Instrument', 'Passband'), value.name = 'Value')
+  df$NA_label <- ifelse(is.na(df$Value), 'NA', '')
+  
+  p <- ggplot(df, aes(x = Passband, y = Instrument, fill = Value)) +
+    geom_tile(color = 'gray80', size = 0.2) +
+    geom_text(aes(label = NA_label), na.rm = TRUE, size = 4) +
+    scale_fill_gradient(
+      low = '#deebf7',#'#fee6ce'
+      high = '#08519c',#'#e6550d'
+      na.value = 'white',
+      limits = c(global_min, global_max)
+    ) +
+    scale_x_discrete(limits = passbands) +
+    theme_minimal() +
+    labs(x = 'Passbands (in keV)', y = 'Instruments', fill =expression(y[isp])) +
+    theme(
+      axis.title.x = element_text(size = 20),
+      axis.title.y = element_text(size = 20),
+      axis.text.x  = element_text(angle = 45, hjust = 1, vjust = 1, size = 15),
+      axis.text.y  = element_text(size = 15),
+      legend.title = element_text(size = 20),
+      legend.text  = element_text(size = 12),
+      panel.grid = element_blank(),
+      panel.background = element_rect(fill = NA, color = NA),
+      plot.background = element_rect(fill = NA, color = NA)
+    )
+  print(p)
+  if(save_plot & s==2){
+    setwd(plot_loc)
+    ggsave('heatmap_photon_source_2.pdf', plot = p,
+           width = 8, height = 6, dpi = 600, device = cairo_pdf)
+  }
+}
+```
+
+# Alternative color choice
+
+```{r , warning=FALSE, echo=FALSE, eval=F}
+instrument_names <- c('EPIC.PN', 'MOS.M1', 'MOS.M2', 'RGS.R1', 'RGS.R2',
+                      'HRCS.LEG', 'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG')
+passband_names <- c('0.15-0.33', '0.33-0.54', '0.54-0.80', '0.80-1.20', 
+                    '1.20-1.50', '1.50-1.82', '1.82-2.20', '2.20-3.50', 
+                    '3.50-5.50', '5.50-10.00')
+global_min <- min(data_matrix, na.rm = TRUE)
+global_max <- max(data_matrix, na.rm = TRUE)
+
+for(s in 1:S){
+  mat <- data_matrix[,,s]
+  rownames(mat) <- instrument
+  colnames(mat) <- passbands
+  mat <- mat[nrow(mat):1,]
+  df <- melt(mat, varnames = c('Instrument', 'Passband'), value.name = 'log_Photon')
+
+  p <- ggplot(df, aes(x = Passband, y = Instrument, fill = log_Photon)) +
+    geom_tile(color = 'black', linewidth = 0.3) +  # darker cell borders
+    scale_fill_gradient(
+      low = '#FFCCCC',
+      high = '#990000',
+      na.value = 'white',
+      limits = c(global_min, global_max),
+      guide = 'none'
+    ) +
+    scale_x_discrete(limits = passband_names) +
+    theme_void() +  # removes all text, axes, grid, and outer border
+    theme(
+      panel.border = element_blank(),     # no outer border
+      plot.background = element_blank(),  # no background box
+      panel.background = element_blank(),
+      plot.margin = margin(0, 0, 0, 0)
+    )
+  print(p)
+  if(save_plot & s==2){
+    setwd(plot_loc)
+    ggsave('map_black_source_2.pdf', plot = p,
+           width = 7, height = 6, dpi = 600, device = cairo_pdf)
+  }
+}
+```

@@ -1,0 +1,891 @@
+---
+title: 'Time Regression Plots and Tables'
+author: 'Soham Das'
+date: '2026-05-31'
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+```{r user_settings, message=FALSE, warning=FALSE, echo=F}
+I <- 10
+S <- 45
+P <- 10
+save_plot <- T
+save_table <- T
+thin_choice <- 1
+cutoff_choice_per_chain <- 25000
+sources_to_delete <- c()
+instruments_to_delete <- c()
+selected_model <- '3C-st'
+Sys.setenv(R_MAX_VSIZE = '32GB')
+
+main_loc <- '~/Concordance'
+```
+```{r load_libraries, warning=FALSE, message=FALSE, echo=F}
+library(nlme)
+library(rstan)
+library(dplyr)
+library(tidyr)
+library(Matrix)
+library(reshape2)
+library(ggplot2)
+data_loc <- paste0(main_loc, '/realData')
+corr_data_loc <- paste0(data_loc, '/correlations')
+sim_loc <- paste0(main_loc, '/simulations')
+out_loc <- paste0(main_loc, '/output')
+plot_loc <- paste0(main_loc, '/plots')
+```
+```{r load_data, warning=FALSE}
+setwd(data_loc)
+instruments_to_delete <- c()
+sources_to_delete <- c()
+instrument_all <- c(
+  'PN', 'MOS1', 'MOS2', 'RGS1', 'RGS2', 'HRCS.LEG',
+  'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG'
+)
+instrument <- instrument_all[!(instrument_all %in% instruments_to_delete)]
+I <- length(instrument)
+I_delete <- which(instrument_all %in% instruments_to_delete)
+tau_matrix <- read.csv('Tau_Matrix_May24.csv', header = T, row.names = 1)
+tau_modified <- tau_matrix[2:11,1:10]
+row.names(tau_modified) <- instrument_all
+if(length(I_delete)>0){
+  tau_modified <- tau_modified[-I_delete,]
+}
+filenames <- c('Bandpass015033','Bandpass033054','Bandpass054080',
+               'Bandpass080120','Bandpass120150','Bandpass150182',
+               'Bandpass182220','Bandpass220350','Bandpass350550',
+               'Bandpass550100')
+P <- length(filenames)
+source_to_gti <- read.table('gti_target.txt', header = T)
+source_to_gti <- subset(source_to_gti, !(Source %in% sources_to_delete))
+source <- unique(source_to_gti$Source)
+S <- length(source)
+targets <- unique(source_to_gti$Target)
+Tg <- length(targets)
+
+filenames_data <- paste0(filenames, '.txt')
+filenames_uncertainty <- paste0(filenames, '_uncertainty.txt')
+data_table <- NULL
+uncertainty <- array(0, dim = c(I,S,P))
+for(p in 1:P){
+  Dat <- read.table(filenames_data[p], header = T, row.names = 1)
+  colnames(Dat) <- instrument_all
+  uncertainty_table <- read.table(filenames_uncertainty[p], header = T, row.names = 1)
+  if(length(I_delete)>0){
+    Dat <- Dat[,-I_delete]
+    uncertainty_table <- uncertainty_table[,-I_delete]
+  }
+  if(length(sources_to_delete)>0){
+    uncertainty_table <- uncertainty_table[-which(
+      row.names(uncertainty_table) %in% sources_to_delete),]
+  }
+  Dat <- Dat * (uncertainty_table > 0)
+  Dat_new <- melt(as.matrix(Dat), varnames = c('Source','Instrument'),
+                  value.name = 'Photon')
+  Dat_new <- Dat_new[which(Dat_new$Photon > 0),]
+  Dat_new <- cbind(Dat_new, rep(p, nrow(Dat_new)))
+  Dat_new <- Dat_new[,c(2,1,4,3)]
+  data_table <- rbind(data_table, Dat_new)
+  uncertainty[,,p] <- t(as.matrix(uncertainty_table))
+}
+colnames(data_table) <- c('Instrument', 'Source', 'Passband', 'Photon')
+data_table$log_Photon <- log10(data_table$Photon)
+uncertainty <- apply(uncertainty, 1, 
+                     function(x) mean(x[x != 0 & !is.na(x)]))
+
+name_year <- read.table(paste0(data_loc,'/nameyear.txt'), header = F)
+colnames(name_year) <- c('Source', 'Year')
+
+time <- name_year$Year[match(source, name_year$Source)]
+```
+
+# Preprocessing
+
+```{r preprocessing-1}
+passbands <- c('0.15-0.33', '0.33-0.54', '0.54-0.80', '0.80-1.20', '1.20-1.50',
+               '1.50-1.82', '1.82-2.20', '2.20-3.50', '3.50-5.50',
+               '5.50-10.00')
+lower_bounds <- c(0.15,0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50)
+upper_bounds <- c(0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50,10.0)
+I_unique <- unique(data_table$Instrument)
+S_unique <- unique(data_table$Source)
+P_unique <- c(1:length(passbands))
+N <- length(data_table$log_Photon)
+
+for(i in 1:I){
+  for(p in 1:P){
+    if(is.na(tau_modified[i,p])){
+      data_table <- subset(data_table, 
+                            Instrument != instrument[i] | Passband != p)
+    }
+  }
+}
+print(dim(data_table))
+IP_table <- table(data_table$Instrument, data_table$Passband)
+tau_modified[IP_table == 0] = NA
+SP_table <- table(data_table$Source, data_table$Passband)
+```
+```{r preprocessing-2}
+I_index <- NULL
+S_index <- NULL
+IP_index <- NULL
+SP_index <- NULL
+P_index <- as.integer(factor(data_table$Passband))
+N <- nrow(data_table)
+for(n in c(1:nrow(data_table))){
+  I_index <- c(I_index, which(instrument == as.character(data_table$Instrument[n])))
+  S_index <- c(S_index, which(source == as.character(data_table$Source[n])))
+  rank <- (I_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(IP_table)))[1:rank]
+  IP_index <- c(IP_index, sum(temp!=0))
+  rank <- (S_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+  SP_index <- c(SP_index, sum(temp!=0))
+}
+tau_sq <- (as.matrix(tau_modified)/100)^2
+tau_vectorized <- as.vector(t(tau_sq))
+Sigma <- tau_vectorized[!is.na(tau_vectorized)]
+IP <- max(IP_index)
+SP <- max(SP_index)
+SP2P_map <- sapply(1:SP, FUN=function(sp){unique(P_index[which(SP_index == sp)])})
+SP2S_map <- sapply(1:SP, FUN=function(sp){unique(S_index[which(SP_index == sp)])})
+S2T_map <- sapply(1:S, FUN = function(x){which(targets == source_to_gti[x,2])})
+y <- data_table$log_Photon
+```
+```{r preprocessing-3}
+E_0 <- (upper_bounds+lower_bounds)/2
+d <- log10(upper_bounds-lower_bounds)
+xi <- log10(E_0)
+N_H <- c(1.79, 1.55, 3.07, 1.36)
+E_tilde <- c(rep(0.192, 2), rep(0.185, 8))
+zeta <- c(rep(2.83,2), rep(2.4,8))
+```
+```{r source-passband, eval=TRUE}
+source_vec_length <- rep(0, S)
+for(s in 1:S){
+  temp_table <- subset(data_table, Source == source[s])
+  pass <- unique(temp_table$Passband)
+  source_vec_length[s] <- length(pass)
+}
+```
+```{r correlations, warning=FALSE}
+setwd(corr_data_loc)
+tau_temp <- as.matrix(tau_modified)/100
+corr_acis <- as.matrix(read.table('correlation_lnacis.txt', header = T, row.names = 1)[3:12])
+corr_hrcs <- as.matrix(read.table('correlation_lnhrcsletg.txt', header = T, row.names = 1)[3:12])
+corr_pn <- as.matrix(read.table('correlation_lnxmmpn.txt', header = T, row.names = 1)[3:12])
+rownames(corr_acis) <- NULL
+rownames(corr_hrcs) <- NULL
+rownames(corr_pn) <- NULL
+colnames(corr_acis) <- NULL
+colnames(corr_hrcs) <- NULL
+colnames(corr_pn) <- NULL
+
+corr_list <- list(
+  corr_pn, corr_pn, corr_pn,      # PN, M1, M2
+  corr_pn, corr_pn,               # R1, R2
+  corr_hrcs,                      # HRCS.LEG
+  corr_acis, corr_acis, corr_acis,# ACIS.MEG, HEG, LEG
+  corr_hrcs                       # HRCI.LEG
+)
+if(length(I_delete)>0){
+  corr_list <- corr_list[-I_delete]
+}
+Sigma_list <- list()
+for (i in seq_len(nrow(tau_temp))){
+  temp <- !is.na(tau_temp[i, ])
+    corr <- corr_list[[i]][temp, temp, drop = FALSE]
+    diag_tau <- diag(tau_temp[i, temp])
+    Sigma_list[[length(Sigma_list) + 1]] <- diag_tau %*% corr %*% diag_tau
+}
+Sigma <- as.matrix(bdiag(Sigma_list))
+```
+
+```{r read_files, warning=FALSE, echo=FALSE, eval=T}
+get_stan_params <- function(fit){
+  n_warmup <<- fit@sim$warmup
+  n_chain <<- fit@sim$chains
+  n_iter <<- fit@sim$iter
+  n_thin <<- fit@sim$thin
+  n_sim <<- (fit@sim$n_save[1] - n_warmup) * n_chain
+  n_sim_per_chain <<- n_sim / n_chain
+  warmup_per_chain <<- n_warmup
+  draws <<- rstan::extract(fit, permuted = FALSE, inc_warmup = TRUE)
+  warmup_only <<- draws[1:warmup_per_chain, , , drop = FALSE]
+  sampling_per_chain <<- dim(draws)[1] - warmup_per_chain
+  sampling_only <<- draws[(warmup_per_chain+1):dim(draws)[1], , , drop = FALSE]
+  select_sample <- seq(1, cutoff_choice_per_chain, by=thin_choice)
+  samples <<- sampling_only[select_sample, , ]
+  temp <- dimnames(samples)[[3]]
+  samples <<- matrix(samples,
+                             nrow = dim(samples)[1] * dim(samples)[2])
+  colnames(samples) <<- temp
+}
+setwd(sim_loc)
+fit <- readRDS(paste0('Sim_model_',selected_model,'.rds'))
+get_stan_params(fit)
+cat('Warmup per chain: ',n_warmup,'\n', sep='')
+cat('Number of chains: ',n_chain,'\n', sep='')
+cat('Samples collected per chain: ',round(n_sim/n_chain,0),'\n', sep='')
+cat('Total samples collected: ',round(n_sim,0),'\n\n', sep='')
+cat('Total models running:',length(selected_model),'\n')
+```
+```{r extract_b_hat, eval=TRUE}
+total_sim <- n_sim
+B_hat <- array(NA, dim=c(I,S,P,n_sim))
+for(i in 1:I){
+  sigma2_hat <- as.vector(sampling_only[,,paste0('sigma2[',i,']')])
+  for(sp in 1:SP){
+    s <- SP2S_map[sp]
+    p <- SP2P_map[sp]
+    G_hat <- as.vector(sampling_only[,,paste0('G_effect[',sp,']')])
+    temp_tab <- subset(data_table,
+                       Instrument==instrument[i] & Source==source[s]
+                       & Passband==p)
+    if(nrow(temp_tab) > 0){
+      y <- as.numeric(temp_tab$log_Photon)
+      B_hat[i,s,p,] <- y + sigma2_hat/2 - G_hat
+    }
+  }
+}
+```
+```{r example_case, eval=FALSE}
+time <- name_year$Year[match(source, name_year$Source)]
+i <- 1
+p <- 1
+B <- B_hat[i,,p,]
+na_rows <- apply(B, 1, function(row) all(is.na(row)))
+y_clean <- B[!na_rows, , drop = FALSE]
+x_clean <- time[!na_rows]
+n_classes <- nrow(y_clean)
+n_replicates <- ncol(y_clean)
+sigma2 <- apply(y_clean, 1, var, na.rm = TRUE)
+df <- do.call(rbind, lapply(seq_len(n_classes), function(i) {
+  data.frame(
+    x = rep(x_clean[i], n_replicates),
+    y = y_clean[i, ],
+    weight = rep(1 / sigma2[i], n_replicates)
+  )
+}))
+fit_glm <- glm(y ~ x + I(x^2), data = df, weights = weight)
+cat('Example fit for instrument ',instrument[i],' and passband ',p,'\n')
+summary(fit_glm)
+coef(fit_glm)
+```
+
+# Section 1: Fitting Polynomial
+
+## Linear
+
+```{r linear, warning=FALSE, eval=T}
+plot_ip_combination <- function(i, p, time, B_hat) {
+  B <- B_hat[i, , p, ]
+  B <- B[-c(21,40),]
+  time <- time[-c(21,40)]
+  if (all(is.na(B))) {
+    plot.new()
+    title(main = paste('Instrument =', i, ', Passband =', p, '(No Data)'), cex.main = 1)
+    return()
+  }
+  
+  boxplot_data <- split(B, time)
+  boxplot_data <- boxplot_data[!sapply(boxplot_data, function(x) all(is.na(x)))]
+  filtered_times <- as.numeric(names(boxplot_data))
+  n_time <- length(filtered_times)
+  
+  if (n_time < 2) {
+    plot.new()
+    title(
+      main = paste(
+        'Instrument =', i,
+        ', Passband =', p,
+        '(Fewer than 2 time points)'
+      ),
+      cex.main = 1
+    )
+    return(invisible(NULL))
+  }
+  if (length(filtered_times) > 0) {
+    df <- data.frame(
+      x = rep(filtered_times, sapply(boxplot_data, length)),
+      y = unlist(boxplot_data)
+    )
+    df <- df[!is.na(df$x) & !is.na(df$y), ]
+    
+    if (nrow(df) > 1) {
+      fit_glm <- glm(y ~ x, data = df, family = gaussian())
+      time_fine <- seq(min(filtered_times), max(filtered_times), length.out = 100)
+      fitted_curve <- predict(fit_glm, newdata = data.frame(x = time_fine))
+      boxplot(
+        boxplot_data,
+        at = filtered_times,
+        col = 'white',
+        border = 'black',
+        xlab = '', ylab = '',
+        main = paste('Instrument =', i, ', Passband =', p), 
+        xaxt = 'n',
+        pch = 20,
+        cex = 0.3,
+        xlim = range(time, na.rm = TRUE),
+        ylim = c(-1, 1)
+      )
+      axis(1, at = filtered_times, labels = filtered_times, cex.axis = 0.8)
+      
+      lines(
+        time_fine, fitted_curve, 
+        col = 'red', lwd = 2
+      )
+    } else {
+      plot.new()
+      title(main = paste('Instrument =', i, ', Passband =', p, '(No Fit Possible)'), cex.main = 1)
+    }
+  } else {
+    plot.new()
+    title(main = paste('Instrument =', i, ', Passband =', p, '(No Data)'), cex.main = 1)
+  }
+}
+if(save_plot){
+  setwd(plot_loc)
+  pdf('Fitted_ln_curve.pdf', width = 8, height = 8)
+  for (i in 1:10) {
+    par(mfrow = c(5, 2), mar = c(2, 2, 2, 1), oma = c(2, 2, 2, 2))
+    for (p in 1:10) {
+      plot_ip_combination(i, p, time, B_hat)
+    }
+  }
+  mtext('time', side = 1, outer = TRUE, line = 1.5, cex = 1.2)
+  mtext('B_effect', side = 2, outer = TRUE, line = 1.5, cex = 1.2)
+  dev.off()
+}
+```
+
+## Quadratic
+
+```{r quadratic, warning=FALSE, eval=FALSE}
+plot_ip_combination <- function(i, p, time, B_hat) {
+  B <- B_hat[i, , p, ]
+  B <- B[-c(21,40),]
+  time <- time[-c(21,40)]
+  if (all(is.na(B))) {
+    plot.new()
+    title(main = paste('Instrument =', i, ', Passband =', p, '(No Data)'), cex.main = 1)
+    return()
+  }
+  
+  boxplot_data <- split(B, time)
+  boxplot_data <- boxplot_data[!sapply(boxplot_data, function(x) all(is.na(x)))]
+  filtered_times <- as.numeric(names(boxplot_data))
+  if (length(filtered_times) > 0) {
+    df <- data.frame(
+      x = rep(filtered_times, sapply(boxplot_data, length)),
+      y = unlist(boxplot_data)
+    )
+    df <- df[!is.na(df$x) & !is.na(df$y), ]
+    if (nrow(df) > 1) {
+      fit_glm <- glm(y ~ x + I(x^2), data = df, family = gaussian())
+      time_fine <- seq(min(filtered_times), max(filtered_times), length.out = 100)
+      fitted_curve <- predict(fit_glm, newdata = data.frame(x = time_fine))
+      boxplot(
+        boxplot_data,
+        at = filtered_times,
+        col = 'white',
+        border = 'black',
+        xlab = '', ylab = '',
+        main = paste('Instrument =', i, ', Passband =', p), 
+        xaxt = 'n',
+        pch = 20,
+        cex = 0.3,
+        xlim = range(time, na.rm = TRUE),
+        ylim = c(-1, 1)
+      )
+      axis(1, at = filtered_times, labels = filtered_times, cex.axis = 0.8)
+      lines(
+        time_fine, fitted_curve, 
+        col = 'red', lwd = 2
+      )
+    } else {
+      plot.new()
+      title(main = paste('Instrument =', i, ', Passband =', p, '(No Fit Possible)'), cex.main = 1)
+    }
+  } else {
+    plot.new()
+    title(main = paste('Instrument =', i, ', Passband =', p, '(No Data)'), cex.main = 1)
+  }
+}
+if(save_plot){
+  setwd(plot_loc)
+  pdf('Fitted_qa_curve.pdf', width = 8, height = 8)
+  for (i in 1:10) {
+    par(mfrow = c(5, 2), mar = c(2, 2, 2, 1), oma = c(2, 2, 2, 2))
+    for (p in 1:10) {
+      plot_ip_combination(i, p, time, B_hat)
+    }
+  }
+  mtext('time', side = 1, outer = TRUE, line = 1.5, cex = 1.2)
+  mtext('B_effect', side = 2, outer = TRUE, line = 1.5, cex = 1.2)
+  dev.off()
+}
+```
+
+## Cubic
+
+```{r cubic, warning=FALSE, eval=FALSE}
+plot_ip_combination <- function(i, p, time, B_hat) {
+  B <- B_hat[i, , p, ]
+  B <- B[-c(21,40),]
+  time <- time[-c(21,40)]
+  if (all(is.na(B))) {
+    plot.new()
+    title(main = paste('Instrument =', i, ', Passband =', p, '(No Data)'), cex.main = 1)
+    return()
+  }
+  
+  boxplot_data <- split(B, time)
+  boxplot_data <- boxplot_data[!sapply(boxplot_data, function(x) all(is.na(x)))]
+  filtered_times <- as.numeric(names(boxplot_data))
+  if (length(filtered_times) > 0) {
+    df <- data.frame(
+      x = rep(filtered_times, sapply(boxplot_data, length)),
+      y = unlist(boxplot_data)
+    )
+    df <- df[!is.na(df$x) & !is.na(df$y), ]
+    if (nrow(df) > 1) {
+      fit_glm <- glm(y ~ x + I(x^2) + I(x^3), data = df, family = gaussian())
+      time_fine <- seq(min(filtered_times), max(filtered_times), length.out = 100)
+      fitted_curve <- predict(fit_glm, newdata = data.frame(x = time_fine))
+      boxplot(
+        boxplot_data,
+        at = filtered_times,
+        col = 'white',
+        border = 'black',
+        xlab = '', ylab = '',
+        main = paste('Instrument =', i, ', Passband =', p), 
+        xaxt = 'n',
+        pch = 20,
+        cex = 0.3,
+        xlim = range(time, na.rm = TRUE),
+        ylim = c(-1, 1)
+      )
+      axis(1, at = filtered_times, labels = filtered_times, cex.axis = 0.8)
+      lines(
+        time_fine, fitted_curve, 
+        col = 'red', lwd = 2
+      )
+    } else {
+      plot.new()
+      title(main = paste('Instrument =', i, ', Passband =', p, '(No Fit Possible)'), cex.main = 1)
+    }
+  } else {
+    plot.new()
+    title(main = paste('Instrument =', i, ', Passband =', p, '(No Data)'), cex.main = 1)
+  }
+}
+if(save_plot){
+  setwd(plot_loc)
+  pdf('Fitted_cu_curve.pdf', width = 8, height = 8)
+  for (i in 1:10) {
+    par(mfrow = c(5, 2), mar = c(2, 2, 2, 1), oma = c(2, 2, 2, 2))
+    for (p in 1:10) {
+      plot_ip_combination(i, p, time, B_hat)
+    }
+  }
+  mtext('time', side = 1, outer = TRUE, line = 1.5, cex = 1.2)
+  mtext('B_effect', side = 2, outer = TRUE, line = 1.5, cex = 1.2)
+  dev.off()
+}
+```
+
+## All
+
+```{r all, warning=FALSE, eval=T}
+plot_ip_combination <- function(i, p, time, B_hat) {
+  B <- B_hat[i, , p, ]
+  time <- time
+  if (all(is.na(B))) {
+    plot.new()
+    title(main = paste('Instrument =', i, ', Passband =', p, '(No Data)'), cex.main = 1)
+    return()
+  }
+  
+  boxplot_data <- split(B, time)
+  boxplot_data <- boxplot_data[!sapply(boxplot_data, function(x) all(is.na(x)))]
+  filtered_times <- as.numeric(names(boxplot_data))
+  if (length(filtered_times) > 0) {
+    df <- data.frame(
+      x = rep(filtered_times, sapply(boxplot_data, length)),
+      y = unlist(boxplot_data)
+    )
+    df <- df[!is.na(df$x) & !is.na(df$y), ]
+    if (nrow(df) > 1) {
+      time_fine <- seq(min(filtered_times), max(filtered_times), length.out = 100)
+      fit_linear <- glm(y ~ x, data = df, family = gaussian())
+      fitted_linear <- predict(fit_linear, newdata = data.frame(x = time_fine))
+      fit_quadratic <- glm(y ~ x + I(x^2), data = df, family = gaussian())
+      fitted_quadratic <- predict(fit_quadratic, newdata = data.frame(x = time_fine))
+      fit_cubic <- glm(y ~ x + I(x^2) + I(x^3), data = df, family = gaussian())
+      fitted_cubic <- predict(fit_cubic, newdata = data.frame(x = time_fine))
+      
+      color_linear <- '#CC79A7'
+      color_quadratic <- '#0072B2'
+      color_cubic <- '#009E73'
+      boxplot(
+        boxplot_data,
+        at = filtered_times,
+        col = 'white',
+        border = 'black',
+        xlab = '', ylab = '',
+        main = paste('Instrument =', i, ', Passband =', p),
+        xaxt = 'n',
+        pch = 20,
+        cex = 0.3,
+        xlim = range(time, na.rm = TRUE),
+        ylim = c(-0.1, 0.1)
+      )
+      axis(1, at = filtered_times, labels = filtered_times, cex.axis = 0.8)
+      lines(time_fine, fitted_linear, col = color_linear, lwd = 2)
+      lines(time_fine, fitted_quadratic, col = color_quadratic, lwd = 2)
+      abline(h = seq(-1, 1, by = 0.5), v = seq(min(filtered_times), max(filtered_times), by = 5), col = 'gray90', lty = 3)
+      legend('topright',
+             legend = c('Linear', 'Quadratic'),
+             col = c(color_linear, color_quadratic),
+             lty = 1, lwd = 2, cex = 0.8, bty = 'n')
+    } else {
+      plot.new()
+      title(main = paste('Instrument =', i, ', Passband =', p, '(No Fit Possible)'), cex.main = 1)
+    }
+  } else {
+    plot.new()
+    title(main = paste('Instrument =', i, ', Passband =', p, '(No Data)'), cex.main = 1)
+  }
+}
+if(save_plot){
+  setwd(plot_loc)
+  pdf('Fitted_all_curve.pdf', width = 8, height = 8)
+  for (i in 1:10) {
+    par(mfrow = c(5, 2), mar = c(2, 2, 2, 1), oma = c(2, 2, 2, 2))
+    for (p in 1:10) {
+      plot_ip_combination(i, p, time, B_hat)
+    }
+  }
+  mtext('time', side = 1, outer = TRUE, line = 1.5, cex = 1.2)
+  mtext('B_effect', side = 2, outer = TRUE, line = 1.5, cex = 1.2)
+  dev.off()
+}
+```
+
+# Section 2: Individual plots
+
+```{r individual_plots, eval=T}
+plot_ip_single <- function(i, p){
+
+  B <- B_hat[i,,p,]
+  t <- time
+  years <- 2000 + t
+  boxplot_data <- split(B, years)
+  boxplot_data <- boxplot_data[!sapply(boxplot_data, function(x) all(is.na(x)))]
+  years_unique <- as.numeric(names(boxplot_data))
+
+  df <- data.frame(
+    x = rep(years_unique, sapply(boxplot_data, length)),
+    y = unlist(boxplot_data)
+  )
+  df <- df[!is.na(df$x) & !is.na(df$y),]
+  if(nrow(df) < 2){
+    plot.new()
+    return()
+  }
+
+  fit_linear <- lm(y ~ x, df)
+  fit_quad   <- lm(y ~ x + I(x^2), df)
+  tgrid <- seq(min(years_unique), max(years_unique), length.out = 200)
+  y_lin <- predict(fit_linear,
+                   newdata = data.frame(x = tgrid))
+  y_quad <- predict(fit_quad,
+                    newdata = data.frame(x = tgrid))
+
+  boxplot(
+  boxplot_data,
+  at = years_unique,
+  col = 'white',
+  border = 'black',
+  frame.plot = FALSE,
+  xaxt = 'n',
+  xlab = 'Year',
+  ylab = 'Rel.Error in Effective Area',
+  ylim = c(-0.2, 0.2),
+  xlim = c(2000, 2021),
+  main = ''
+)
+
+  axis(1, at = seq(2000, 2021, by = 5))
+  lines(tgrid, y_lin, col = '#CC79A7', lwd = 3)
+  lines(tgrid, y_quad, col = '#0072B2', lwd = 3)
+
+  legend('topright',
+         legend = c('Linear', 'Quadratic'),
+         col = c('#CC79A7', '#0072B2'),
+         lwd = 3,
+         bty = 'n')
+}
+
+save_ip_plot <- function(i,p){
+  setwd(plot_loc)
+  file <- paste0('Timeplot_Ins',i,'_Pass',p,'.pdf')
+  cairo_pdf(file,width=6,height=6)
+  plot_ip_single(i,p)
+  dev.off()
+}
+
+if(save_plot){
+  save_ip_plot(2,7)
+  save_ip_plot(3,1)
+}
+```
+
+# Section 3: Table of Estimates of Linear Coefficients
+
+## All coefficients
+
+```{r linear_reg, warning=FALSE, eval=T}
+get_coef <- function(mat, name, col) {
+  if (name %in% rownames(mat)) {
+    return(mat[name, col])
+  } else {
+    return(NA)
+  }
+}
+
+build_linear_table <- function(B_hat, time, instruments) {
+  results <- list()
+  idx <- 1
+  for (i in 1:dim(B_hat)[1]) {
+    for (p in 1:dim(B_hat)[3]) {
+      B <- B_hat[i, , p, ]
+      B <- B[-c(21,40),]
+      time_sub <- time[-c(21,40)]
+      if (all(is.na(B))) next
+      boxplot_data <- split(B, time_sub)
+      boxplot_data <- boxplot_data[!sapply(boxplot_data, function(x) all(is.na(x)))]
+      filtered_times <- as.numeric(names(boxplot_data))
+      n_time <- length(filtered_times)
+
+      if (n_time < 2) next
+      df <- data.frame(
+        x = rep(filtered_times, sapply(boxplot_data, length)),
+        y = unlist(boxplot_data)
+      )
+      df <- df[!is.na(df$x) & !is.na(df$y), ]
+      if (nrow(df) <= 1) next
+      fit <- glm(y ~ x, data = df)
+      coef_mat <- summary(fit)$coefficients
+      
+      intercept     <- get_coef(coef_mat, '(Intercept)', 'Estimate')
+      intercept_sd  <- get_coef(coef_mat, '(Intercept)', 'Std. Error')
+      slope         <- get_coef(coef_mat, 'x', 'Estimate')
+      slope_sd      <- get_coef(coef_mat, 'x', 'Std. Error')
+      slope_p <- get_coef(coef_mat, 'x', 'Pr(>|t|)')
+      
+      results[[idx]] <- data.frame(
+        Instrument = instruments[i],
+        Passband = p,
+        Intercept = intercept,
+        Intercept_sd = intercept_sd,
+        Slope = slope,
+        Slope_sd = slope_sd,
+        N_time = n_time,
+        Slope_p = slope_p
+      )
+      idx <- idx + 1
+    }
+  }
+  do.call(rbind, results)
+}
+
+format_sci <- function(x) {
+  formatC(x, format = 'e', digits = 4)
+}
+
+linear_table <- build_linear_table(B_hat, time, instrument)
+if(save_table){
+  setwd(out_loc)
+  write.csv(linear_table, 'linear_coefficient_table.csv',
+            row.names = FALSE, na = 'NA')
+}
+```
+
+## Only slope
+
+```{r linear_slope, warning=FALSE, eval=T}
+setwd(out_loc)
+linear_coef_file <- 'linear_coefficient_table.csv'
+linear_table <- read.csv(linear_coef_file, stringsAsFactors = FALSE,
+                         na.strings = c('NA', ''))
+slope_table <- linear_table[, c('Instrument', 'Passband', 'Slope',
+                                'Slope_sd', 'N_time', 'Slope_p')]
+slope_table$Slope <- as.numeric(slope_table$Slope)
+slope_table$Slope_sd <- as.numeric(slope_table$Slope_sd)
+slope_table <- slope_table[order(slope_table$Instrument, slope_table$Passband), ]
+print(slope_table)
+
+if(save_table){
+  setwd(out_loc)
+  write.csv(
+    slope_table,
+    'linear_slope_table.csv',
+    row.names = FALSE,
+    na = 'NA'
+  )
+}
+```
+```{r linear_slope_table, warning=FALSE}
+format_scaled <- function(x, digits) {
+  ifelse(
+    is.na(x),
+    NA,
+    formatC(1e3 * as.numeric(x), format = "f", digits = digits)
+  )
+}
+
+slope_table_2way <- slope_table %>%
+  mutate(
+    Slope = as.numeric(Slope),
+    Slope_sd = as.numeric(Slope_sd),
+
+    entry = ifelse(
+      is.na(Slope) | is.na(Slope_sd),
+      NA,
+      paste0(
+        format_scaled(Slope, digits = 2),
+        " $\\pm$ ",
+        format_scaled(3 * Slope_sd, digits = 3)
+      )
+    )
+  ) %>%
+  select(Instrument, Passband, entry) %>%
+  mutate(
+    Passband = passbands[Passband],
+    Instrument = factor(Instrument, levels = instrument_all),
+    Passband = factor(Passband, levels = passbands)
+  ) %>%
+  pivot_wider(
+    names_from = Passband,
+    values_from = entry
+  ) %>%
+  arrange(Instrument) %>%
+  select(Instrument, all_of(passbands)) %>%
+  mutate(Instrument = as.character(Instrument))
+```
+```{r linear_slope_tex, results='asis', warning=FALSE}
+slope_table_2way_latex <- slope_table_2way %>%
+  mutate(
+    Instrument = factor(Instrument, levels = instrument)
+  ) %>%
+  arrange(Instrument) %>%
+  select(Instrument, all_of(passbands)) %>%
+  mutate(Instrument = as.character(Instrument))
+
+slope_table_2way_latex <- data.frame(
+  Instrument = instrument,
+  stringsAsFactors = FALSE
+) %>%
+  left_join(slope_table_2way_latex, by = "Instrument") %>%
+  select(Instrument, all_of(passbands))
+
+## Replace all missing entries by dash
+slope_table_2way_latex[is.na(slope_table_2way_latex)] <- "\\textemdash"
+
+## Put instrument names in \texttt{}
+slope_table_2way_latex$Instrument <- paste0(
+  "\\texttt{", slope_table_2way_latex$Instrument, "}"
+)
+
+## Helper: passband names in math mode
+latex_passband <- function(x) {
+  paste0("$", gsub("-", "$--$", x), "$")
+}
+
+## Helper: table body
+make_latex_body <- function(tab) {
+  body <- apply(tab, 1, function(row) {
+    paste(row, collapse = " & ")
+  })
+  paste0(body, " \\\\")
+}
+
+## Split passbands into two panels
+passband_cols_1 <- passbands[1:5]
+passband_cols_2 <- passbands[6:10]
+
+slope_table_2way_part1 <- slope_table_2way_latex[
+  ,
+  c("Instrument", passband_cols_1)
+]
+
+slope_table_2way_part2 <- slope_table_2way_latex[
+  ,
+  c("Instrument", passband_cols_2)
+]
+
+header_1 <- paste(
+  c("", latex_passband(passband_cols_1)),
+  collapse = " & "
+)
+
+header_2 <- paste(
+  c("", latex_passband(passband_cols_2)),
+  collapse = " & "
+)
+
+body_1 <- make_latex_body(slope_table_2way_part1)
+body_2 <- make_latex_body(slope_table_2way_part2)
+
+caption <- paste0(
+  "Linear regression slope estimates between relative error in effective area ",
+  "and observation year for all instrument and passband combinations. ",
+  "Entries report the estimated slope and three times its regression ",
+  "standard error in units of $10^{-3}\\,\\mathrm{dex\\,yr^{-1}}$. ",
+  "A dash indicates that fewer than two distinct time ",
+  "points were available."
+)
+label <- "tab:regression_coef"
+
+latex_table <- c(
+  "\\begin{table*}",
+  "\\centering",
+  paste0("\\caption{", caption, "}"),
+  paste0("\\label{", label, "}"),
+  "\\begin{tabular}{lccccc}",
+  "\\toprule",
+  "\\multirow{2}{*}{Instrument} & \\multicolumn{5}{c}{Passbands (in keV)}\\\\",
+  "\\cmidrule{2-6}",
+  paste0(header_1, " \\\\"),
+  "\\midrule",
+  body_1,
+  "\\midrule",
+  "\\midrule",
+  "\\multirow{2}{*}{Instrument} & \\multicolumn{5}{c}{Passbands (in keV)}\\\\",
+  "\\cmidrule{2-6}",
+  paste0(header_2, " \\\\"),
+  "\\midrule",
+  body_2,
+  "\\bottomrule",
+  "\\end{tabular}",
+  "\\end{table*}"
+)
+
+latex_table <- paste(latex_table, collapse = "\n")
+
+cat(latex_table)
+
+if(save_table){
+  setwd(out_loc)
+  
+  writeLines(
+    latex_table,
+    "linear_slope_table.tex"
+  )
+}
+```

@@ -1,0 +1,209 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{appendix}
+\usepackage{natbib}
+%\addbibresource{sample.bib}
+
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+\usepackage{graphicx, float, xcolor, bm, subcaption}
+\usepackage{natbib, multicol, multirow, paracol}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{result}{Result}
+\newtheorem{proposition}{Proposition}
+\usepackage{indentfirst}
+\newcommand{\EE}{\mathbb{E}}
+
+\newcommand{\dvd}[1]{\textcolor{red}{[DvD: #1]}}
+
+\title{Leave-One-Out Posterior p-values}
+\author{}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\setcounter{section}{0}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Priors For The Models}
+\begin{equation}\label{eqn:concordance-log_model}
+    y_{isp} = -0.5\sigma_i^2 + B_{ip} + G_{sp} + \varepsilon_{isp},\quad\varepsilon_{isp}\sim \mathcal{N}(0,\sigma_i^2).
+\end{equation}
+\begin{table}[ht]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+        \multirow{2}{*}{Models} & \multicolumn{3}{c|}{Priors}\\\cline{2-4}
+    
+        & log-effective area & log-flux & model error\\\hline%model variance
+            
+        \multirow{2}{*}{Model 1} & $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ & \multirow{2}{*}{$\boldsymbol{G}_s \sim \text{non-informative prior}$} & \\
+        & $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i^2)$ & & \\\cline{1-3}
+        
+        \multirow{2}{*}{Model 2} & $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ & \multirow{2}{*}{$\boldsymbol{G}_s \sim \text{non-informative prior}$} & \\
+        & $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i)R_i\text{diag}(\boldsymbol{\tau}_i)$ & & $\sigma_i^2\sim$ \\\cline{1-3}
+        
+        \multirow{4}{*}{Model 3} & 
+                                 & $\boldsymbol{G}_s \sim N_P(\boldsymbol{g}(\theta), \Lambda_s)$ & \text{IG}$(3,0.01)$\\
+        & $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ & $g_p(\theta) = a + \log \int_{R_p} E^{-b + c \log E} dE$ & \\
+        & $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i)R_i\text{diag}(\boldsymbol{\tau}_i)$ & $a \sim \text{non-informative prior}$ & \\
+        & & $b \sim U(-3, 5),\ c \sim U(-0.3, 0.5)$ & \\\hline
+    \end{tabular}
+    \caption{Table to summarize the prior structures of all three models.}
+    \label{tab:concordance-model_priors}
+\end{table}
+
+
+\section{Missing Value Estimation And Model Quality  Check}
+
+The joint frequency tables are given in Table \ref{tab:concordance-instrument_counts} and \ref{tab:concordance-source_counts}.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\multirow{2}{*}{Instruments} & \multicolumn{10}{c|}{Passband Indices} \\
+\cline{2-11}
+ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\hline
+EPIC.PN   & 29 & 44 & 44 & 44 & 44 & 44 & 44 & 44 & 44 & 44 \\
+MOS.M1    & 42 & 42 & 42 & 42 & 42 & 42 & 42 & 42 & 42 & 42 \\
+MOS.M2    & 39 & 39 & 39 & 39 & 39 & 39 & 39 & 39 & 39 & 39 \\
+RGS.R1    &  0 & 46 & 46 & 46 & 46 & 46 &  0 &  0 &  0 &  0 \\
+RGS.R2    &  0 & 46 & 46 & 46 & 46 & 46 &  0 &  0 &  0 &  0 \\
+HRCS.LEG  &  8 &  8 &  8 &  8 &  8 &  8 &  8 &  8 &  8 &  8 \\
+ACIS.MEG  &  0 & 16 & 16 & 16 & 16 & 16 & 16 & 16 & 16 & 16 \\
+ACIS.HEG  &  0 &  0 &  0 & 17 & 17 & 17 & 17 & 17 & 17 & 17 \\
+ACIS.LEG  &  0 & 18 & 18 & 18 & 18 & 18 & 18 & 18 & 18 & 18 \\
+HRCI.LEG  &  1 &  1 &  1 &  1 &  1 &  1 &  1 &  1 &  1 &  0 \\
+\hline
+\end{tabular}
+\caption{Frequency table of available photon observations (after outlier deletion) across ten instruments (rows) and ten passbands (columns).}
+\label{tab:concordance-instrument_counts}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|c|}
+\hline
+\multirow{2}{*}{Sources} & \multicolumn{10}{c|}{Passband Indices} \\
+\cline{2-11}
+ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\hline
+2462  & 3 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+2463  & 2 & 6 & 6 & 7 & 7 & 7 & 5 & 5 & 5 & 5 \\
+2464A & 2 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+2464B & 2 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+5169A & 1 & 5 & 5 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+5169B & 2 & 6 & 6 & 7 & 7 & 7 & 5 & 5 & 5 & 5 \\
+5170A & 2 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+5170B & 2 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+4430  & 2 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+4431  & 2 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+\hline
+\end{tabular}
+\caption{Partial frequency table of available photon observations (after outlier deletion) across passbands (columns) and sources (rows, only 10 out of 46 sources are shown here).}
+\label{tab:concordance-source_counts}
+\end{table}
+
+The model is trained using a subset of data, excluding some of the observations either due to lack of prior information or because of high prediction error. This has improved the quality of parameter estimation, as evidenced by the posterior boxplots of model parameters. To further evaluate our model, a predictive posterior check is necessary. A standard randomized train-test split of our dataset is not possible, because removing observations from our dataset could make estimation impossible for certain instrument-passband combinations. If we delete some observations from our dataset, then some of the entries in the marginal frequency tables (Table \ref{tab:concordance-instrument_counts} and \ref{tab:concordance-source_counts}) might be zero. To address this issue, we have devised a way to remove one observation at a time (similar to as in leave-one-out method), and then predict the held-out observation by fitting the model on the rest of the data. Then we can compare this new estimate with the previous one.
+
+To discuss it in more detail, we first need to understand how we can estimate a missing observations. Recall that our model contains two parameters, log-effective area $B_{ip}$ and log-flux $G_{sp}$. While the first one depends on joint instrument-passband indices, the later depends on joint source-passband indices. This implies that in order to estimate any missing value $y_{isp}$, we must have at least one observation from the set $\{y_{is^\prime p}\}_{s^\prime\ne s}$ to estimate $\hat{B}_{ip}$ and one observation from the set $\{y_{i^\prime sp}\}_{i^\prime\ne i}$ to estimate $\hat{G}_{sp}$. If this condition is satisfied, we can estimate missing $\hat{y}_{isp}$ by
+\[\hat{y}_{isp}=-\frac{1}{2}\hat{\sigma}_i^2+\hat{B}_{ip}+\hat{G}_{sp}.\]
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Plots/Prediction_histogram_1.pdf}
+  %\subcaption{}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Plots/Prediction_histogram_2.pdf}
+  %\subcaption{}
+\end{minipage}
+
+\vspace{0.5cm}
+
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Plots/Prediction_histogram_3.pdf}
+  %\subcaption{}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Plots/Prediction_histogram_4.pdf}
+  %\subcaption{}
+\end{minipage}
+
+\caption{Histograms of predicted log-photon counts corresponding to four randomly selected observations; one from each of instruments MOS.M1 (top-left), MOS.M2 (top-right), HRCS.LEG (bottom-left), ACIS.HEG (bottom-right). Each panel compares the two histograms of predictive distributions generated by Model 3 while fitted on the dataset with and without the corresponding observation. The vertical dashed line indicates the true observed values. If the dashed line is away from two histograms, then we can conclude that the model predict the corresponding observation badly. Similarly, if two histograms are away from each other, then we can say that the observation has higher leverage. Two panels in the first row have better prediction accuracy since they correspond to instruments with higher frequencies of observed values and last row panels show reduced predictive performance for instruments with lower frequencies.}
+\label{fig:concordance-prediction_quality}
+\end{figure}
+
+In other words, the two joint frequency tables \ref{tab:concordance-instrument_counts} and \ref{tab:concordance-source_counts} must have non-zero frequencies for corresponding instrument-passband and source-passband combinations. Note that after 10 outlier deletion, Table \ref{tab:concordance-source_counts} already satisfies this condition.
+
+We can take advantage of this model's ability of estimating missing values to test the quality of our model fitting in a leave-one-out fashion. First, we carefully remove one existing log-photon observation $y_{isp}$ so that the marginal frequencies in Tables \ref{tab:concordance-instrument_counts} and \ref{tab:concordance-source_counts} do not drop to zero any further. Now we can predict the removed $y_{isp}$ based on the remaining data. Then we compare the estimated $\hat{y}_{isp}$ with its observed value $y_{isp}$. In each panel of Figure \ref{fig:concordance-prediction_quality}, we have histogram of predictive posterior distribution $\hat{y}_{isp}$ given complete dataset $\mathcal{D}$, histogram of the estimated value $\hat{y}_{isp}$ given the dataset $\mathcal{D}\backslash\{y_{isp}\}$, and the observed value $y_{isp}$ for four randomly selected observations.
+
+In general, parameter estimation and prediction quality for the first five instruments is better than others, because those have the higher observation concentration. This is reflected in the plots of the bottom two panels where the posterior predictive histograms are away from the observed values. At the same time, the two histograms behaves similarly.
+
+We can also compare the tail probabilities (posterior p-values) of the observed value with respect to the two histograms.
+\[p_{1,isp}=2\times\min\Big\{\mathbb{P}(\hat{y}_{isp}>y_{isp}^{\text{obs}}|\mathcal{D}),\,\,\mathbb{P}(\hat{y}_{isp}<y_{isp}^{\text{obs}}|\mathcal{D})\Big\}\]
+\[p_{2,isp}=2\times\min\Big\{\mathbb{P}(\hat{y}_{isp}>y_{isp}^{\text{obs}}|\mathcal{D}\backslash\{y_{isp}^{\text{obs}}\}),\,\,\mathbb{P}(\hat{y}_{isp}<y_{isp}^{\text{obs}}|\mathcal{D}\backslash\{y_{isp}^{\text{obs}}\})\Big\}.\]
+If both of these are less than 0.05, then the observed value does not lie in the $95\%$ confidence intervals of the two different predicted values (one based on complete data, one based on data without the observed value itself). In Figure 2, we have plotted these two probabilities for each of the observations (only those which satisfy the joint-frequency condition).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Plots/scatter_post_missing_1.pdf}
+  %\subcaption{}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+  \centering
+  \includegraphics[width=\linewidth]{Plots/scatter_post_missing_2.pdf}
+  %\subcaption{}
+\end{minipage}
+\caption{Scatterplot of two posterior tail probabilities $p_{1,isp}$ and $p_{2,isp}$ (These two panels are same plot with different coloring).}
+\end{figure}
+
+\noindent
+There are 3 types of points in the plot. Out of 2209 observations, no. of points close to the y-axis is 8 (p-value less than 0.01 only while not deleting the observation).\\
+No. of points close to the x-axis is 18 (p-value less than 0.01 only while deleting the observation).\\
+No. of points close to the origin is 41 (p-value less than 0.01 in both cases).\\
+The following three plots are boxplots of residuals before and after the particular observation is deleted for three types of observations.
+
+Comments: In figure 2, there are some observations of instrument 7 that behave differently  than other instruments.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=6cm,width=15cm]{Plots/residual_boxplot_2.pdf}
+    \includegraphics[height=6cm,width=15cm]{Plots/residual_boxplot_3.pdf}
+    \includegraphics[height=6cm,width=15cm]{Plots/residual_boxplot_4.pdf}
+    \caption{In the first plot, the residuals without the observation is significantly higher for all observations. This is reflected in the p-values through the half-variance correction term $-\sigma_i^2/2$ in \eqref{eqn:concordance-log_model}. For the second plot, residuals are higher in magnitude. For the third plot, residuals with the observations are higher.}
+    \label{fig:enter-label}
+\end{figure}
+
+
+
+
+
+
+
+
+
+\end{document}
+
+
+
