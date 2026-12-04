@@ -1,0 +1,482 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{appendix}
+\usepackage{natbib}
+%\addbibresource{sample.bib}
+
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+\usepackage{graphicx, float, xcolor}
+\usepackage{natbib, multicol, multirow, paracol}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{result}{Result}
+
+\newcommand{\EE}{\mathbb{E}}
+
+\title{Calibration Concordance Draft}
+\date{January 21, 2025}
+\author{Soham Das}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Instrument calibration is essential for space-based instruments to ensure accurate measurements of physical quantities, such as photon flux from astronomical sources. This process involves in-flight adjustments to address discrepancies arising from instrument-specific variations. We propose a Bayesian hierarchical model incorporating domain-specific priors to improve calibration reliability to produce shrinkage estimates for calibration parameters. The model uses a log-normal approximation for photon counts, offering a more principled alternative to existing empirical approaches to calibrate new equipment. Our findings contribute to refining calibration standards and facilitating accurate and consistent astronomical measurements across diverse energy bands and instruments.
+\end{abstract}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Calibration of Instruments}
+
+Calibration of instruments is vital for accurate measurements and comparison of different objects or physical quantities, such as photons coming from astronomical sources like stars. Instrument calibration involves the relative comparison of data from multiple instruments
+and well-understood benchmark objects, for example, astronomical sources. For this purpose, the calibration data from various astronomical objects are collected through space-based measuring instruments. This data is subsequently utilized to adjust future instruments and observations, ensuring more reliable measurements. 
+
+The calibration process is carried out in two phases: first, in a controlled laboratory environment, and then through in-flight calibration after launching into orbit. Such calibration is required to eliminate discrepancies in measurements of physical quantities done by the space-based instruments. \textcolor{blue}{While relative comparisons between sources observed with the same instrument are feasible, accurate absolute measurements and comparisons across different instruments require proper calibration.} Discrepancies in measurements of these instruments arise due to instrument-wise variations, intrinsic properties of the astronomical objects, \textcolor{magenta}{and inaccuracies or shifts in readings by the receiver module.} \textcolor{blue}{Other reasons include gas leakage, filter deterioration, component failure, contamination buildup in the instruments.} 
+
+The task of developing reliable adjustments for astronomical measurements based on observations from multiple objects and instruments is referred to as the calibration concordance problem. Our primary objective is to establish calibration standards based on statistical principles \textcolor{magenta}{that outperforms empirical adjustments previously utilized by the scientists}. Two significant studies, \citet{chen2019calibration} and \citet{marshall2021concordance}, have made progress in this area by employing hierarchical shrinkage methods to model the effective area of high-energy instruments accurately. In this article introduces a more expressive model that incorporates energy passband levels for each instrument.
+
+For the calibration problem discussed in this article, the following concepts are essential.
+
+\textit{Flux of astronomical source}. \textcolor{blue}{The absolute flux is the quantity of luminous energy incident upon the aperture of a telescope per unit area per unit time. The absolute flux of an astronomical source depends on the luminosity of the object and its distance from the Earth, both of which are intrinsic to the object. For a fixed source spectrum, that is, the distribution of photon energies, the measured flux is proportional to the number of photons detected by an astronomical instrument. If the spectrum changes, or the detector on the instrument changes, then so do the number of detected photons and the measured flux.}
+
+\textit{Effective area of an instrument}. \textcolor{blue}{The geometric area of a telescope (instrument) is an upper bound on its capacity to collect photons. Many factors can reduce the efficiency of photon collection, including mirror reflectivity, structural obscuration, filter transmission, detector sensitivity, etc. This reduction in efficiency is also photon-energy dependent. The effective area is the equivalent geometric size of an ideal detector that would have the same collection capability and it is empirically measured or theoretically calculated and tabulated as a function of energy. An instrument’s effective area is used to estimate the absolute flux of an astronomical source given its measured flux: the estimated absolute flux is the measured flux divided by the effective area. Since the effective area varies with photon-energy, astronomers often compare different energy bands in the way thatwe describe comparing different instruments, a convention we also adopt (George et al. 1992; Graessle et al. 2006).}
+
+\textit{Energy passband level}. Energy passband level refers to the amount of energy in a signal that is within a specific range of frequencies, called a passband. An instrument works under various energy levels, the whole range is split into 10 levels.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Model Construction}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The Multiplicative Model}
+
+The model involves three physical quantities, as mentioned before, namely effective area of the instrument, flux coming from the source and the total photon count recorded by the instrument. The total photon count is described as the product of the effective area, flux and a multiplication factor. Let $c_{ij}$ represent the photon count recorded by instrument $i$ coming from a source $j$. \textcolor{blue}{The observed photon count $C_{ij}$ is known to follow Poisson distribution with intensity $C_{ij}$.} The expected photon count $C_{ij}$ is then modeled as $C_{ij}=A_{i}F_{j}T_{ij}$, where $A_i$ is the effective area of the instrument $i$, $F_j$ is the flux coming from the source $j$ and $T_{ij}$ is a multiplicative constant. \textcolor{blue}{The multiplicative constant $T_{ij}$ contains the exposure time, as well as other factors that can be calculated approximately by astrophysicists such as corrections for enclosed energy fractions and spectral shape correction factors; see Marshall et al. (2018) for details. With this in mind, we can regard $T_{ij}$ as a fixed known constant.}
+
+%The objective is to ensure proper calibration by modeling this Poisson mean accurately, thus allowing for correct parameter estimation. These estimates will inform the calibration of future instruments.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Importance of Energy Passband}
+
+\textcolor{magenta}{The photon receptor of an instrument measures the photon count under certain range of energy spectrum. As a result, this measure depends on the specific energy level in our model to correctly model the data. The instruments under consideration work under a range of energy between 1 and 1000 KeV.} This range is split into 10 intervals, called passbands. Each of these 10 intervals is considered as discrete levels indexed by $p$. The photon count $C_{ijp}$ is measured under every passband for $p=1,\cdots,10$. Note that the effective area and the flux are also passband-dependent. Denoting the effective area and flux for passband $p$ as $A_{ip}$ and $F_{jp}$ respectively, the Poisson mean model becomes:
+\begin{equation}\label{eq:mu}
+C_{ijp}=A_{ip}F_{jp}T_{ij},\quad 1\le i\le I,\quad 1\le j\le J,\quad 1\le p\le P
+\end{equation}
+%where $I=10$, $J=46$, $P=10$.
+
+Let $c_{ijp}$ be the observed photon count which is modeled as Poisson with mean $C_{ijp}$. Similarly, we denote $a_{ip}$, $f_{jp}$, as the observed values of $A_{ip}$, $F_{jp}$. Their logarithmic counterparts are also defined in the same way. Also the observed variable $y_{ijp}$ is considered as logarithm of observed photon counts. Assuming $T_{ij}$ is known, it can be omitted for simplicity of our model. We balance the photon count accordingly, in fact, $y_{ijp}$ can be expressed as the observed quantity for $\log\frac{C_{ijp}}{T_{ij}}$, i.e., $y_{ijp}=\log c_{ijp} - \log T_{ij}$, assuming $c_{ijp}>0$. 
+
+Since $T_{ij}$ is computed approximately, it inherently contains a degree of uncertainty that must be accounted for in the model. A Poisson model simultaneously governs both the mean and variance, offering limited flexibility to capture the variability observed in the resultant data. Consequently, a Poisson mean model lacks sufficient degrees of freedom to adequately estimate the adjusted observed values $y_{ij}$. A log-normal model provides an effective alternative by assuming a normal distribution for the logarithm of the observed values, $\log y_{ijp}$. Moreover, when the expected photon counts $C_{ij}$ are sufficiently large, the log-normal model closely approximates the Poisson model, as demonstrated in \cite{marshall2021concordance}.
+
+To proceed, we apply the logarithm transformation to the terms in Equation \eqref{eq:mu}, resulting in the following regression equation, which includes a Gaussian mean-zero error term:
+\begin{equation}\label{eq:log}
+    y_{ijp}=-0.5\sigma_i^2+B_{ip} + G_{jp} + \varepsilon_{ijp}, \quad\varepsilon_{ijp}\sim N(0,\sigma_i^2)
+\end{equation}
+Here, it is assumed that the error term $\varepsilon_{ijp}$ is independent of both $B_{ip}$ and $G_{jp}$. Notably, to ensure that the mean model in Equation \eqref{eq:mu} is consistent with the log-normal formulation, a correction term of $0.5\sigma_i^2$ is necessary. This adjustment arises from the property $\EE[e^{X}]=e^{0.5\sigma_i}$ when $X\sim N(0,\sigma^2)$. Furthermore, $B_{ip}$ and $G_{jp}$ are not independent due to their shared passband index $p$. Later in Section 3, we have discussed about the identifiability of the elements in this regression model. It is important to mention that the extra $-0.5\sigma_i^2$ term in the model \eqref{eq:log} does not make it a linear regression. Rather it creates interdependency among estimates of model parameters as the $\sigma$ parameter is involved in both the mean and variance of this model.
+
+%Now for the given set of observations $y$, we shall fit this regression with specific priors on the model parameters to get shrinkage estimates of $B_{ip}$ and $G_{jp}$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Bayesian Hierarchical Model}
+
+We incorporate Bayesian priors into the factors of our model to facilitate shrinkage estimates. Specifically, we employ Bayesian methods with carefully chosen priors for the model factors and parameters. Gaussian priors are assigned to $B_{ip}$ and $G_{jp}$ factors, while a conjugate Inverse-Gamma prior is used for $\sigma^2$. Leveraging domain knowledge provided by astronomers, we further enhance the expressiveness of the model by formulating hierarchical priors on the hyperparameters. This study considers three models, with the hierarchical prior structures detailed in Table \ref{tab:priors}. Comparative analysis and results of these models are presented in Section 4.
+
+Following the methodologies of \cite{chen2019calibration} and \cite{marshall2021concordance}, the first two models are described, incorporating the passband index. Both models use a Gaussian prior for $B_{ip}$ and a non-informative prior for $G_{jp}$. The distinction between the models lies in the correlation structure assumed for the log-effective area $B_{ip}$. While Model 1 assumes zero correlation,
+Model 2 introduces instrument-specific correlations, where corr$(B_{ip},B_{i'p})=0$ for $i\ne i'$, but corr$(B_{ip},B_{ip'})$ maybe non-zero for $p\ne p'$. Particularly, the vector $B_{i}=(B_{ip})_{i=1}^P\overset{\text{indep}}{\sim}N(0,\Gamma_i)$, where $\Gamma_i$ is diagonal for Model 1 and not for Model 2. \textcolor{magenta}{Exact values of the covariance matrices are determined by calibration experts from IACHEC meetings}, for more detail see \cite{marshall2021concordance}. The prior mean of $B_i$ is set to zero since the observed $y_{ijp}$ values are standardized by subtracting the mean separately for each instrument.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+        \multirow{2}{*}{Models} & \multicolumn{3}{c|}{Priors}\\\cline{2-4}
+    
+        & log-effective area & log-flux & model variance\\\hline
+    
+        Model 1 & $B_i\sim N(0,\Gamma_i),\Gamma_i=\text{diag}(\tau_i^2)$ & $G_j\sim$ non-informative prior & $\sigma_i^2\sim$ Inv-Gamma$(3,0.01)$\\\hline
+        
+        Model 2 & $B_i\sim N(0,\Gamma_i),\Gamma_i=\text{diag}(\tau_i)R_i\text{diag}(\tau_i)$ & $G_j\sim$ non-informative prior & $\sigma_i^2\sim$ Inv-Gamma$(3,0.01)$\\\hline
+        
+        \multirow{4}{*}{Model 3} & \multirow{4}{*}{$B_i\sim N(0,\Gamma_i),\Gamma_i=\text{diag}(\tau_i)R_i\text{diag}(\tau_i)$} & $G_j\sim N_P(\boldsymbol{g}(\theta), \Lambda)$ & \multirow{4}{*}{$\sigma_i^2\sim$ Inv-Gamma$(3,0.01)$}\\
+        
+        & & $g_p(\theta)=a+\log\int_{R_p}E^{-b+c\log E}dE$ & \\
+
+        & & $a\sim$ non-informative prior & \\
+        
+        & & $b\sim U(-3, 5)$, $c\sim U(-0.3, 0.5)$ & \\\hline  
+    \end{tabular}
+    \caption{Hierarchical Prior structures of all three models.}
+    \label{tab:priors}
+\end{table}
+
+Models 1 and 2 use non-informative priors for the log-flux $G_{jp}$, reflecting limited prior knowledge of the flux distribution structure, as noted in \cite{chen2019calibration}. In Model 3, a hierarchical
+Gaussian prior is introduced for the log-flux term. The priors are formulated as follows:
+\[G_j\sim N_P(\boldsymbol{g}(\theta), \Lambda)\text{ where } g_p(\theta)=a+\log\int_{R_p}E^{-b+c\log E}dE,\quad\boldsymbol{g}=(g_1,\ldots,g_P)\]
+This formulation is motivated by the known dependence of flux readings on the operating energy levels of the instrument's receptor. The flux is modeled as $F(E)\propto E^{-b+c\log E}$ of the energy level $E$. Since in reality, an instrument measures flux using a range of energy interval $R_p$, the total flux is termed as `flux per energy passband', which is calculated by simple numeric integration. The total flux for energy passband index $p$ will be $F(R_p)\propto\int_{R_p} E^{-b+c\log E}$, and the log flux for a given passband is calculated as $\log F(R_p)$, with a location parameter $a$ for the scale adjustment of total flux. Priors on the hyperparameters $a,b,c$ are guided by expert recommendations, where $b\sim\text{U}(-3, 5)$, $c\sim\text{U}(-0.3, 0.5)$ and $a$ has a non-informative prior. The structure of the prior covariance matrix $\Lambda$ for $G_j$ is discussed in Section 3.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Model Checking}
+
+The use of non-informative priors for the log-flux $G_{jp}$ in Models 1 and 2 necessitates a thorough sanity check at the posterior level. In Appendix A1, we demonstrate that the posterior distribution of $\sigma$ is proper, satisfying the condition $\int p(\boldsymbol{\sigma}^2\mid \boldsymbol{y})d\boldsymbol{\sigma}^2<\infty$. Furthermore, we show that the posterior distribution $p({\boldsymbol{B}}, {\boldsymbol{G}}\mid \boldsymbol{y}, \boldsymbol{\sigma})$ is a multivariate Gaussian distribution with a non-singular covariance matrix. However, due to the complexity of the model, this property is explicitly proved under the assumption of a known $\sigma$. In contrast, Model 3 incorporates a normal prior on $G_j$, which eliminates the need for posterior sanity checks.
+
+In Section 3, we have provided an understanding of the dataset and selection of the best performing model. In Section 4, we enclosed our findings and gave estimates of some calibration parameters. In Section 5, we talked about future directions of calibration concordance, where we have mentioned a new model with more expressive hierarchical structure for the log-effective area.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\section{Data Description and Model Comparison}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Data Description}
+
+The dataset analyzed in this study was collected from 10 space-based instruments, each measuring the incoming flux from 46 astronomical sources. These instruments operate within specific energy voltage ranges, spanning a complete range of 15–1000 KeV, which is divided into 10 passbands.  So a total of 4,600 instrument, source and passband combinations are available. However, not all instruments are designed to operate across all energy passbands, leading to substantial missing observations.
+
+To address cases where the photon count is zero, we replaced these values with 0.5 to ensure numerical stability in the log-normal model. Ultimately, the dataset contains 2,243 observations corresponding to various instrument-source combinations. A key advantage of the hierarchical modeling approach is its ability to accommodate missing data, as the posterior distribution of the hyperparameters is informed solely by the available observations.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Information Criterion}
+\begin{minipage}{\textwidth}
+\begin{minipage}[t]{0.6\textwidth}
+    For Model 3, we employed the \textit{Watanabe-Akaike Information Criterion (WAIC)}, which was evaluated under different prior covariance structures. WAIC identifies the model with the highest predictive accuracy, adjusted for the complexity of the model (i.e., the number of parameters). This approach allowed us to determine the best-performing submodel within Model 3. % and compare it with the previously discussed Models 1 and 2.
+This measure is computed using \textit{log pointwise predictive density} (lppd) and \textit{effective number of parameters} ($p_{WAIC}$) in the model. For example, lets assume a model with parameter $\theta$ tries to predict $(y_i)_{i=1}^n$ with $n$ observations 
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.35\textwidth}
+    \vspace{-1cm}
+    
+    \begin{table}[H]
+    \centering
+    \begin{tabular}{|c|c|c|}
+    \hline
+        \multirow{2}{*}{Models} & \multicolumn{2}{c|}{Criterion values}\\\cline{2-3}
+         & WAIC$_1$ & WAIC$_2$\\\hline
+        Model 3A &  & \\\hline
+        Model 3B &  & \\\hline
+        Model 3C &  & \\\hline
+        Model 3D &  & \\\hline
+    \end{tabular}
+    \caption{Comparison of criterion values for different choices of prior variance in Model 3.}
+    \label{tab:waic}
+    \end{table}
+\end{minipage}    
+\end{minipage}
+and we have $S$ many replicates of $\theta^s, s=1,\ldots,n$ from its posterior distribution $p(\theta|y)$. Then WAIC is defined as
+\[\mathrm{WAIC}=-2 \mathrm{lppd}+2 p_{\mathrm{WAIC}}\]
+where $\text { lppd }=\sum_{i=1}^n \log \left(\frac{1}{S} \sum_{s=1}^S p\left(y_i \mid \theta^s\right)\right)$ and $p_{\text{WAIC}}$ is computed in two ways 
+\[p_{\text {WAIC } 1}=2 \sum_{i=1}^n\left(\log \left(\frac{1}{S} \sum_{s=1}^S p\left(y_i \mid \theta^s\right)\right)-\frac{1}{S} \sum_{s=1}^S \log p\left(y_i \mid \theta^s\right)\right)\]
+\[p_{\text {WAIC } 2}=\sum_{i=1}^n \text{Var}_{s=1}^S\left(\log p\left(y_i \mid \theta^s\right)\right)\]
+Based on this we have two formulas for WAIC. Lower the value of WAIC the better model we have. Table \ref{tab:waic} shows the comparative criterion values for all four choices of prior covariance matrices for log-flux in Model 3. It has been discussed in more detail in the Appendix A2.
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Data analysis and results}
+
+\begin{itemize}
+    \item Correlation over passbands
+    \item Different variance for different passbands in single instrument
+    \item Identifiability
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Findings and Conclusions}
+\begin{itemize}
+    \item Boxplots of B and G estimates
+    \item Boxplot of posterior variance
+    \item Polynomial fit for time dependent B estimates
+\end{itemize}
+
+
+
+
+
+
+\newpage
+
+Things need to cover
+\begin{itemize}
+    \item Missing values
+    \item Identifiability
+    \item details of dataset
+    \item Monte-carlo simulation - HMC-Rstan
+    \item Time
+\end{itemize}
+
+Questions
+\begin{itemize}
+    \item Do I need to cite Gelman's book for WAIC formula?
+    \item What is luminosity/photon energy distribution?
+    \item y, B, G are independent.
+    \item Missing-ness due to no observation or $c_{ij}=0$.
+\end{itemize}
+
+As an example, space-based (e.g., X-ray) telescope calibration is handled in two phases: first, under controlled laboratory conditions (“ground” calibration), and second, while in space using astrophysical sources (“in-flight” calibration). At each phase, the same set of well-understood sources is observed withmultiple instruments. The intent of in-flight calibration is usually to verify ground calibration but imperfect laboratory conditions and evolving instrument characteristics (while in-flight) may result in discrepancies between different telescopes. The task of developing reliable adjustments for astronomical instruments based on observing multiple sources with multiple instruments is known as the calibration concordance problem.
+
+Space-based telescope calibration has two phases: "ground" calibration in labs and "in-flight" calibration using astrophysical sources, both observing the same sources with multiple instruments. Resolving discrepancies is the calibration concordance problem.
+
+Space-based telescope calibration has two phases: ``ground'' calibration in laboratories and ``in-flight'' calibration using astrophysical objects, both observing the same sources with multiple instruments. Resolving discrepancies in measurements by instrument is called calibration concordance problem.
+
+\newpage
+
+
+\appendix
+
+\section*{Appendix A}
+\subsection*{A.1 Properties of posterior distribution}
+
+The priors for Model 1 and 2 are as follows: $B_{i}\sim N(\boldsymbol{0}_P,\Gamma_i)$, where $\boldsymbol{0}_P$ is a zero-vector of length $P$ and $\Gamma_i$ is the covariance matrix for $i$-th instrument effect. $G_{sp}$ is assigned a non-informative prior, and $\sigma_i^2\sim\text{Inv-Gamma}(\nu,\gamma)$. Models 1 and 2 differ on the structure of prior covariance matrix $\Gamma_i$. In Model 1, the covariance matrix is assumed to be diagonal, ignoring any correlation between different passbands, whereas in Model 2, correlation is included. Since both Model 1 and 2 assign non-informative prior on $G_{sp}$, we need to check whether the posterior distributions of $B,G$ and $\boldsymbol{\sigma}$ are proper or not. Additionally, because Model 1 is a special case of Model 2, the calculations are presented only for Model 2.
+
+We first explore the joint posterior of $B$ and $G$. Due to the presence of $-\sigma_i^2/2$ as an additive term in the model, we shall consider the conditional posterior $p(\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma})$ instead of the more complex marginal posterior.
+
+
+% Lemma 1: Posterior of B, G
+
+\begin{lemma}\label{lemma:BG_normal}
+       The posterior distribution of $p({\boldsymbol{B}}, {\boldsymbol{G}}\mid \boldsymbol{y}, \boldsymbol{\sigma})$ is given by a normal distribution $N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))$.
+\end{lemma}
+\begin{proof}
+The conditional posterior distribution of $G,B$ is:
+\begin{align*}
+    p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}, \boldsymbol{\sigma}\right) & \propto p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{\sigma}\right)=p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}\right) p\left(\boldsymbol{B} \mid \boldsymbol{\sigma}\right) p\left(\boldsymbol{G} \mid \boldsymbol{\sigma}\right) \\ 
+    & \propto\prod_{i, s, p} \frac{1}{\sqrt{\sigma_i^2}} \exp \left[-\frac{\left(y_{i s p}+\frac{\sigma_i^2}{2}-B_{i p}-G_{s p}\right)^2}{2 \sigma_i^2}\right] \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} \exp \left[-{\boldsymbol{B}_{i}^\top\Gamma_i^{-1}\boldsymbol{B}_i}\right]\\
+    & \propto \prod_{i, s, p}\left|\Sigma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} {\boldsymbol{1}}_p\right)^{\top} \Sigma_i^{-1}\left(\boldsymbol{B}_i+\boldsymbol{G}_s-\boldsymbol{y}_{i s}-\frac{\sigma_i^2}{2} \boldsymbol{1}_p\right)\right] \\ 
+    & \hspace{8cm}\times \prod_i\left|\Gamma_i\right|^{-\frac{1}{2}} \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right] \\ 
+    & \propto \prod_{i, s} \exp \left[-\frac{1}{2}\left\{\boldsymbol{B}_i^{\top}\Sigma_i^{-1} \boldsymbol{B}_i+\boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{G}_s + 2\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s-2\left(\boldsymbol{B}_i+\boldsymbol{G}_s\right)^{\top} \Sigma_i^{-1} \boldsymbol{M}_{i s}\right\}\right] \\
+    &\hspace{8cm}\times \prod_i \exp \left[-\frac{1}{2} \boldsymbol{B}_i^{\top} \Gamma_i^{-1} \boldsymbol{B}_i\right]\\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right) \boldsymbol{B}_i + \sum_{i=1}^I \boldsymbol{G}^{\top}\left(I_S \otimes \Sigma_i^{-1}\right) \boldsymbol{G}+2 \sum_{i=1}^I\sum_{s=1}^S\boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{G}_s\right.\right. \\ 
+    & \hspace{6cm}\left.\left.-2 \sum_{i=1}^I\sum_{s=1}^S \boldsymbol{B}_i^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}-2 \sum_{i=1}^I \sum_{s=1}^S \boldsymbol{G}_s^{\top} \Sigma_i^{-1} \boldsymbol{M}_{is}\right\}\right] \\
+    &=\exp \left[-\frac{1}{2}\left\{\sum_{i=1}^I \boldsymbol{B}_i^{\top}\Lambda_i^{-1} \boldsymbol{B}_i +  \boldsymbol{G}^{\top}\Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \sum_{i=1}^I \boldsymbol{B}_i^{\top} \Sigma_i^{-1} K_i-2 \sum_{s=1}^S \boldsymbol{G}_s^{\top} \boldsymbol{Q}_s\right\}\right] \\
+    & =\exp \left[-\frac{1}{2}\left\{\boldsymbol{B}^{\top} \Lambda^{-1} \boldsymbol{B}+\boldsymbol{G}^{\top} \Delta^{-1} \boldsymbol{G}+2 \boldsymbol{B}^{\top} \Theta \boldsymbol{G}-2 \boldsymbol{B}^{\top} \Sigma^{-1} \boldsymbol{K}-2 \boldsymbol{G}^{\top} \boldsymbol{Q}\right\}\right]
+\end{align*}
+
+This quadratic form in the exponent of posterior density proves that the joint posterior of $\boldsymbol{B}$ and $\boldsymbol{G}$ is indeed normally distributed. \[\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{y},\boldsymbol{\sigma}^2\sim N( \boldsymbol{\mu}_{BG} (\boldsymbol{y},\boldsymbol{\sigma}), \Sigma_{BG}(\boldsymbol{y},\boldsymbol{\sigma}))\]
+where the posterior mean $\boldsymbol{\mu}_{BG}=\begin{bmatrix}\boldsymbol{\mu}_B\\\boldsymbol{\mu}_G\end{bmatrix}$ and posterior covariance $\Sigma_{BG}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}^{-1}$. In result \ref{PD}, we have proved that this covariance matrix is positive definite. The means $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ are related by the following linear equations
+\begin{align}\label{eqn_mu}
+    \Lambda^{-1} \boldsymbol{\mu}_B+\Theta \boldsymbol{\mu}_G=\Sigma^{-1} \boldsymbol{K}\\
+    \Delta^{-1} \boldsymbol{\mu}_G+\Theta^{\top} \boldsymbol{\mu}_B=\boldsymbol{Q}
+\end{align}
+These can be solved for $\boldsymbol{\mu}_B$ and $\boldsymbol{\mu}_G$ as
+\begin{align}\label{solved_mu}
+    \boldsymbol{\mu}_B&=\left(\Lambda^{-1}-\Theta \Delta \Theta^{\top}\right)^{-1}\left(\Sigma^{-1} \boldsymbol{K}-\Theta \Delta \boldsymbol{Q}\right) \\
+    \boldsymbol{\mu}_G&=\Delta \boldsymbol{Q}-\Delta \Theta^{\top} \boldsymbol{\mu}_B
+\end{align}
+A few notations used in this derivation 
+\begin{align*}
+\boldsymbol{B}_i&=\left(B_{i 1}, \ldots, B_{i P}\right)^{\top}\quad
+&\boldsymbol{B}&=\left(\boldsymbol{B}_1, \ldots, \boldsymbol{B}_I\right)^{\top}\quad
+&\Sigma_{i}&=\sigma_i^2 I_P \\
+\boldsymbol{G}_s&=\left(G_{s 1}, \ldots, G_{s P}\right)^{\top}\quad
+&\boldsymbol{G}&=\left(\boldsymbol{G}_1, \ldots, \boldsymbol{G}_S\right)^{\top}\quad
+&{\Lambda}_i^{-1}&=S \Sigma_i^{-1}+\Gamma_i^{-1} \\
+\Lambda&=\operatorname{diag}\left(\Lambda_1, \ldots, \Lambda_I\right) \quad
+&\boldsymbol{y}_{i s}&=\left(y_{i s1}, \ldots, y_{i s P}\right)^{\top} \quad
+&\boldsymbol{M}_{is}&=\boldsymbol{y}_{i s}+\frac{\sigma_i^2}{2} {\boldsymbol{1}}_P \\
+\Sigma&=\operatorname{diag}\left(\Sigma_1, \ldots, \Sigma_I\right) \quad
+&{\boldsymbol{K}}&=\left(\boldsymbol{K}_1, \ldots, \boldsymbol{K}_I\right)^{\top}\quad
+&\boldsymbol{K}_{i}&=\sum_s \boldsymbol{M}_{i s} \\
+\Delta^{-1}&=\left(I_S \otimes \sum_i \Sigma_i^{-1}\right) \quad
+&{\boldsymbol{Q}}&=\left(\boldsymbol{Q}_1, \ldots, \boldsymbol{Q}_S\right)^{\top} \quad
+&{\boldsymbol{Q}_s}&=\sum_i \Sigma_i^{-1} \boldsymbol{M}_{i s}
+\end{align*}
+\[\Theta =\begin{bmatrix}\Sigma_1^{-1} &\cdots & \Sigma_1^{-1} \\ \vdots&&\vdots\\\Sigma_I^{-1} &\cdots & \Sigma_I^{-1}\end{bmatrix}_{}=\boldsymbol{1}_S^\top\otimes\begin{bmatrix}\Sigma_1^{-1}\\ \vdots\\\Sigma_I^{-1}\end{bmatrix}\hspace{2cm}\Omega^{-1}=\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}\hspace{1cm}\]
+\end{proof}
+
+% Result 1: Proving PD matrix
+
+\begin{result}\label{PD}
+    The posterior covariance matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite.
+\end{result}
+\begin{proof}
+    A necessary and sufficient condition for $\begin{bmatrix}\boldsymbol{B}\\\boldsymbol{G}\end{bmatrix}$ to follow a normal distribution is the covariance matrix being positive definite. According to Schur's complement, the matrix $\begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^{\top} & \Delta^{-1}\end{bmatrix}$ is positive definite if and only if (a) $\Lambda$ is positive definite and (b) $\Lambda^{-1}-\Theta\Delta\Theta^\top$ is positive definite. The condition (a) is satisfied by the construction of the matrix $\Lambda$. To complete the proof, it is shown that $\Lambda^{-1} - \Theta \Delta \Theta^\top$ is also positive definite through the application of the Cauchy-Schwarz inequality. We have
+
+$$\begin{aligned}
+\Theta \Delta \Theta^{\top}& =\left(\boldsymbol{1}_S^{\top} \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]\right)\left(I_S \otimes \sum_i \Sigma_i^{-1}\right)^{-1}\left(\boldsymbol{1}_S \otimes\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top}\right) \\ 
+& =S \cdot\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right] \left(\sum_i \Sigma_i^{-1}\right)^{-1}\left[\begin{array}{c}\Sigma_1^{-1} \\ \vdots \\ \Sigma_I^{-1}\end{array}\right]^{\top} \\ 
+& =S\left(\left[\begin{array}{c}{\sigma_1^{-2}} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)\left(\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \otimes I_P\right)\left(\left[\begin{array}{c}\sigma_1^{-2} \\ \vdots \\ \sigma_I^{-2}\end{array}\right] \otimes I_P\right)^\top \\ 
+& =S \cdot\left(\sum_i \frac{1}{\sigma_i^2}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P,\quad\text{where }\boldsymbol{\eta}=(\sigma_1^{-2},\cdots,\sigma_I^{-2})^\top\\
+&=S \cdot\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \boldsymbol{\eta} \boldsymbol{\eta}^{\top} \otimes I_P
+\end{aligned}$$
+and
+$$\begin{aligned}
+\Lambda^{-1}-\Theta\Delta\Theta^\top &=\operatorname{diag}\left(\left(S \Sigma_i^{-1}+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-\Theta \Delta \Theta^{\top} \\
+& =\operatorname{diag}\left(\left(\frac{S}{\sigma_i^2} I_P+\Gamma_i^{-1}\right)\right)_{i=1,\ldots,I}-S \boldsymbol{\eta} \boldsymbol{\eta}^{\top}\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1} \otimes I_P\\
+&=S\operatorname{diag}(\boldsymbol{\eta})\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}-S\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\otimes I_P\\
+&=S\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P + \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\\
+&\succeq \operatorname{diag}((\Gamma_i^{-1}))_{i=1,\ldots,I}\succ 0\\
+\end{aligned}$$
+Note that matrix inequality $A\succeq B$ implies $A-B$ is non-negative definite and $A\succ0$ means $A$ is positive definite. The last inequality in the derivation holds true because by Cauchy-Schwarz inequality, for every $\boldsymbol{x}$,
+\begin{align*}
+    \boldsymbol{x}^\top\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\boldsymbol{x}=\sum_i\eta_ix_i^2-(\sum_i\eta_ix_i)^2/\sum_i\eta_i\ge0
+\end{align*}
+Since $\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}$ is non-negative definite, $\left(\operatorname{diag}(\boldsymbol{\eta})-\boldsymbol{\eta}\boldsymbol{\eta}^\top\left(\boldsymbol{\eta}^\top\boldsymbol{1}\right)^{-1}\right)\otimes I_P$ is also non-negative definite. At the same time, diag$((\Gamma_i^{-1}))_{i=1,\ldots,I}$ is a positive definite matrix because each $\Gamma_i$ is a positive definite covariance matrix. Hence the overall posterior covariance matrix is positive definite. This completes our proof of this result.
+\end{proof}
+
+%The normality of posterior distributions of $B,G$ is enough to prove that it is proper. Next, we shall consider the posterior distribution of $\boldsymbol{\sigma}^2$.
+
+% Lemma 2: Posterior of sigma is proper.
+\begin{lemma}
+    $ p(\boldsymbol{\sigma}| \boldsymbol{y})$ is proper, i.e., $\int p(\boldsymbol{\sigma}^2\mid \boldsymbol{y})d\boldsymbol{\sigma}^2<\infty$.
+\end{lemma}
+
+
+\begin{proof}
+Let $S_p$ be the set of sources that are measured by passband $p$, $P_s$ be the set of passbands used to measure source $s$, and $I_{sp}$ be the set of instruments that were used to measure source $s$ using passband $p$. %With a little abuse of notation, we shall also use this notation for the number elements in this set.
+The joint posterior density is given by:
+\begin{align}\label{jt_post}
+    p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) 
+    &\propto\prod_{p}\prod_{s\in S_{p}}\prod_{i\in I_{sp}} \frac{1}{\sqrt{\sigma_i^{2}}} 
+    \exp \left[-\frac{({y}_{isp} + \frac{\sigma_i^2}{2} - {B}_{ip} - {G}_{sp})^2}{2 \sigma_i^2}\right] 
+    \times \prod_{i} |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2)
+\end{align}
+For every $p \in\{1, \ldots, P\}$, fix $s \in S_p$. Let $I_{sp}$ be the set of instruments used for source $s$ with passband $p$. Assume that \(\mathcal{I}\) is a random index such that \(\text{Pr}(\mathcal{I} = i, \mathcal{I}\in I_{sp}) \propto \sigma_i^{-2}\). Then by Jensen's inequality
+$$\begin{aligned}
+\frac{\sum_{i \in I_{s p}} \sigma_i^{-2}\left(y_{i s p}^{\prime}-B_{i p}-G_{s p}\right)^2}{\sum_{i \in I_{s p}} \sigma_i^{-2}}&=\mathbb{E}\left[\left(y_{\mathcal{I} s p}^{\prime}-B_{\mathcal{I}p}-G_{s p}\right)^2\right] \\
+& \geq\left[\mathbb{E}\left(y_{\mathcal{I} s p}^{\prime}-B_{\mathcal{I}p}\right)-G_{s p}\right]^2 \\
+&=\left[C_{s p}-G_{s p}\right]^2
+\end{aligned}$$
+%Let $\boldsymbol{y}_{is}$, $\boldsymbol{B}_i$, and $\boldsymbol{G}_s$ be vectorized notations of length $P$ for the respective variables. Define \(\boldsymbol{y}_{is}^{\prime} = \boldsymbol{y}_{is} + \frac{\sigma_i^2}{2} \boldsymbol{1}_P\). 
+Since \(\mathbb{E}\left({y}_{\mathcal{I}sp}^{\prime} - B_{\mathcal{I}p} \right)\) is independent of \({G}_{sp}\), denote it as \({C}_{sp}\). Thus, the joint posterior in \eqref{jt_post} is bounded by:
+
+\begin{align*}
+    p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G}
+    &\leq C \prod_i |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) \\
+    &\hspace{2cm}\times \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right) \exp \left[-\frac{1}{2} \left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right) (C_{sp} - {G}_{sp})^2\right] \\
+    \int p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G}
+    &\leq C \prod_i |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) \\
+    &\hspace{2cm}\times \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right) \int_{{G}_{sp}} \exp \left[-\frac{1}{2} \left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right) (C_{sp} - {G}_{sp})^2\right]dG_{sp} \\
+    &= C^* \prod_i |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) 
+    \times \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/2}.
+\end{align*}
+Using the AM-GM inequality: $\left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1} \leq \frac{1}{|I_{sp}|} \left( \prod_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/|I_{sp}|}$. Also, the following integration $\int|\Gamma_i|^{-\frac{1}{2}} \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right]d\boldsymbol{B}_i$ is constant and free of $\boldsymbol{B},\boldsymbol{\sigma}$. Therefore, integrating the posterior with respect to \(\boldsymbol{B}\) yields:
+\begin{align*}
+    \int \int p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G} \, d\boldsymbol{B} 
+    &\le C^* \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/2}\\
+    &\hspace{2cm}\times \prod_i p(\sigma_i^2) \int_{\boldsymbol{B}_i}|\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] d\boldsymbol{B}_i\\
+    &\le C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\left( \prod_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/2|I_{sp}|}\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\\
+    &= C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1+1/|I_{sp}|}\right)\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\\
+    %&= C^{**} \prod_{s}\prod_{p\in{P_s}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1+1/|I_{sp}|-(2\alpha+2)/|I_{sp}|}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\right)\\
+    %&= C^{**} \prod_{s}\prod_{p\in{P_s}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1-(2\alpha+1)/|I_{sp}|}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\right)
+\end{align*}
+In order to show that the last expression is upper bounded by a valid inverse-gamma density of $\sigma_i^2$, we shall split this into two cases:
+
+Case 1: When $\sigma_i \geq 1$ or $\sigma_i^{-2} \leq 1$, then we use the fact that $|I_{sp}|\ge1$ and $\sigma_i^{-1+1/|I_{sp}|}\le1$. Hence
+$$\begin{aligned}
+C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1+1/|I_{sp}|}\right)\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]
+\le C^{**} \prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]
+\end{aligned}$$
+The right-hand side is proportional to inverse-gamma$(\alpha,\beta)$ density.
+
+Case 2:  When $\sigma_i < 1$ or $\sigma_i^{-2} > 1$, then $\sigma_i^{1/|I_{sp}|}\le1$. Hence
+$$\begin{aligned}
+&C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1+1/|I_{sp}|}\right)\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\\
+&\hspace{2cm}\le C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]\\
+&\hspace{2cm}= C^{**} \prod_{i=1}^I\sigma_i^{-J_i}\prod_i \sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]
+\end{aligned}$$
+where $J_i$ is the number of observations available for instrument $i$. The right-hand side is proportional to inverse-gamma($\alpha+J_i/2,\beta$) density.
+
+Therefore, piece-wise integration of the posterior with respect to $\sigma_i^2$'s would be finite. This proves that the marginal posterior of $\boldsymbol{\sigma}$ given $\boldsymbol{y}$ is proper and concludes the proof.
+\end{proof}
+
+
+\subsection*{A.2 Information Criterion}
+To order to calculate the WAIC values, we need to calculate $p(y|\theta)$. In our case, we shall calculate $p(y|\sigma,\theta)$, where $\theta=(a,b,c)$. All notations in the following derivation are similar as before
+\begin{align*}
+    p(B,G|y,\sigma,\theta)&\propto p(y|B,G,\sigma) p(B,G|\sigma,\theta)\\
+   &\propto \prod_{i,s}\exp\left[-\frac{1}{2}\left\{B_i^\top\Sigma_i^{-1}B_i+G_s^\top\Sigma_i^{-1}G_s+2B_i^\top\Sigma_i^{-1}G_s-2(B_i+G_s)^\top\Sigma_i^{-1}M_{is}\right\}\right]\\
+   &\hspace{3cm}\times\prod_i\exp\left[-\frac{1}{2}B_i^\top\Gamma_i^{-1}B_i\right]\times\prod_s\exp\left[-\frac{1}{2}(G_s-\mu_G)^\top\Gamma_G^{-1}(G_s-\mu_G)\right]\\
+   &\propto\exp\left[-\frac{1}{2}\{B^\top\Lambda_B^{-1}B+G^\top\Lambda_G^{-1}G+2B^\top\Theta G\}\right]\\
+   &\hspace{2cm}\times\exp\left[-\frac{1}{2}\sum_s\left\{\sum_i(B_i^\top\Sigma_i^{-1}M_{is}+G_s^\top\Sigma_i^{-1}M_{is})+G_s^\top\Gamma_G^{-1}\mu_G\right\}\right]
+\end{align*}
+Hence the joint conditional posterior distribution 
+\[B,G\mid y,\sigma,\theta\sim\text{}N\left(\begin{bmatrix}
+    \mu_1\\\mu_2
+\end{bmatrix}, \begin{bmatrix}
+    \Lambda_B^{-1}&\Theta\\\Theta^\top&\Lambda_G^{-1}
+\end{bmatrix}^{-1}\right)\]
+Lets call the covariance matrix $\Omega$. Comparing to the derivation and distribution parameters, we have 
+\begin{align*}
+B^\top(\Lambda_B^{-1}\mu_1+\Theta\mu_2)+G^\top(\Lambda_G^{-1}\mu_2+\Theta^\top\mu_1)&=\sum_s\left\{\sum_i(B_i^\top\Sigma_i^{-1}M_{is}+G_s^\top\Sigma_i^{-1}M_{is})+G_s^\top\Gamma_G^{-1}\mu_G\right\}\\
+&=B^\top\Sigma^{-1}K+G^\top Q+G^\top(\mathbf{1}_S\otimes\Lambda_G^{-1}\mu_G)
+\end{align*} 
+From here we get the forms for $\mu_1$ and $\mu_2$ by solving the following set of equations
+\begin{align*}
+\Lambda_B^{-1}\mu_1+\Theta\mu_2&=\Sigma^{-1}K\\
+\Lambda_G^{-1}\mu_2+\Theta^\top\mu_1&=Q+\mathbf{1}_S\otimes\Lambda_G^{-1}\mu_G
+\end{align*}
+which is same as solving
+\begin{equation}\label{eq:solve_mu}
+    \Omega^{-1}\begin{bmatrix}
+    \mu_1\\\mu_2
+\end{bmatrix}=\begin{bmatrix}
+    \Sigma^{-1}K\\
+    Q+\mathbf{1}_S\otimes\Lambda_G^{-1}\mu_G
+\end{bmatrix}
+\end{equation}
+Now the predictive distribution for $y$ will be
+\begin{align*}
+    p(y|\sigma,\theta)&=\frac{p(y,B,G|\sigma,\theta)}{p(B,G|y,\sigma,\theta)}=\frac{p(y|B,G,\sigma,\theta)p(B,G|\sigma,\theta)}{p(B,G|y,\sigma,\theta)}\\
+    &=L\cdot\frac{
+        \begin{aligned}
+            &\exp\left[-\frac{1}{2}\{B^\top\Lambda_B^{-1}B+G^\top\Lambda_G^{-1}G+2B^\top\Theta G\}\right]\\
+            &\hspace{1cm}\times\exp\left[-\frac{1}{2}\sum_i\sum_s\left\{B_i^\top\Sigma_i^{-1}M_{is}+G_s^\top(\Sigma_i^{-1}M_{is}+\Gamma_G^{-1}\mu_G)+M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]
+        \end{aligned}}{
+           \exp\left[ -\frac{1}{2}\begin{bmatrix}
+                B-\mu_1\\G-\mu_2
+\end{bmatrix}^\top\Omega^{-1}\begin{bmatrix}
+                B-\mu_1\\G-\mu_2
+            \end{bmatrix}\right]
+        }\\
+&=L\cdot\frac{
+        \exp\left[-\frac{1}{2}\sum_i\sum_s\left\{B_i^\top\Sigma_i^{-1}M_{is}+G_s^\top(\Sigma_i^{-1}M_{is}+\Gamma_G^{-1}\mu_G)+M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]}{
+           \exp\left[ -\frac{1}{2}\left\{-2B^\top(\Lambda_B^{-1}\mu_1+\Theta\mu_2)-2G^\top(\Lambda_G^{-1}\mu_2+\Theta^\top\mu_1)+\mu_1^\top\Lambda_B^{-1}\mu_1+\mu_2^\top\Lambda_G^{-1}\mu_2+2\mu_1^\top\Theta\mu_2\right\}\right]
+        }\\
+        &=L\cdot\frac{
+        \exp\left[-\frac{1}{2}\sum_i\sum_s\left\{M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]}{
+           \exp\left[ -\frac{1}{2}\left\{\mu_1^\top\Lambda_B^{-1}\mu_1+\mu_2^\top\Lambda_G^{-1}\mu_2+2\mu_1^\top\Theta\mu_2\right\}\right]
+        }\\
+        &=L\cdot\frac{
+        \exp\left[-\frac{1}{2}\sum_i\sum_s\left\{M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]}{
+           \exp\left[ -\frac{1}{2}\left\{\mu_1^\top\Sigma^{-1}K+\mu_2^\top(Q+\mathbf{1}_S\otimes\Lambda_G^{-1}\mu_G)\right\}\right]
+        }\\
+        &=L\cdot\frac{
+        \exp\left[-\frac{1}{2}\sum_i\sum_s\left\{M_{is}^\top\Sigma_i^{-1}M_{is}\right\}\right]}{
+           \exp\left[ -\frac{1}{2}\left\{\mu_1^\top\Lambda_B^{-1}\mu_1+\mu_2^\top\Lambda_G^{-1}\mu_2+2\mu_1^\top\Theta\mu_2\right\}\right]
+        }
+\end{align*}
+where $L$ is the multiplicative term involving all the likelihood coefficients, $L=\Big[\frac{|\Omega|}{|\Gamma_G^S\prod_{i}\Sigma_i^S\Gamma_i|}\Big]^{1/2}$.  We calculate WAIC values by simulating from the posteriors of $(\sigma,\theta)$, and calculating $p(y|\sigma,\theta)$ where $(\mu_1,\mu_2)$ comes from numerically solving equation \eqref{eq:solve_mu}.
+
+
+
+
+
+
+\bibliographystyle{plainnat}
+\bibliography{sample}
+
+
+\end{document}
+

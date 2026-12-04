@@ -1,0 +1,257 @@
+---
+title: 'WAIC'
+author: 'Soham Das'
+date: '2026-08-15'
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+# Prints and saves table of WAIC values of all models
+knitr::opts_chunk$set(echo = TRUE, fig.height = 10, fig.width = 8)
+```
+
+```{r user_settings, message=FALSE, warning=FALSE, echo=T}
+sources_to_delete <- c()
+instruments_to_delete <- c()
+selected_models <- c('1','2'
+                     ,'3A-b','3A-s','3A-st'
+                     ,'3B-b','3B-s','3B-st'
+                     ,'3C-b','3C-s','3C-st'
+                     ,'3D-b','3D-s','3D-st'
+                     )
+save_waic <- T
+thin_choice <- 1
+cutoff_choice_per_chain <- 25000
+
+main_loc <- '~/Concordance'
+```
+```{r load_libraries, warning=FALSE, message=FALSE, echo=F}
+library(rstan)
+library(reshape2)
+Sys.setenv(R_MAX_VSIZE = '32GB')
+
+data_loc <- paste0(main_loc, '/realData')
+corr_data_loc <- paste0(data_loc, '/correlations')
+sim_loc <- paste0(main_loc, '/simulations')
+out_loc <- paste0(main_loc, '/output')
+```
+```{r stan-functions, warning=FALSE, echo=FALSE, eval=T}
+get_stan_params <- function(fit){
+  n_warmup <<- fit@sim$warmup
+  n_chain <<- fit@sim$chains
+  n_iter <<- fit@sim$iter
+  n_thin <<- fit@sim$thin
+  n_sim <<- (fit@sim$n_save[1] - n_warmup) * n_chain
+  n_sim_per_chain <<- n_sim / n_chain
+  warmup_per_chain <<- n_warmup / n_thin
+  draws <<- rstan::extract(fit, permuted = FALSE, inc_warmup = TRUE)
+  sampling_per_chain <<- dim(draws)[1] - warmup_per_chain
+  sampling_only <<- draws[(warmup_per_chain+1):dim(draws)[1], , , drop = FALSE]
+  select_sample <- seq(1, cutoff_choice_per_chain, by=thin_choice)
+  samples <<- sampling_only[select_sample, , ]
+  temp <- dimnames(samples)[[3]]
+  samples <<- matrix(samples,
+                             nrow = dim(samples)[1] * dim(samples)[2])
+  colnames(samples) <<- temp
+}
+setwd(sim_loc)
+model_files <- paste0('Sim_model_',selected_models,'.rds')
+fit <- readRDS(model_files[1])
+get_stan_params(fit)
+M <- n_sim
+cat('Warmup per chain: ',n_warmup,'\n', sep='')
+cat('Number of chains: ',n_chain,'\n', sep='')
+cat('Samples collected per chain: ',round(n_sim/n_chain,0),'\n', sep='')
+cat('Total samples collected: ',round(n_sim,0),'\n\n', sep='')
+cat('Total models running:',length(selected_models),'\n')
+```
+
+## Loading data
+
+```{r load_data, warning=FALSE, echo=FALSE}
+setwd(data_loc)
+instrument_all <- c('PN', 'MOS1', 'MOS2', 'RGS1', 'RGS2', 'HRCS.LEG',
+                    'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG')
+tau_matrix <- read.csv('Tau_Matrix_May24.csv', header = T, row.names = 1)
+tau_modified <- tau_matrix[2:11,1:10]
+row.names(tau_modified) <- instrument_all
+I_delete <- which(instrument_all %in% instruments_to_delete)
+tau_modified <- tau_modified[setdiff(instrument_all,
+                                     instruments_to_delete),]
+instrument <- instrument_all[!(instrument_all %in% instruments_to_delete)]
+I <- length(instrument)
+filenames <- c('Bandpass015033','Bandpass033054','Bandpass054080',
+               'Bandpass080120','Bandpass120150','Bandpass150182',
+               'Bandpass182220','Bandpass220350','Bandpass350550',
+               'Bandpass550100')
+P <- length(filenames)
+filenames_data <- paste0(filenames, '.txt')
+filenames_uncertainty <- paste0(filenames, '_uncertainty.txt')
+data_table <- NULL
+uncertainty <- array(0, dim = c(10,45,10))
+for(p in 1:P){
+  Dat <- read.table(filenames_data[p], header = T, row.names = 1)
+  colnames(Dat) <- instrument_all
+  uncertainty_table <- read.table(filenames_uncertainty[p], header = T, row.names = 1)
+  if(length(I_delete)>0){
+    Dat <- Dat[,-I_delete]
+    uncertainty_table <- uncertainty_table[,-I_delete]
+  }
+  if(length(sources_to_delete)>0){
+    uncertainty_table <- uncertainty_table[-which(
+      row.names(uncertainty_table) %in% sources_to_delete),]
+  }
+  Dat <- Dat * (uncertainty_table > 0)
+  Dat_new <- melt(as.matrix(Dat), varnames = c('Source','Instrument'),
+                  value.name = 'Photon')
+  Dat_new <- Dat_new[which(Dat_new$Photon > 0),]
+  Dat_new <- cbind(Dat_new, rep(p, nrow(Dat_new)))
+  Dat_new <- Dat_new[,c(2,1,4,3)]
+  data_table <- rbind(data_table, Dat_new)
+  uncertainty[,,p] <- t(as.matrix(uncertainty_table))
+}
+colnames(data_table) <- c('Instrument', 'Source', 'Passband', 'Photon')
+data_table <- subset(data_table, !(Source %in% sources_to_delete))
+data_table <- subset(data_table, !(Instrument %in% instruments_to_delete))
+data_table$log_Photon <- log10(data_table$Photon)
+
+uncertainty <- apply(uncertainty, 1, 
+                     function(x) median(x[x != 0 & !is.na(x)]))
+if(length(instruments_to_delete)>0){
+  uncertainty <- uncertainty[-I_delete]
+}
+source_to_gti <- read.table('gti_target.txt', header = T)
+source_to_gti <- subset(source_to_gti, !(Source %in% sources_to_delete))
+source <- unique(source_to_gti$Source)
+S <- length(source)
+
+targets <- unique(source_to_gti$Target)
+Tg <- length(targets)
+```
+
+# Preprocessing
+
+```{r preprocessing-1, echo=FALSE}
+passbands <- c('0.15-0.33', '33-54', '54-80', '80-120', '120-150',
+               '150-182', '182-220', '220-350', '350-550',
+               '550-1000')
+lower_bounds <- c(0.15,0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50)
+upper_bounds <- c(0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50,10.0)
+target_of_sources <- paste0('t',sample(x=c(1:Tg), 45, replace = T))
+I_unique <- unique(data_table$Instrument)
+S_unique <- unique(data_table$Source)
+P_unique <- c(1:length(passbands))
+N <- length(data_table$log_Photon)
+for(i in 1:I){
+  for(p in 1:P){
+    if(is.na(tau_modified[i,p])){
+      data_table <- subset(data_table, 
+                            Instrument != instrument[i] | Passband != p)
+    }
+  }
+}
+IP_table <- table(data_table$Instrument, data_table$Passband)
+IP_table <- as.data.frame(
+  matrix(subset(IP_table, !(row.names(IP_table) %in% instruments_to_delete)),
+         ncol = P), row.names = instrument)
+tau_modified[IP_table == 0] = NA
+IP_table <- IP_table[!(rowSums(IP_table)==0),]
+SP_table <- table(data_table$Source, data_table$Passband)
+SP_table <- as.data.frame(
+  matrix(subset(SP_table, !(row.names(SP_table) %in% sources_to_delete)),
+         ncol = P), row.names = source)
+```
+```{r preprocessing-2, echo=FALSE}
+I_index <- NULL
+S_index <- NULL
+IP_index <- NULL
+SP_index <- NULL
+P_index <- as.integer(factor(data_table$Passband))
+N <- nrow(data_table)
+for(n in c(1:nrow(data_table))){
+  I_index <- c(I_index, which(instrument == as.character(data_table$Instrument[n])))
+  S_index <- c(S_index, which(source == as.character(data_table$Source[n])))
+  rank <- (I_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(IP_table)))[1:rank]
+  IP_index <- c(IP_index, sum(temp!=0))
+  rank <- (S_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+  SP_index <- c(SP_index, sum(temp!=0))
+}
+tau_sq <- (as.matrix(tau_modified)/100)^2
+tau_vectorized <- as.vector(t(tau_sq))
+Sigma <- tau_vectorized[!is.na(tau_vectorized)]
+IP <- max(IP_index)
+SP <- max(SP_index)
+SP2P_map <- sapply(1:SP, FUN=function(sp){unique(P_index[which(SP_index == sp)])})
+SP2S_map <- sapply(1:SP, FUN=function(sp){unique(S_index[which(SP_index == sp)])})
+S2T_map <- sapply(1:S, FUN = function(x){which(targets == source_to_gti[x,2])})
+y <- data_table$log_Photon
+```
+
+# WAIC
+
+```{r functions, echo=FALSE}
+get_lkhd <- function(n, i, s, p, ip, sp){
+  B <- as.vector(samples[,paste0('B_effect[',ip,']')])
+  G <- as.vector(samples[,paste0('G_effect[',sp,']')])
+  sigma2 <- as.vector(samples[,paste0('sigma2[',i,']')])
+  mu <- - sigma2/2 + B + G
+  y <- data_table$log_Photon[n]
+  log_normal <- dnorm(x = y, mean = mu, sd = sqrt(sigma2), log = T)
+  return(log_normal)
+}
+get_mean_lkhd <- function(x){
+  return(log(mean(exp(x - max(x)))) + max(x))
+}
+get_waic <- function(model_name, log_lkhd){
+  log_mean_lkhd <- apply(log_lkhd, 1, get_mean_lkhd)
+  mean_log_lkhd <- apply(log_lkhd, 1, mean)
+  var_log_lkhd <- apply(log_lkhd, 1, var)
+  p_WAIC_1 <- 2 * sum(log_mean_lkhd - mean_log_lkhd)
+  p_WAIC_2 <- sum(var_log_lkhd)
+  lppd <- sum(log_mean_lkhd)
+  WAIC_1 <- -2*lppd + 2*p_WAIC_1
+  WAIC_2 <- -2*lppd + 2*p_WAIC_2
+  cat('\n')
+  print(list(lppd=round(lppd,2),
+             p_WAIC_1=round(p_WAIC_1,2), p_WAIC_2=round(p_WAIC_2,2),
+             WAIC_1=round(WAIC_1,2), WAIC_2=round(WAIC_2,2)))
+  return(data.frame(
+    model = model_name,
+    lppd = round(lppd, 2),
+    p_WAIC_1 = round(p_WAIC_1, 2),
+    p_WAIC_2 = round(p_WAIC_2, 2),
+    WAIC_1 = round(WAIC_1, 2),
+    WAIC_2 = round(WAIC_2, 2)
+  ))
+}
+```
+
+```{r calculate_waic, warning=FALSE, message=FALSE, echo=FALSE}
+Index_table <- data.frame(N_index=c(1:N), I=I_index, S=S_index,
+                          P=P_index, IP=IP_index, SP=SP_index)
+N <- nrow(data_table)
+M <- n_sim
+log_lkhd <- matrix(NA, nrow = N, ncol = M)
+waic_results <- list()
+for(m in 1:length(selected_models)){
+  cat('\nWorking on model ', selected_models[m],'\n')
+  setwd(sim_loc)
+  fit <- readRDS(model_files[m])
+  get_stan_params(fit)
+  for(n in 1:N){
+    if(round(n/100,0) == n/100) cat('=')
+    log_lkhd[n, ] <- do.call(get_lkhd,
+                             as.list(as.numeric(Index_table[n,])))
+  }
+  waic_results[[m]] <- get_waic(selected_models[m], log_lkhd)
+}
+waic_df <- do.call(rbind, waic_results)
+
+print(waic_df)
+if(save_waic){
+  setwd(out_loc)
+  write.csv(waic_df, 'waic_results.csv', row.names = FALSE)
+}
+```

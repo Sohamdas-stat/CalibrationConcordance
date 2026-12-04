@@ -1,0 +1,813 @@
+---
+title: 'Boxplot of model parameters'
+author: 'Soham Das'
+date: '2026-08-15'
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+# Plots B_effect, G_effect, sigma^2 for four models
+# Plots single model B_effect
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r user_settings, message=FALSE, warning=FALSE, echo=F}
+I <- 10
+S <- 45
+P <- 10
+save_plot <- T
+single_instrument_choice <- 'MOS1'
+sources_choice <- c(c('4430','14455'),
+                    c('6088','6089'),
+                    c('4924A','4924B','4924C'), 
+                    c('1703','1704','4406'))
+sources_to_delete <- c()
+instruments_to_delete <- c()
+selected_models <- c('1','2','3A-b','3C-st')
+n_models <- length(selected_models)
+thin_choice <- 1
+cutoff_choice_per_chain <- 25000
+colors <- viridis::viridis(n = n_models, option = 'viridis')
+colors <- c('#31688EFF', 'goldenrod', 'seagreen', 'tomato')
+
+main_loc <- '~/Concordance'
+```
+```{r load_libraries, warning=FALSE, message=FALSE, echo=F}
+library(grid)
+library(rstan)
+library(reshape2)
+library(gridExtra)
+library(grDevices)
+library(ggplot2)
+Sys.setenv(R_MAX_VSIZE = '32GB')
+
+data_loc <- paste0(main_loc, '/realData')
+sim_loc <- paste0(main_loc, '/simulations')
+plot_loc <- paste0(main_loc, '/plots')
+```
+```{r functions, warning=FALSE, echo=FALSE, eval=T}
+get_stan_params <- function(fit){
+  n_warmup <<- fit@sim$warmup
+  n_chain <<- fit@sim$chains
+  n_iter <<- fit@sim$iter
+  n_thin <<- fit@sim$thin
+  n_sim <<- (fit@sim$n_save[1] - n_warmup) * n_chain
+  n_sim_per_chain <<- n_sim / n_chain
+  warmup_per_chain <<- n_warmup
+  draws <<- rstan::extract(fit, permuted = FALSE, inc_warmup = TRUE)
+  warmup_only <<- draws[1:warmup_per_chain, , , drop = FALSE]
+  sampling_per_chain <<- dim(draws)[1] - warmup_per_chain
+  sampling_only <<- draws[(warmup_per_chain+1):dim(draws)[1], , , drop = FALSE]
+  select_sample <- seq(1, cutoff_choice_per_chain, by=thin_choice)
+  samples <<- sampling_only[select_sample, , ]
+  temp <- dimnames(samples)[[3]]
+  samples <<- matrix(samples,
+                             nrow = dim(samples)[1] * dim(samples)[2])
+  colnames(samples) <<- temp
+}
+```
+
+## Loading data
+
+```{r load_data, warning=FALSE, echo=F}
+setwd(data_loc)
+instrument_all <- c('PN', 'MOS1', 'MOS2', 'RGS1', 'RGS2', 'HRCS.LEG',
+                    'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG')
+I_delete <- which(instrument_all %in% instruments_to_delete)
+if(length(I_delete) == 0){instrument <- instrument_all} else {
+  instrument <- instrument_all[which(instrument_all %in% instruments_to_delete)]
+}
+I <- length(instrument)
+tau_matrix <- read.csv('Tau_Matrix_May24.csv', header = T, row.names = 1)
+tau_modified <- tau_matrix[2:11,1:10]
+row.names(tau_modified) <- instrument_all
+if(length(I_delete)>0){
+  tau_modified <- tau_modified[-I_delete,]
+}
+
+filenames <- c('Bandpass015033','Bandpass033054','Bandpass054080',
+               'Bandpass080120','Bandpass120150','Bandpass150182',
+               'Bandpass182220','Bandpass220350','Bandpass350550',
+               'Bandpass550100')
+P <- length(filenames)
+source_to_gti <- read.table('gti_target.txt', header = T)
+source_to_gti <- subset(source_to_gti, !(Source %in% sources_to_delete))
+source <- unique(source_to_gti$Source)
+S <- length(source)
+targets <- unique(source_to_gti$Target)
+Tg <- length(targets)
+source_to_target <- match(source_to_gti$Target, targets)
+S_seq <- match(sources_choice, source)
+
+filenames_data <- paste0(filenames, '.txt')
+filenames_uncertainty <- paste0(filenames, '_uncertainty.txt')
+data_table <- NULL
+uncertainty <- array(0, dim = c(I,S,P))
+for(p in 1:P){
+  Dat <- read.table(filenames_data[p], header = T, row.names = 1)
+  colnames(Dat) <- instrument_all
+  uncertainty_table <- read.table(filenames_uncertainty[p], header = T, row.names = 1)
+  if(length(I_delete)>0){
+    Dat <- Dat[,-I_delete]
+    uncertainty_table <- uncertainty_table[,-I_delete]
+  }
+  if(length(sources_to_delete)>0){
+    uncertainty_table <- uncertainty_table[-which(
+      row.names(uncertainty_table) %in% sources_to_delete),]
+  }
+  Dat <- Dat * (uncertainty_table > 0)
+  Dat_new <- melt(as.matrix(Dat), varnames = c('Source','Instrument'),
+                  value.name = 'Photon')
+  Dat_new <- Dat_new[which(Dat_new$Photon > 0),]
+  Dat_new <- cbind(Dat_new, rep(p, nrow(Dat_new)))
+  Dat_new <- Dat_new[,c(2,1,4,3)]
+  data_table <- rbind(data_table, Dat_new)
+  uncertainty[,,p] <- t(as.matrix(uncertainty_table))
+}
+colnames(data_table) <- c('Instrument', 'Source', 'Passband', 'Photon')
+data_table$log_Photon <- log10(data_table$Photon)
+uncertainty <- apply(uncertainty, 1, 
+                     function(x) median(x[x != 0 & !is.na(x)]))
+```
+
+## Preprocessing
+
+```{r preprocessing-1, echo=F}
+passbands <- c('0.15-0.33', '0.33-0.54', '0.54-0.80', '0.80-1.20', '1.20-1.50',
+               '1.50-1.82', '1.82-2.20', '2.20-3.50', '3.50-5.50',
+               '5.50-10.00')
+lower_bounds <- c(0.15,0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50)
+upper_bounds <- c(0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50,10.0)
+I_unique <- unique(data_table$Instrument)
+S_unique <- unique(data_table$Source)
+P_unique <- c(1:length(passbands))
+N <- length(data_table$log_Photon)
+
+for(i in 1:I){
+  for(p in 1:P){
+    if(is.na(tau_modified[i,p])){
+      data_table <- subset(data_table, 
+                            Instrument != instrument[i] | Passband != p)
+    }
+  }
+}
+IP_table <- table(data_table$Instrument, data_table$Passband)
+tau_modified[IP_table == 0] = NA
+SP_table <- table(data_table$Source, data_table$Passband)
+```
+```{r preprocessing-2, echo=F}
+I_index <- NULL
+S_index <- NULL
+IP_index <- NULL
+SP_index <- NULL
+P_index <- as.integer(factor(data_table$Passband))
+N <- nrow(data_table)
+for(n in c(1:nrow(data_table))){
+  I_index <- c(I_index, which(instrument == as.character(data_table$Instrument[n])))
+  S_index <- c(S_index, which(source == as.character(data_table$Source[n])))
+  rank <- (I_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(IP_table)))[1:rank]
+  IP_index <- c(IP_index, sum(temp!=0))
+  rank <- (S_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+  SP_index <- c(SP_index, sum(temp!=0))
+}
+tau_sq <- (as.matrix(tau_modified)/100)^2
+tau_vectorized <- as.vector(t(tau_sq))
+Sigma <- tau_vectorized[!is.na(tau_vectorized)]
+IP <- max(IP_index)
+SP <- max(SP_index)
+SP2P_map <- sapply(1:SP, FUN=function(sp){unique(P_index[which(SP_index == sp)])})
+SP2S_map <- sapply(1:SP, FUN=function(sp){unique(S_index[which(SP_index == sp)])})
+S2T_map <- sapply(1:S, FUN = function(x){which(targets == source_to_gti[x,2])})
+y <- data_table$log_Photon
+```
+
+\newpage
+
+# Section 1: Tables
+
+```{r table-1, echo=F}
+tab <- table(data_table$Instrument, data_table$Passband)
+colnames(tab) <- passbands
+tab <- as.data.frame.matrix(tab)
+tab <- cbind(Instrument = rownames(tab), tab)
+colnames(tab)[-1] <- passbands
+print(tab, row.names = FALSE)
+```
+
+```{r table-2, echo=F}
+tab <- table(data_table$Source, data_table$Passband)
+colnames(tab) <- passbands
+tab <- as.data.frame.matrix(tab)
+tab <- cbind(Source = rownames(tab), tab)
+colnames(tab)[-1] <- passbands
+print(tab, row.names = FALSE)
+```
+
+```{r table-3, echo=F}
+tab <- table(source_to_target, dnn = NULL)
+tab <- data.frame(Target = names(tab), Frequency = as.integer(tab))
+tab$Target <- targets
+print(tab, row.names = FALSE)
+```
+
+# Section 2: Instrument effects
+
+```{r read_files, warning=FALSE, message=FALSE, echo=F, eval=T}
+setwd(sim_loc)
+sim_samples <- list()
+for(m in seq_along(selected_models)){
+  cat('Loading Model',selected_models[[m]],'\n')
+  fit <- readRDS(paste0('Sim_model_',selected_models[[m]],'.rds'))
+  get_stan_params(fit)
+  M <- n_sim
+  sim_samples[[m]] <- samples
+}
+```
+
+```{r instrument-1, echo=F}
+B_array <- array(NA, dim=c(I,P,n_models,M))
+ip <- 0
+for(i in 1:I){
+  for(p in 1:P){
+    if(!is.na(tau_vectorized[p + (i-1)*P])){
+      ip <- ip + 1
+      B_array[i,p,1,] <- as.vector(sim_samples[[1]][,paste0('B_effect[',ip,']')])
+      B_array[i,p,2,] <- as.vector(sim_samples[[2]][,paste0('B_effect[',ip,']')])
+      B_array[i,p,3,] <- as.vector(sim_samples[[3]][,paste0('B_effect[',ip,']')])
+      B_array[i,p,4,] <- as.vector(sim_samples[[4]][,paste0('B_effect[',ip,']')])
+    }
+  }
+}
+```
+```{r instrument-2, warning=FALSE, echo=FALSE}
+plot_boxplot <- function(slice_index, M, y_limits = NULL,
+                         show_legend = TRUE, save_plot = FALSE) {
+  values <- as.vector(B_array[slice_index, , , ])
+  pbands <- rep(1:P, times = n_models * M)
+  models <- rep(rep(paste0('Model ', selected_models), each = P), times = M)
+    
+  df <- data.frame(
+    Passband = factor(pbands),
+    Models    = factor(models),
+    Value    = values
+  )
+  axis_title_size   <- 20
+  legend_text_size  <- 12
+  legend_title_size <- 20
+  tick_text_size    <- 15
+
+  p <- ggplot(df, aes(x = Passband, y = Value, fill = Models, color = Models)) +
+    geom_boxplot(outlier.shape = NA, width = 0.6, fatten = 1.5) +
+    scale_fill_manual(values = colors) +
+    scale_color_manual(values = colors) +
+    #geom_hline(yintercept = 0.2, linetype = 'dashed') +
+    #geom_hline(yintercept = -0.2, linetype = 'dashed') +
+    theme_minimal() +
+    labs(
+      #title = paste(instrument[slice_index]),
+      x     = 'Passbands (in keV)',
+      y     = 'Rel.Error in Effective Area'
+    ) +
+    theme(
+          axis.text.x  = element_text(size = tick_text_size, angle = 45, hjust = 1),
+          axis.text.y  = element_text(size = tick_text_size),
+          axis.title.x = element_text(size = axis_title_size),
+          axis.title.y = element_text(size = axis_title_size),
+          legend.text  = element_text(size = legend_text_size),
+          legend.title = element_text(size = legend_title_size),
+          legend.position      = c(0, 1),
+          legend.justification = c(0, 1),
+          legend.key.size      = unit(0.7, 'lines')
+    ) + 
+    scale_x_discrete(labels = passbands)
+    
+  if (!is.null(y_limits)) {
+    p <- p + coord_cartesian(ylim = y_limits)
+  }
+  if(save_plot){
+    setwd(plot_loc)
+    ggsave(
+      filename = paste0('boxplots_instrument_',instrument[slice_index],'.pdf'),
+      plot = p,
+      width = 7,
+      height = 5,
+      units = 'in',
+      device = cairo_pdf
+    )
+  }
+  return(p)
+}
+```
+```{r instrument-3, warning=FALSE, echo=F, eval=T}
+plots <- list(NA)
+for (i in 1:5) {
+    plots[[i]] <- plot_boxplot(slice_index = i, M = M, show_legend = T,
+                               y_limits = c(-0.1,0.14), save_plot = save_plot)
+}
+plots[[6]] <- plot_boxplot(slice_index = 6, M = M, show_legend = T,
+                           y_limits = c(-0.12,0.18), save_plot = save_plot)
+plots[[7]] <- plot_boxplot(slice_index = 7, M = M, show_legend = T,
+                           y_limits = c(-0.05,0.30), save_plot = save_plot)
+plots[[8]] <- plot_boxplot(slice_index = 8, M = M, show_legend = T,
+                           y_limits = c(-0.15,0.15), save_plot = save_plot)
+plots[[9]] <- plot_boxplot(slice_index = 9, M = M, show_legend = T,
+                           y_limits = c(-0.10,0.15), save_plot = save_plot)
+plots[[10]] <- plot_boxplot(slice_index = 10, M = M, show_legend = T,
+                           y_limits = c(-0.15,0.32), save_plot = save_plot)
+```
+
+\newpage
+
+# Section 3: Source effects
+
+```{r source-1, eval=TRUE, echo=FALSE}
+G_array <- array(NA, dim=c(S,P,n_models,M))
+source_vectorized <- as.vector(t(SP_table))
+sp <- 0
+for(s in 1:S){
+  for(p in 1:P){
+    rank <- P*(s-1) + p
+    if(source_vectorized[rank] != 0){
+      sp <- sp + 1
+      G_array[s,p,1,] <- as.vector(sim_samples[[1]][,paste0('G_effect[',sp,']')])
+      G_array[s,p,2,] <- as.vector(sim_samples[[2]][,paste0('G_effect[',sp,']')])
+      G_array[s,p,3,] <- as.vector(sim_samples[[3]][,paste0('G_effect[',sp,']')])
+      G_array[s,p,4,] <- as.vector(sim_samples[[4]][,paste0('G_effect[',sp,']')])
+    }
+  }
+}
+```
+```{r source-2, warning=FALSE, echo=FALSE}
+plot_boxplot <- function(slice_index, M, show_legend = TRUE,
+                         legend_pos = c(1,1), y_limits = NULL,
+                         save_plot= FALSE) {
+  values <- as.vector(G_array[slice_index, , , ])
+  pbands <- rep(1:P, times = n_models * M)
+  models <- rep(rep(paste0('Model ', selected_models), each = P), times = M)
+  
+  df <- data.frame(
+    Passband = factor(pbands),
+    Models    = factor(models),
+    Value    = values
+  )
+  axis_title_size   <- 20
+  legend_text_size  <- 12
+  legend_title_size <- 20
+  tick_text_size    <- 15
+  
+  p <- ggplot(df, aes(x = Passband, y = Value, fill = Models, color = Models)) +
+    geom_boxplot(outlier.shape = NA, width = 0.6, fatten = 1.5) +
+    scale_fill_manual(values = colors) +
+    scale_color_manual(values = colors) +
+    theme_minimal() +
+    labs(
+      x     = 'Passbands (in KeV)',
+      y     = 'log Flux'
+    ) +
+    theme(
+          axis.text.x  = element_text(size = tick_text_size, angle = 45, hjust = 1),
+          axis.text.y  = element_text(size = tick_text_size),
+          axis.title.x = element_text(size = axis_title_size),
+          axis.title.y = element_text(size = axis_title_size),
+          legend.text  = element_text(size = legend_text_size),
+          legend.title = element_text(size = legend_title_size)
+    ) + 
+    scale_x_discrete(labels = passbands)
+    
+  if (show_legend) {
+    p <- p + theme(
+      legend.position      = legend_pos,
+      legend.justification = legend_pos,
+      legend.key.size      = unit(0.7, 'lines')
+    )
+  } else {
+    p <- p + theme(legend.position = 'none')
+  }
+    
+  if (!is.null(y_limits)) {
+    p <- p + coord_cartesian(ylim = y_limits)
+  }
+  if(save_plot){
+    setwd(plot_loc)
+    ggsave(
+      filename = paste0('boxplots_source_',source[slice_index],'.pdf'),
+      plot = p,
+      width = 7,
+      height = 5,
+      units = 'in',
+      device = cairo_pdf
+    )
+  }
+  return(p)
+}
+```
+```{r source-3, warning=FALSE, echo=FALSE}
+ylim_list <- list(c(-0.4,1.0), c(-0.4,1.0), c(-1.8,0.0), c(-0.4,1.0))
+legend_list <- list(c(0,1), c(1,1), c(0,1), c(1,1))
+plots <- list()
+for (s in seq_along(sources_choice)) {
+  s_index <- which(targets %in% sources_choice[s])
+  t <- source_to_target[S_seq[s]]
+  plots[[s]] <- plot_boxplot(slice_index = S_seq[s], M = M, show_legend = T,
+                    save_plot = save_plot, legend_pos = legend_list[[t]],
+                    y_limits = ylim_list[[t]])
+}
+grid.arrange(grobs = plots, ncol = 2, nrow = round(length(S_seq)/2,0))
+```
+
+# Section 4: Error variances
+
+```{r sigma-1, echo=FALSE}
+sigma_array <- array(NA, dim=c(I,n_models,M))
+ip <- 0
+for(i in 1:I){
+    sigma_array[i,1,] <- as.vector(sim_samples[[1]][,paste0('sigma2[',i,']')])
+    sigma_array[i,2,] <- as.vector(sim_samples[[2]][,paste0('sigma2[',i,']')])
+    sigma_array[i,3,] <- as.vector(sim_samples[[3]][,paste0('sigma2[',i,']')])
+    sigma_array[i,4,] <- as.vector(sim_samples[[4]][,paste0('sigma2[',i,']')])
+}
+```
+```{r sigma-truescale, warning=FALSE, echo=FALSE, eval=F}
+plot_boxplot <- function(slice_index, M, show_legend = TRUE,
+                         y_limits = NULL, save_plot = FALSE) {
+  values <- as.vector(sigma_array)
+  ins <- rep(1:I, times = n_models * M)
+  models <- rep(rep(paste0('Model ', selected_models), each = I), times = M)
+    
+  df <- data.frame(
+    Passband = factor(ins),
+    Models    = factor(models),
+    Value    = values
+  )
+  axis_title_size   <- 20
+  legend_text_size  <- 12
+  legend_title_size <- 20
+  tick_text_size    <- 15
+  
+  p <- ggplot(df, aes(x = Passband, y = Value, fill = Models, color = Models)) +
+    geom_boxplot(outlier.shape = NA, width = 0.6, fatten = 1) +
+    scale_fill_manual(values = colors) +
+    scale_color_manual(values = colors) +
+    theme_minimal() +
+    labs(
+      title = paste(),
+      x     = 'Instruments',
+      y     = 'Error variance',
+    ) +
+    theme(
+          axis.text.x  = element_text(size = tick_text_size, angle = 45, hjust = 1),
+          axis.text.y  = element_text(size = tick_text_size),
+          axis.title.x = element_text(size = axis_title_size),
+          axis.title.y = element_text(size = axis_title_size),
+          legend.text  = element_text(size = legend_text_size),
+          legend.title = element_text(size = legend_title_size)
+    ) +
+    scale_x_discrete(labels = instrument_all) +
+    theme(
+      axis.text.x = element_text(size = 12, angle = 45, hjust = 1)
+    )
+    
+  if (show_legend) {
+    p <- p + theme(
+      legend.position      = c(0, 1),
+      legend.justification = c(0, 1),
+      legend.key.size      = unit(1, 'lines')
+    )
+  } else {
+    p <- p + theme(legend.position = 'none')
+  }
+    
+  if (!is.null(y_limits)) {
+    p <- p + coord_cartesian(ylim = y_limits)
+  }
+  if(save_plot){
+    setwd(plot_loc)
+    ggsave(
+      filename = 'boxplots_sigma.pdf',
+      plot = p,
+      width = 7,
+      height = 5,
+      units = 'in',
+      device = cairo_pdf
+    )
+  }
+  return(p)
+}
+
+plot_boxplot(slice_index = 1, M = M, show_legend = T, 
+             y_limits = c(0,0.013), save_plot = F)
+```
+```{r sigma-logscale, warning=FALSE, eval=T}
+plot_boxplot <- function(
+  slice_index, M,
+  show_legend = TRUE,
+  y_limits = NULL,
+  save_plot = FALSE) {
+  values <- as.vector(sigma_array)
+  ins <- rep(1:I, times = n_models * M)
+  models <- rep(rep(paste0('Model ', selected_models), each = I), times = M)
+
+  df <- data.frame(
+    Passband = factor(ins),
+    Models   = factor(models),
+    Value    = values
+  )
+  
+  axis_title_size   <- 20
+  legend_text_size  <- 12
+  legend_title_size <- 20
+  tick_text_size    <- 15
+  
+  p <- ggplot(df, aes(x = Passband, y = Value, fill = Models, color = Models)) +
+    geom_boxplot(outlier.shape = NA, width = 0.6, fatten = 1) +
+    scale_fill_manual(values = colors) +
+    scale_color_manual(values = colors) +
+    theme_minimal() +
+
+    labs(
+      title = paste(),
+      x     = 'Instruments',
+      y     = 'Error variance (log scale)'
+    ) +
+
+    scale_x_discrete(labels = instrument_all) +
+
+    theme(
+      axis.text.x  = element_text(size = tick_text_size, angle = 45, hjust = 1),
+      axis.text.y  = element_text(size = tick_text_size),
+      axis.title.x = element_text(size = axis_title_size),
+      axis.title.y = element_text(size = axis_title_size),
+      legend.text  = element_text(size = legend_text_size),
+      legend.title = element_text(size = legend_title_size)
+    )
+
+  if (!is.null(y_limits)) {
+    p <- p + scale_y_log10(limits = y_limits)
+  } else {
+    p <- p + scale_y_log10()
+  }
+
+  if (show_legend) {
+    p <- p + theme(
+      legend.position      = c(0, 1),
+      legend.justification = c(0, 1),
+      legend.key.size      = unit(1, 'lines')
+    )
+  } else {
+    p <- p + theme(legend.position = 'none')
+  }
+
+  if(save_plot){
+    setwd(plot_loc)
+    ggsave(
+      filename = 'boxplots_sigma.pdf',
+      plot = p,
+      width = 7,
+      height = 5,
+      units = 'in',
+      device = cairo_pdf
+    )
+  }
+
+  return(p)
+}
+
+plot_boxplot(slice_index = 1, M = M, show_legend = TRUE,
+             y_limits = c(1e-4, 1e-2), save_plot = save_plot)
+```
+
+# Section 5: Single model instrument effects
+
+```{r single_instrument, warning=FALSE, echo=FALSE, eval=T}
+plot_boxplot <- function(slice_index, M, y_limits = NULL,
+                         save_plot = FALSE, single_col = "#0072B2") {
+    
+    values  <- as.vector(B_array[slice_index, , , ])
+    pbands  <- rep(1:P, times = n_models * M)
+    
+    df <- data.frame(
+        Passband = factor(pbands, levels = 1:P),
+        Value    = values
+    )
+    
+  axis_title_size   <- 20
+  legend_text_size  <- 12
+  legend_title_size <- 20
+  tick_text_size    <- 15
+  
+  stats <- do.call(rbind, lapply(split(df$Value, df$Passband), function(x) {
+        x <- x[is.finite(x)]
+        q1 <- as.numeric(quantile(x, 0.25, names = FALSE))
+        q3 <- as.numeric(quantile(x, 0.75, names = FALSE))
+        iqr <- q3 - q1
+        lo  <- q1 - 1.5 * iqr
+        hi  <- q3 + 1.5 * iqr
+        wlo <- min(x[x >= lo], na.rm = TRUE)
+        whi <- max(x[x <= hi], na.rm = TRUE)
+        
+        data.frame(q1 = q1, q3 = q3, wlo = wlo, whi = whi)
+    }))
+    
+    stats$Passband <- factor(levels(df$Passband), levels = 1:P)
+    stats$x <- as.numeric(stats$Passband)
+    
+    halfw <- 0.2
+    p <- ggplot(stats, aes(x = x)) +
+        
+        # Box (no border)
+        geom_rect(
+            aes(xmin = x - halfw, xmax = x + halfw, ymin = q1, ymax = q3),
+            fill = single_col,
+            color = NA
+        ) +
+        
+        # Whiskers
+        geom_segment(aes(x = x, xend = x, y = wlo, yend = q1),
+                     color = single_col) +
+        geom_segment(aes(x = x, xend = x, y = q3, yend = whi),
+                     color = single_col) +
+        
+        # Whisker caps
+        geom_segment(aes(x = x - halfw/2, xend = x + halfw/2, y = wlo, yend = wlo),
+                     color = single_col) +
+        geom_segment(aes(x = x - halfw/2, xend = x + halfw/2, y = whi, yend = whi),
+                     color = single_col) +
+        
+        geom_hline(yintercept =  0.2, linetype = "dotted") +
+        geom_hline(yintercept = -0.2, linetype = "dotted") +
+        
+        theme_classic() +
+        theme(
+            panel.grid.major.y = element_line(color = "grey85", linewidth = 0.3),
+            panel.grid.major.x = element_line(color = "grey85", linewidth = 0.3),
+            axis.text.x = element_text(angle = 45, hjust = 1),
+            legend.position = "none"
+        )+labs(
+            x = "Passbands (keV)",
+            y = "Rel.Error in Effective Area"
+        ) +
+        scale_x_continuous(
+            breaks = 1:P,
+            labels = passbands
+        ) +
+        theme(
+          axis.text.x  = element_text(size = tick_text_size, angle = 45, hjust = 1),
+          axis.text.y  = element_text(size = tick_text_size),
+          axis.title.x = element_text(size = axis_title_size),
+          axis.title.y = element_text(size = axis_title_size)
+    )
+    if (!is.null(y_limits)) {
+        p <- p + coord_cartesian(ylim = y_limits)
+    }
+    if (save_plot) {
+        setwd(plot_loc)
+        ggsave(
+            filename = paste0("boxplot_instrument_", instrument[slice_index], ".pdf"),
+            plot = p,
+            width = 7,
+            height = 5,
+            units = "in",
+            device = cairo_pdf
+        )
+    }
+    return(p)
+}
+
+plot_boxplot(slice_index = which(instrument == single_instrument_choice), M = M,
+             y_limits = c(-0.1,0.12), save_plot = save_plot, single_col = "#0072B2")
+```
+
+# Section 6: Coloring traget-specific source-effect
+
+```{r target, echo=FALSE, warning=FALSE, eval=T}
+# Section 6: Coloring target-specific source-effect
+
+setwd(sim_loc)
+
+ci_level <- 0.95
+alpha <- (1 - ci_level)/2
+
+brightness <- c(0.6, 1.0, 0.6, 0.8)
+base_cols <- c("red", "blue", "green", "yellow")
+
+cols <- mapply(
+  function(col, b) {
+    adjustcolor(col, alpha.f = 0.25, red.f = b, green.f = b, blue.f = b)
+  },
+  base_cols, brightness,
+  SIMPLIFY = TRUE
+)
+
+mean_linetype <- "dashed"
+mean_linewidth <- 0.4
+
+sp <- 0
+df_list <- list()
+source_vectorized <- as.vector(t(SP_table))
+
+for (s in 1:S) {
+  for (p in 1:P) {
+    rank <- P * (s - 1) + p
+
+    if (source_vectorized[rank] != 0) {
+      sp <- sp + 1
+      temp <- G_array[s, p, 4, ]
+
+      df_list[[length(df_list) + 1]] <- data.frame(
+        Source   = s,
+        Passband = factor(p, levels = 1:P),
+        lower    = quantile(temp, probs = alpha, na.rm = TRUE),
+        upper    = quantile(temp, probs = 1 - alpha, na.rm = TRUE),
+        mean     = mean(temp, na.rm = TRUE),
+        target   = factor(S2T_map[s])
+      )
+    }
+  }
+}
+
+df <- do.call(rbind, df_list)
+
+cols_named <- setNames(cols[seq_along(levels(df$target))], levels(df$target))
+
+target_freq <- table(df$target)
+
+legend_labels <- paste0(
+  targets[as.numeric(names(target_freq))],
+  " (n = ",
+  as.integer(target_freq),
+  ")"
+)
+
+names(legend_labels) <- names(target_freq)
+```
+```{r plot-1, echo=FALSE, warning=FALSE, eval=T}
+axis_title_size   <- 20
+legend_text_size  <- 12
+legend_title_size <- 18
+tick_text_size    <- 15
+
+df <- do.call(rbind, df_list)
+cols_named <- setNames(cols, levels(df$target))
+target_freq <- table(df$target)
+legend_labels <- paste0(targets[as.numeric(names(target_freq))]," (n = ",tab$Frequency,")")
+names(legend_labels) <- names(target_freq)
+
+p_base <- ggplot(df, aes(x = Passband)) +
+  geom_ribbon(
+    aes(ymin = lower, ymax = upper, group = Source, fill = target),
+    alpha = 0.25
+  ) +
+  scale_fill_manual(
+    values = cols_named,
+    labels = legend_labels,
+    name = "Targets (with frequency)"
+  ) +
+  theme_minimal() +
+  labs(
+    x = "Passbands (in keV)",
+    y = expression(paste("log-Flux, ", G[sp]))
+  ) +
+  scale_x_discrete(labels = passbands) +
+  coord_cartesian(ylim = c(-1.4, 2.1)) +
+  theme(
+    axis.text.x  = element_text(size = tick_text_size, angle = 45, hjust = 1),
+    axis.text.y  = element_text(size = tick_text_size),
+    axis.title.x = element_text(size = axis_title_size),
+    axis.title.y = element_text(size = axis_title_size),
+    legend.text  = element_text(size = legend_text_size),
+    legend.title = element_text(size = legend_title_size),
+    legend.position      = c(0.9, 1),
+    legend.justification = c(1, 1),
+    legend.key.size      = unit(0.9, "lines")
+  )
+
+p_mean <- p_base +
+  geom_line(
+    aes(y = mean, group = Source, color = target),
+    linetype = mean_linetype,
+    linewidth = mean_linewidth,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(
+    values = cols_named,
+    labels = legend_labels,
+    name = "Targets (with frequency)"
+  )
+```
+```{r plot-2, echo=FALSE, warning=FALSE, eval=T}
+if (save_plot) {
+  ggsave(filename = file.path(plot_loc, paste0("Targetplot_flux",
+                                               round(ci_level * 100),"CI.pdf")),
+         plot = p_mean,
+         width = 7,
+        height = 5,
+        units = "in",
+        device = cairo_pdf
+  )
+}
+
+print(p_base)
+print(p_mean)
+```

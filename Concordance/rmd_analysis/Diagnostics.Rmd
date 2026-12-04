@@ -1,0 +1,365 @@
+---
+title: 'Diagnostics for all models'
+author: 'Soham Das'
+date: '2026-05-15'
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+# Calculate Rhat and ESS for all parameters thatv are not NA.
+# It can check how many samples required to get ESS > 1000
+# Checks for ranges of b and c
+# Can plot traceplots
+knitr::opts_chunk$set(echo = TRUE, fig.height = 10, fig.width = 8)
+```
+
+# Model 1, 2 and 3-A,B,C,D diagnostics
+
+# Rhat, ESS and Traceplots
+
+```{r user_input, message=FALSE, warning=FALSE, echo=T}
+selected_models <- c('1','2',
+                     '3A-b','3A-s','3A-st',
+                     '3B-b','3B-s','3B-st',
+                     '3C-b','3C-s','3C-st',
+                     '3D-b','3D-s','3D-st'
+                     )
+# For searching part
+req_ESS <- 1000
+thins <- c(1, 2, 4)
+# For evaluation part
+acf_lag_max <- 40
+thin_choice <- 1
+cutoff_choice_per_chain <- 25000
+
+main_loc <- '~/Concordance'
+```
+```{r library and location, warning=FALSE, message=FALSE, echo=F}
+library(dplyr)
+library(rstan)
+library(ggplot2)
+Sys.setenv(R_MAX_VSIZE = '32GB')
+
+sim_loc <- paste0(main_loc, '/simulations')
+```
+
+```{r functions-1, echo=F, eval=T}
+get_stan_params <- function(fit){
+  n_warmup <<- fit@sim$warmup
+  n_chain <<- fit@sim$chains
+  n_iter <<- fit@sim$iter
+  n_thin <<- fit@sim$thin
+  n_sim <<- (fit@sim$n_save[1] - n_warmup) * n_chain
+  n_sim_per_chain <<- n_sim / n_chain
+  warmup_per_chain <<- n_warmup
+  draws <<- rstan::extract(fit, permuted = FALSE, inc_warmup = TRUE)
+  warmup_only <<- draws[1:warmup_per_chain, , , drop = FALSE]
+  sampling_per_chain <<- dim(draws)[1] - warmup_per_chain
+  sampling_only <<- draws[(warmup_per_chain+1):dim(draws)[1], , , drop = FALSE]
+  select_sample <- seq(1, cutoff_choice_per_chain, by=thin_choice)
+  samples <<- sampling_only[select_sample, , ]
+}
+```
+```{r functions-2, echo=FALSE, eval=T}
+get_acf_rhat_ess <- function(cutoff, thin, lag_max=40){
+  select_sample <<- seq(1, cutoff, by=thin)
+  samples <<- sampling_only[select_sample, , ]
+  N <- dim(samples)[1]
+  M <- dim(samples)[2]
+  P <- dim(samples)[3]
+  rhat <- rep(NA, P)
+  ess  <- rep(NA, P)
+  acf_lag <- function(x) {
+    ac <- stats::acf(x, plot = FALSE, lag.max = lag_max, type = 'correlation')$acf
+    as.numeric(ac[-1])
+  }
+  for (p in 1:P) {
+    x <- samples[, , p]
+    chain_means <- colMeans(x)
+    chain_vars  <- apply(x, 2, var)
+    W <- mean(chain_vars)
+    if(W != 0){
+      B <- N * var(chain_means)
+      var_plus <- ((N - 1) / N) * W + B / N
+      rhat[p] <- sqrt(var_plus / W)
+      acf_mat <- matrix(NA, nrow = lag_max, ncol = M)
+      for (k in 1:M) {
+        acf_mat[, k] <- acf_lag(x[, k])
+      }
+      rho_bar <- rowMeans(acf_mat)
+      tau <- 1 + 2 * sum(rho_bar, na.rm = TRUE)
+      tau <- max(tau, 1e-6)
+      ess[p] <- (M * N) / tau
+    }
+  }
+  return(list(Rhat = rhat, ESS = ess))
+}
+
+get_rhat_ess <- function(cutoff, thin) {
+  select_sample <<- seq(1, cutoff, by=thin)
+  samples <<- sampling_only[select_sample, , ]
+  d <- dim(samples)
+  N <- d[1]
+  M <- d[2]
+  P <- d[3]
+  rhat <- rep(NA, P)
+  ess  <- rep(NA, P)
+  for (p in seq_len(P)) {
+    x <- samples[, , p]
+    chain_means <- colMeans(x)
+    chain_vars  <- apply(x, 2, var)
+    W <- mean(chain_vars)
+    if( W != 0){
+      B <- N * var(chain_means)
+      var_plus <- ((N - 1) / N) * W + B / N
+      rhat[p] <- sqrt(var_plus / W)
+      rho_1 <- numeric(M)
+      for (j in 1:M) {
+        v <- x[, j]
+        rho_1[j] <- rho <- max(min(cor(v[-1], v[-N]), 0.99), -0.99)
+      }
+      rho <- mean(rho_1, na.rm = TRUE)
+      tau <- (1 - rho) / (1 + rho)
+      ess[p] <- M * N / tau
+    }
+  }
+  return(list(Rhat = rhat, ESS = ess))
+}
+
+ess_rhat_summary <- function(hist_plot){
+  sumry <- get_acf_rhat_ess(cutoff=cutoff_choice_per_chain, thin=thin_choice)
+  eff_ss <- sumry$ESS
+  rhat <- sumry$Rhat
+  eff_ss <- na.omit(eff_ss)
+  rhat <- na.omit(rhat)
+  print(summary(eff_ss))
+  print(summary(rhat))
+  if(hist_plot){
+    par(mfrow = c(1, 2),
+        mar = c(3, 4, 2, 1),
+        oma = c(0, 0, 1, 0),
+        mgp = c(2, 0.7, 0))
+    hist(rhat,
+         main = 'Rhat', xlab = 'Rhat', col = 'gray', border = 'white')
+    hist(eff_ss,
+         xlab = 'n_eff', ylab = 'Frequency',
+         main = 'Effective Sample Size', col = 'gray', border = 'white')
+  }
+}
+
+plot_trace <- function(samples, param_list, param_name, chain_index = 1) {
+  param_idx <- which(param_list == param_name)
+  if (length(param_idx) == 0) stop('Parameter not found in fit.')
+  M <- dim(samples)[2]   # number of chains
+  N <- dim(samples)[1]   # iterations
+  plot(samples[, chain_index, param_idx],
+       type = 'l',
+       col = chain_index,
+       main = paste0('Trace: ', param_name,
+                     ' (Chain ', chain_index, ')'),
+       xlab = 'Iteration',
+       ylab = param_name)
+}
+```
+```{r sim_detail, echo=F, warning=FALSE, eval=T}
+setwd(sim_loc)
+model_files <- paste0('Sim_model_',selected_models,'.rds')
+fit <- readRDS(model_files[1])
+get_stan_params(fit)
+M <- n_sim
+
+cat('Warmup per chain: ',n_warmup,'\n', sep='')
+cat('Number of chains: ',n_chain,'\n', sep='')
+cat('Samples collected per chain: ',round(n_sim_per_chain,0),'\n', sep='')
+cat('Total samples collected: ',round(n_sim,0),'\n\n', sep='')
+cat('Total models running:',length(selected_models),'\n')
+```
+
+## Section 1: Find minimum sample size requirement
+
+```{r req_sample, warning=FALSE, echo=F, eval=F}
+cat('Calculating number of required samples\n\n')
+for(m in seq_along(selected_models)) {
+  setwd(sim_loc)
+  cat('Working on Model',selected_models[[m]],'.')
+  fit <- readRDS(paste0('Sim_model_',selected_models[[m]],'.rds'))
+  get_stan_params(fit)
+  n_seq <- round(seq(15000, cutoff_choice_per_chain, length.out = 3))
+  temp_vec <- rep(NA, length(thins))
+  for(l in seq_along(thins)){
+    cat('With',thins[l],'thin:\n')
+    temp <- F
+    for(n in seq_along(n_seq)){
+      a <- get_acf_rhat_ess(cutoff=n_seq[n], thin=thins[l], lag_max=acf_lag_max)
+      if(max(a$Rhat, na.rm=T) < 1.01 & min(a$ESS, na.rm=T) > req_ESS){
+        cat(n_seq[n],'samples; max rhat',round(max(a$Rhat, na.rm=T),3),'; min ESS',
+            round(min(a$ESS, na.rm=T),0),'\n\n')
+        temp <- T
+        break
+      }
+    }
+    if(temp == F) cat('More samples needed.\n\n')
+  }
+}
+```
+
+## Section 2: Find ESS, Rhat (for given sample size)
+
+```{r ess_rhat, echo=F, warning=FALSE, fig.width=6, fig.height=3, eval=T}
+setwd(sim_loc)
+df_list <- list()
+cat('Rhat and ESS of all models\n\n')
+for(m in seq_along(selected_models)){
+  cat('Working on Model',selected_models[[m]],'.')
+  fit <- readRDS(paste0('Sim_model_',selected_models[[m]],'.rds'))
+  get_stan_params(fit)
+  ess_rhat_summary(hist_plot=F)
+}
+```
+
+## Section 3: Check range of a, b, c
+
+```{r range_check, warning=FALSE, echo=FALSE, eval=T}
+extract_param_array <- function(samples, name) {
+  par_names <- dimnames(samples)[[3]]
+  if (name %in% par_names) {
+    return(samples[, , name, drop = FALSE])
+  }
+  pattern <- paste0("^", name, "\\[")
+  matched_names <- grep(pattern, par_names, value = TRUE)
+  if (length(matched_names) == 0) {
+    stop(paste0("Parameter '", name, "' not found in samples."))
+  }
+  return(samples[, , matched_names, drop = FALSE])
+}
+
+setwd(sim_loc)
+df_list <- list()
+model_three <- setdiff(selected_models, c('1','2'))
+model_files <- paste0('Sim_model_',model_three,'.rds')
+cat('\nRange of a,b,c for', length(model_three), 'models...\n')
+for (m in seq_along(model_three)) {
+  cat('\nModel ', model_three[m], '.\n', sep = '')
+  fit <- readRDS(model_files[m])
+  get_stan_params(fit)
+  a_vals <- as.vector(a_samples <- extract_param_array(samples, "a"))
+  b_vals <- as.vector(b_samples <- extract_param_array(samples, "b"))
+  c_vals <- as.vector(c_samples <- extract_param_array(samples, "c"))
+  df_list[[m]] <- data.frame(
+    model = model_three[m],
+    b = b_vals,
+    c = c_vals
+  )
+  cat('range of a: ', range(a_vals, na.rm = TRUE), '\n')
+  cat('range of b: ', range(b_vals, na.rm = TRUE), '\n')
+  cat('range of c: ', range(c_vals, na.rm = TRUE), '\n')
+}
+```
+```{r range_b, warning=FALSE, echo=FALSE, eval=TRUE}
+df_all <- bind_rows(df_list)
+summary_df <- df_all %>%
+  group_by(model) %>%
+  summarise(
+    mean_b = mean(b, na.rm = TRUE),
+    lower_95_b = quantile(b, 0.025, na.rm = TRUE),
+    upper_95_b = quantile(b, 0.975, na.rm = TRUE),
+    min_b = min(b, na.rm = TRUE),
+    max_b = max(b, na.rm = TRUE),
+    .groups = "drop"
+  )
+df_all$model <- factor(df_all$model,
+                       levels = summary_df$model[order(summary_df$mean_b)])
+summary_df$model <- factor(summary_df$model,
+                           levels = levels(df_all$model))
+pd <- position_dodge(width = 0.5)
+ggplot(df_all, aes(x = model, y = b)) +
+  geom_boxplot(outlier.alpha = 0.2) +
+  geom_point(data = summary_df,
+             aes(x = model, y = mean_b),
+             color = "red", size = 2,
+             inherit.aes = FALSE,
+             position = pd) +
+  geom_errorbar(data = summary_df,
+                aes(x = model, ymin = min_b, ymax = max_b),
+                width = 0.05, size = 0.5, alpha = 0.6,
+                position = position_dodge(width = 0.2),
+                inherit.aes = FALSE) + geom_hline(yintercept = 1.5, linetype = "dashed", color = "blue") +
+  geom_hline(yintercept = 3, linetype = "dashed", color = "darkgreen") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    title = "Distribution of b across Models",
+    x = "Model",
+    y = "b"
+  )
+```
+```{r range_c, warning=FALSE, echo=FALSE, eval=TRUE}
+summary_df <- df_all %>%
+  group_by(model) %>%
+  summarise(
+    mean_c = mean(c, na.rm = TRUE),
+    lower_95_c = quantile(c, 0.025, na.rm = TRUE),
+    upper_95_c = quantile(c, 0.975, na.rm = TRUE),
+    min_c = min(c, na.rm = TRUE),
+    max_c = max(c, na.rm = TRUE),
+    .groups = "drop"
+  )
+df_all$model <- factor(df_all$model,
+                       levels = summary_df$model[order(summary_df$mean_c)])
+summary_df$model <- factor(summary_df$model,
+                           levels = levels(df_all$model))
+pd <- position_dodge(width = 0.5)
+
+p <- ggplot(df_all, aes(x = model, y = c)) +
+  geom_boxplot(outlier.alpha = 0.2) +
+  geom_point(data = summary_df,
+             aes(x = model, y = mean_c),
+             color = "red", size = 2,
+             inherit.aes = FALSE,
+             position = pd) +
+  geom_errorbar(data = summary_df,
+                aes(x = model, ymin = min_c, ymax = max_c),
+                width = 0.05, size = 0.5, alpha = 0.6,
+                position = position_dodge(width = 0.2),
+                inherit.aes = FALSE) +
+  geom_hline(yintercept = -0.3, linetype = "dashed", color = "blue") +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "blue") +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    title = "Distribution of c across Models",
+    x = "Model",
+    y = "c"
+  )
+print(p)
+```
+
+## Section 3: Traceplots
+
+```{r traceplot-1, dev='pdf', fig.width=6, fig.height=3, warning=FALSE, echo=F, eval=F}
+setwd(sim_loc)
+model_files <- paste0('Sim_model_',model_three,'.rds')
+for(m in seq_along(selected_models)){
+  fit <- readRDS(paste0('Sim_model_',selected_models[m],'.rds'))
+  samples <- rstan::extract(fit, permuted = FALSE)
+  param_list <- fit@sim$fnames_oi
+  plot_trace(samples, param_list, param_name = 'B_effect[1]')
+  plot_trace(samples, param_list, param_name = 'G_effect[1]')
+  plot_trace(samples, param_list, param_name = 'sigma2[1]')
+}
+```
+```{r traceplot-2, dev='pdf', fig.width=6, fig.height=4, warning=F, echo=F, eval=F}
+setwd(sim_loc)
+model_three <- setdiff(selected_models, c('1','2'))
+model_files <- paste0('Sim_model_',model_three,'.rds')
+fit <- readRDS(model_files[1])
+samples <- rstan::extract(fit, permuted = FALSE)
+param_list <- fit@sim$fnames_oi
+plot_trace(samples, param_list, param_name = 'B_effect[1]')
+plot_trace(samples, param_list, param_name = 'G_effect[1]')
+plot_trace(samples, param_list, param_name = 'sigma2[1]')
+plot_trace(samples, param_list, param_name = 'sigma_g2')
+plot_trace(samples, param_list, param_name = 'a')
+plot_trace(samples, param_list, param_name = 'b')
+plot_trace(samples, param_list, param_name = 'c')
+```

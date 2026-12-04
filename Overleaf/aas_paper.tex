@@ -1,0 +1,1603 @@
+%% Beginning of file 'sample701.tex'
+%%
+%% Version 7.0.1. Created May 2025.
+%% Version 7. Created January 2025.  
+%%
+%% AASTeX v7+ calls the following external packages:
+%% times, hyperref, ifthen, hyphens, longtable, xcolor, 
+%% bookmarks, array, rotating, ulem, and lineno 
+%%
+%% RevTeX is no longer used in AASTeX v7+.
+%%
+\documentclass[linenumbers,trackchanges,twocolumn]{aastex701}
+%%
+%% This initial command takes arguments that can be used to easily modify 
+%% the output of the compiled manuscript. Any combination of arguments can be 
+%% invoked like this:
+%%
+%% \documentclass[argument1,argument2,argument3,...]{aastex7}
+%%
+%% Six of the arguments are typestting options. They are:
+%%
+%%  twocolumn   : two text columns, 10 point font, single spaced article.
+%%                This is the most compact and represent the final published
+%%                derived PDF copy of the accepted manuscript from the publisher
+%%  default     : one text column, 10 point font, single spaced (default).
+%%  manuscript  : one text column, 12 point font, double spaced article.
+%%  preprint    : one text column, 12 point font, single spaced article.  
+%%  preprint2   : two text columns, 12 point font, single spaced article.
+%%  modern      : a stylish, single text column, 12 point font, article with
+%% 		  wider left and right margins. This uses the Daniel
+%% 		  Foreman-Mackey and David Hogg design.
+%%
+%% Note that you can submit to the AAS Journals in any of these 6 styles.
+%%
+%% There are other optional arguments one can invoke to allow other stylistic
+%% actions. The available options are:
+%%
+%%   astrosymb    : Loads Astrosymb font and define \astrocommands. 
+%%   tighten      : Makes baselineskip slightly smaller, only works with 
+%%                  the twocolumn substyle.
+%%   times        : uses times font instead of the default.
+%%   linenumbers  : turn on linenumbering. Note this is mandatory for AAS
+%%                  Journal submissions and revisions.
+%%   trackchanges : Shows added text in bold.
+%%   longauthor   : Do not use the more compressed footnote style (default) for 
+%%                  the author/collaboration/affiliations. Instead print all
+%%                  affiliation information after each name. Creates a much 
+%%                  longer author list but may be desirable for short 
+%%                  author papers.
+%% twocolappendix : make 2 column appendix.
+%%   anonymous    : Do not show the authors, affiliations, acknowledgments,
+%%                  and author contributions for dual anonymous review.
+%%  resetfootnote : Reset footnotes to 1 in the body of the manuscript.
+%%                  Useful when there are a lot of authors and affiliations
+%%		    in the front matter.
+%%   longbib      : Print article titles in the references. This option
+%% 		    is mandatory for PSJ manuscripts.
+%%
+%% Since v6, AASTeX has included \hyperref support. While we have built in 
+%% specific %% defaults into the classfile you can manually override them 
+%% with the \hypersetup command. For example,
+%%
+%% \hypersetup{linkcolor=red,citecolor=green,filecolor=cyan,urlcolor=magenta}
+%%
+%% will change the color of the internal links to red, the links to the
+%% bibliography to green, the file links to cyan, and the external links to
+%% magenta. Additional information on \hyperref options can be found here:
+%% https://www.tug.org/applications/hyperref/manual.html#x1-40003
+%%
+%% The "bookmarks" has been changed to "true" in hyperref
+%% to improve the accessibility of the compiled pdf file.
+%%
+%% If you want to create your own macros, you can do so
+%% using \newcommand. Your macros should appear before
+%% the \begin{document} command.
+%%
+\newcommand{\vdag}{(v)^\dagger}
+\newcommand\aastex{AAS\TeX}
+\newcommand\latex{La\TeX}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% The following section outlines numerous optional output that
+%% can be displayed in the front matter or as running meta-data.
+%%
+%% Running header information. A short title on odd pages and 
+%% short author list on even pages. Note that this
+%% information may be modified in production.
+%%\shorttitle{AASTeX v7.0.1 Sample article}
+%%\shortauthors{The Terra Mater collaboration}
+%%
+%% Include dates for submitted, revised, and accepted.
+%%\received{February 1, 2025}
+%%\revised{March 1, 2025}
+%%\accepted{\today}
+%%
+%% Indicate AAS Journal the manuscript was submitted to.
+%%\submitjournal{PSJ}
+%% Note that this command adds "Submitted to " the argument.
+%%
+%% You can add a light gray and diagonal water-mark to the first page 
+%% with this command:
+%% \watermark{text}
+%% where "text", e.g. DRAFT, is the text to appear.  If the text is 
+%% long you can control the water-mark size with:
+%% \setwatermarkfontsize{dimension}
+%% where dimension is any recognized LaTeX dimension, e.g. pt, in, etc.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Use this command to indicate a subdirectory where figures are located.
+%%\graphicspath{{./}{figures/}}
+%% This is the end of the preamble.  Indicate the beginning of the
+%% manuscript itself with \begin{document}.
+%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{multirow, enumitem, enumerate}
+\usepackage{amsmath, amsthm, booktabs}
+\newtheorem{proposition}{Proposition}
+\usepackage{color,xcolor}
+\newtheorem{definition}{Definition}
+%%%%%%%%%%%%%%%%%%%%%%%
+
+\definecolor{darkgreen}{rgb}{0.0, 0.4, 0.0}
+\newcommand{\dvd}[1]{\textcolor{red}{[DvD: {#1}]}}
+\newcommand{\sd}[1]{\textcolor{red}{[SD: {#1}]}}
+\newcommand{\vlk}[1]{\textcolor{darkgreen}{[{#1}]}}
+\usepackage{comment}
+
+\begin{document}
+
+\title{Extended Bayesian Estimation for In-flight Calibration of Space-based Instruments}
+
+%% A significant change from AASTeX v6+ is in the author blocks. Now an email
+%% address is required for each author. This means that each author requires
+%% at least one of the following:
+%%
+%% \author
+%% \affiliation
+%% \email
+%%
+%% If these three commands are not available for each author, the latex
+%% compiler will issue an error and if you force the latex compiler to continue,
+%% it will generate an incomplete pdf.
+%%
+%% Multiple \affiliation commands are allowed and authors can also include
+%% an optional \altaffiliation to indicate a status, i.e. Hubble Fellow. 
+%% while affiliations are indexed as footnotes, altaffiliations are noted with
+%% with a non-numeric footnote that is set away from the numeric \affiliation 
+%% footnotes. NOTE that if an \altaffiliation command is used it must 
+%% come BEFORE the \affiliation call, right after the \author command, in 
+%% order to place the footnotes in the proper location. Because non-numeric
+%% symbols are used, \altaffiliation should be used sparingly.
+%%
+%% In v7+ the \author command takes an optional argument which provides 
+%% additional metadata about the author. Authors can provide the 16 digit 
+%% ORCID, the surname (family or last) name, the given (first or fore-) name, 
+%% and a name suffix, e.g. "Jr.". The syntax is:
+%%
+%% \author[orcid=0000-0002-9072-1121,gname=Gregory,sname=Schwarz]{Greg Schwarz}
+%%
+%% This name metadata in not shown, it is only for parsing by the peer review
+%% system so authors can be more easily identified. This name information will
+%% also be sent to the publisher so they can include it in the CROSSREF 
+%% metadata. Including an orcid will hyperlink the author name to the 
+%% author's ORCID page. Note that  during compilation, LaTeX will do some 
+%% limited checking of the format of the ID to make sure it is valid. If 
+%% the "orcid-ID.png" image file is  present or in the LaTeX pathway, the 
+%% ORCID icon will appear next to the authors name.
+%%
+%% Even though emails are now required for each author, the \email does not
+%% produce output in the compiled manuscript unless the optional "show" command
+%% is used. For example,
+%%
+%% \email[show]{greg.schwarz@aas.org}
+%%
+%% All "shown" emails are show in the bottom left of the first page. Due to
+%% space constraints, only a few emails should be shown. 
+%%
+%% To identify a corresponding author, use the \correspondingauthor command.
+%% The command appends "Corresponding Author: " to the argument it appears at
+%% the bottom left of the first page like the output from \email. 
+
+\author{Soham Das}
+\affiliation{University of Michigan}
+\email{}  
+
+\author{Yang Chen}
+\affiliation{University of Michigan}
+\email{}  
+
+\author{Herman L. Marshall}
+\affiliation{Kavli Institute for Astrophysics and Space Research, Massachusetts Institute of Technology}
+\email{}  
+
+\author{Vinay L. Kashyap}
+\affiliation{Harvard-Smithsonian Center for Astrophysics}
+\email{}  
+
+\author{David A. van Dyk}
+\affiliation{Imperial College, London}
+\email{}  
+
+\author{Michael Smith}
+\affiliation{European Space Astronomy Center, Madrid}
+\email{}  
+
+
+\begin{abstract}
+The ongoing calibration of space-based instruments is essential to ensure accurate measurements of physical quantities such as photon flux. The goal is to obtain a unified photon-flux measurement of a single astronomical source using data obtained with multiple instruments. Calibration involves in-flight adjustments to address discrepancies arising from instrument-specific variations. Taking a statistical approach, we extend a previously proposed additive log-normal hierarchical model with half-variance correction based on a multiplicative physical model for photon counts. The newly proposed Bayesian hierarchical model can leverage domain-specific priors to account for correlated passbands and integrate information across different instruments, sources, and passbands effectively. The model is fitted using Markov chain Monte Carlo and can provide uncertainty quantification for instrument- and source-specific parameter estimation. Moreover, we obtain valid inferences for other structural parameters of the physics model. We use data derived from \textit{Chandra} and XMM-\textit{Newton} X-ray observatories to illustrate the proposed inference procedure.  %By analyzing measurements of the same set of objects from multiple instruments, the model quantifies posterior uncertainties for calibration parameters and infers about structural parameters with statistical significance. This improves the calibration reliability of new equipment.
+\end{abstract}
+
+%% Keywords should appear after the \end{abstract} command. 
+%% The AAS Journals now uses Unified Astronomy Thesaurus (UAT) concepts:
+%% https://astrothesaurus.org
+%% You will be asked to selected these concepts during the submission process
+%% but this old "keyword" functionality is maintained in case authors want
+%% to include these concepts in their preprints.
+%%
+%% You can use the \uat command to link your UAT concepts back its source.
+%\keywords{\uat{Galaxies}{573} --- \uat{Cosmology}{343} --- \uat{High Energy astrophysics}{739} --- \uat{Interstellar medium}{847} --- \uat{Stellar astronomy}{1583} --- \uat{Solar physics}{1476}}
+\keywords{Bayesian hierarchical model, high energy spectral model, shrinkage estimate.}
+%% From the front matter, we move on to the body of the paper.
+%% Sections are demarcated by \section and \subsection, respectively.
+%% Observe the use of the LaTeX \label
+%% command after the \subsection to give a symbolic KEY to the
+%% subsection for cross-referencing in a \ref command.
+%% You can use LaTeX's \ref and \label commands to keep track of
+%% cross-references to sections, equations, tables, and figures.
+%% That way, if you change the order of any elements, LaTeX will
+%% automatically renumber them.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Introduction}\label{sec:introduction}
+
+
+We use space-based instruments for measurement of high-energy signatures of astronomical source, including, most fundamentally, the energy photons and the sky coordinates of their sources. The accuracy of the measurements may be compromised by harsh launch conditions and prolonged orbital operation. The discrepancies between operational and pre-launch measurement accuracy may arise from instrument-specific variations, intrinsic properties of the astronomical objects, and inaccuracies or shifts in the receiver module's readings. Additional factors such as gas leakage, filter degradation, component failure, and contamination buildup can further affect performance \citep{marshall2004calibration}. Calibration of the instruments is required to avoid systematic errors in photon flux measurements. We focus on improving calibration with a better estimate of the instrumental \textit{effective area}, particularly to model the uncertainty associated with shifts in the flux measurements. The effective area is considered as an equivalent area over which the instrument effectively collects photons, that is typically smaller than the instrument's geometric area.
+%\vlk{All this reads as too general (as does the title).  We are strictly limited to accounting for spectral distortions in effective area estimates, are we not?  We don't consider PSF calibration, or delve into the details of why calibration may {\sl shift}.  Note that shifts in calibration are fine, it is the {\sl uncertainty} in the shift that is of concern here.}
+
+Calibration is typically performed in two phases: first in a controlled laboratory environment and second through in-flight calibration. Ground-based measurements are insufficient for this purpose, as they are taken under environmental conditions that differ significantly from those encountered in orbit \citep{weisskopf2002chandra}. In this article, we focus exclusively on in-flight calibration methods that leverage comparisons of data from multiple photon sources using multiple instruments. Developing a procedure for obtaining reliable adjustments from data collected across multiple objects and instruments is known as the calibration concordance problem \citep{chen2019calibration}. It is also insufficient to compare observations of different sources obtained with a single instrument, because this does not account for instrument-specific biases \citep{lee2011accounting}. Two notable studies, \citep{chen2019calibration} and \citep{marshall2021concordance}, have made progress in this area by applying Bayesian methods to model the effective area of high-energy astronomical instruments using statistical shrinkage estimates. Although these models include energy passband-specific factors, they ignore interactions between photon sources and passbands. Indeed, there is no established general calibration procedure for in-flight instrument calibration that accounts for spectral distortions. This work aims to establish statistically principled calibration standards using data from multiple instruments with multiple correlated bandpasses observing the same set of sources, thereby improving upon the empirical procedures traditionally employed by the astronomy community. More precisely, in this paper, we account for spectral distortions in effective area estimates, seeking to (partially) resolve the calibration concordance problem in the high-energy spectral models.
+
+% To estimate instrument-specific biases, observations of multiple sources are obtained using multiple instruments.
+
+
+We introduce a Bayesian hierarchical model that incorporates passband-wise correlation and a parametric spectral model for source fluxes, neither of which has been considered in the literature. Due to the large number of unknown parameters relative to the available number of observations, the resulting model is highly flexible but only weakly identifiable, meaning some parameters are not uniquely estimable without additional constraints. Hence, we further constrain the model with a parametric spectrum for the source fluxes. Taking a Bayesian perspective, we use the resulting posterior distribution to estimate the model parameters and their uncertainty, to evaluate model performance, and to assess calibration. This requires us to obtain a Monte Carlo sample from the posterior distribution. Given the complexity of this distribution, we use Hamiltonian Monte Carlo (HMC) with a No-U-Turn Sampler (NUTS). (See \citet{neal1993probabilistic} and \citet{hoffman2014no} for details of HMC and NUTS.) 
+%We subsequently used these posterior samples to evaluate our model's performance and assess calibration. 
+A notable advantage of the proposed model, given the complexity and (in)feasibility of obtaining the desired astronomical observations, is that we do not require all passbands to be observed with all instruments for all sources.
+%yielding a full-factorial design in the experiments. 
+We show theoretically that the available data can be used to obtain valid estimates of the effective area and source fluxes. Thus, our model provides reliable estimates and uncertainties for instrument- and passband-specific calibration corrections and for the spectral parameter;
+all of which can be used for subsequent measurement corrections and instrument adjustments.   %A key advantage of this hierarchical modeling approach is its ability to accommodate missing data (unobservable source-instrument-passband combinations) \dvd{I think you need to say what you mean by missing data in this context. Do you mean that the observations do not form a full factorial (source $\times$ instrument) design? I don't think this would be called missing data by the average astronomer. I think you can still use the term in that case, we just need some explanation. } as the posterior estimates are derived solely from available observations. 
+
+%\dvd{What is the science goal? This needs to be clearly stated. Are you estimating the spectral parameters of these individual sources? Some sort of calibration correction for each instrument that can be used in subsequent analyses? This can be stated in scientific as well as statistical terms. ``reliable estimates of instrument-specific calibration corrections'' or similar.}
+
+The remainder of this paper is organized as follows. In Section~\ref{sec:data_measurement_framework}, we present a detailed overview of the instrument calibration data. Section~\ref{sec:methodology} describes the proposed methodology, including the motivation for our approach and the specification of the models. In this section, we introduce three models that differ in the degree of constraint imposed through their prior structures. Section~\ref{sec:model_evaluation} presents theoretical properties of the models and describes the information criterion used to select the most appropriate specification. In Section~\ref{sec:results} we illustrate the application of our concordance models to the calibration data obtained from the Chandra and XMM-Newton X-ray observatories, and then compare the performance of the competing models. Using the selected model, we obtain (i) corrected effective areas for all instrument-passband combinations, (ii) estimates of the structural parameters of the spectral model, and (iii) reliable estimates of source fluxes.
+%It includes missing value estimation and a test procedure to gauge the quality of our estimation. 
+We also show how our calibration model can be used to examine changes in the effective areas of
+%whether the calibration data are capable of revealing how the effective areas can change over time for instruments under study, such as 
+XMM-Newton's MOS.M1 and MOS.M2 instruments over time.
+%the temporal dependence of log-effective area across various instruments. 
+Finally, Section~\ref{sec:conclusion} summarizes our contributions and outlines future directions for the methodological development of calibration concordance.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Data and Measurement Framework}\label{sec:data_measurement_framework}
+
+We motivate calibration concordance by reviewing the fundamental quantities governing X-ray measurements. In particular, we describe how the source flux, energy passband, and instrument effective area jointly determine the transformation of photon spectra into the detector counts used for calibration. We then describe the data analyzed in this article.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Effective Area and Source Flux}\label{sec:fundamental_quantity}
+
+Throughout this paper, we use  $i$, $s$, and $p$ to index instrument, source, and passband, respectively, and refer to each using its enumerated label. The photon energy $E$ in our study ranges from $0.15$ to $ 10.0$ keV and is divided into ten passbands. Each energy passband interval is denoted by $\mathcal{E}_p$ where $p=1, \ldots, P$ and $P=10$. These passbands are ordinal variables, with lower passbands corresponding to lower energy levels. 
+
+Let $n_E(\theta_s)$ be the photon spectrum for source $s$ in units of photons per unit area %per unit energy 
+at energy $E$, where $\theta_s$ represents the vector of spectral parameters for source $s$, including an overall normalization factor $n_s$ with the same units as $n_E$. The spectral shape is given by 
+\begin{equation}\label{eqn:spectral_shape}
+    q(E; {\tilde{\theta_s}}) = 
+    \frac{{E} \ n_E(\theta_s)}
+    {{E_0}\ n_s} 
+\end{equation}
+as a function of $\theta_s {\equiv (n_s, \tilde{\theta_s})}$, {where $E_0=1$keV}. 
+%and $n_s = \sum_{p}\int_{\mathcal{E}_p} n_E(\theta_s) dE$, such that the spectral shape \eqref{eqn:spectral_shape} integrates to $1$.  
+The total flux (in units of erg/cm2/s) of source $s$ in energy passband $\mathcal{E}_p$ is denoted
+\begin{equation}
+\label{eqn:flux}
+F_{sp} = 
+\int_{\mathcal{E}_p} 
+{E}  \
+n_E(\theta_s) \ {\rm d}E = n_s {E_0}\int_{\mathcal{E}_p} q(E; {\tilde{\theta_s})} \ {\rm d}E.
+\end{equation}
+{The definition of source flux used in this paper differs from that in \citet{marshall2021concordance}. (This is due to the difference in the methods used to compute the fluxes, see Section~\ref{subsec:observed_c}.) In this paper fluxes have units erg/cm2/s, resulting in an extra factor of energy (erg) in the integral over the bandpass in Equation~\eqref{eqn:flux} as compared to \citet{marshall2021concordance}.}
+%\footnote{\bf{Add footnote comparing this to the def'n in Paper 2.}}
+%\dvd{Should $n_s$ depend on $p$. That is, do we normalize the spectra separately in each passband? For now, I assume that it is a global normalization parameter.\\\\
+%Soham: I think that given a source, the energy spectrum is a fixed distribution and $\theta$ should not depend on $E$. To handle the magnitude, we divide it by $n_s$. If we use passband-specific $n_{sp}$, and $\theta$ depends only on $s$, then we should have $q(E;\theta_s)=\frac{1}{P}\sum_pn_E(\theta_s)/n_{sp}\mathbf{1}_{[E\in\mathcal{E}_p]}$. This implies $\int_{\mathcal{E}_p}q(E;\theta_s) dE=\frac{1}{P}\int_{\mathcal{E}_p}n_E(\theta_s)/n_{sp} dE=1/P$ for every passband $p$. This model constraint would produce unreasonable energy density function ${q}$ where $q$ has equal mass $1/P$ for each passband. In our case, we can model $\log n_s\int_{\mathcal{E}_p}q(E,\theta_s)dE$ with discrete variable $G_{sp} \sim N(g_{sp},\sigma_{sp}^2)$ separately for every passband $p$. Since the flux parameter we use in model fitting is obtained by integrating over $\mathcal{E}_p$, it makes sense for the flux parameters $g$ and $\sigma$ to depend on both source and passband. Also, $\int_{\mathcal{E}_p}q(E,\theta_s)dE=1$, meaning $G_{sp}$'s are correlated over index $p$, that is why $\sigma_{sp}^2$ depends on $p$ through correlation. More precisely in vectorized format, we model
+%\begin{equation*}
+%\Big[\Big[\log (n_s\int_{\mathcal{E}_p}q(E,\theta_s(E))dE)\Big]\Big]_P \sim \mathcal{N}_P(\boldsymbol{g}_s,\Sigma_s),
+%\end{equation*}
+%where $\Sigma_s$ can have heteroskedasticity and correlation. Note that in Table \ref{tab:model_priors}, the mean $g_p$ of $G_{sp}$ does not depend on $s$. To do that  we can have hyperparameters $a$, $b$ or $c$ in Table \ref{tab:model_priors} dependent on $s$.}
+%so 
+%\begin{equation}
+%\label{eqn:nj}
+%n_s = \frac{F_{sp}}{\int_{\mathcal{E}_p} q(E; \theta_s) {\rm d}E} \equiv \frac{F_{sp}}{\tilde{q}_{sp} \Delta_p}
+%\end{equation}
+%where $\Delta_p$ is the width of passband $p$ in units of energy.
+
+Although the objective of space-based X-ray telescopes is {often} to measure the photon flux $q(E;\theta_s)$, in this work, we focus on the calibration of the instruments and bandpasses by analyzing the concordance of their flux measurements, i.e., the values of $F_{sp}$ observed by each instrument. We cannot directly compare the observed flux with its true value, since the true photon flux is never known. Therefore, we need to introduce the concept of \textit{effective area}, which quantifies the photon collection efficiency of the instruments, and ultimately enables the comparison of observed flux values across instruments and sources. 
+
+%Instead, we estimate the effective area \sd{Do we need to describe effective area here?} of an instrument's reflector from the observed flux, and then compare it with the corresponding true geometric area \sd{Is `geometric area' correct wording, since we never truly compare effective area with geometric area}. Any deviation of the estimated effective area from its true value would indicate the need of calibration.
+
+We formulate the effective area of instrument $i$ in passband $p$ as $A_{ip}  \alpha_{i}(E)$, where $\alpha_{i}(E)$ represents the known shape of the effective area curve for instument $i$.
+%For each passband $p$, the shape function is normalized such that $\int_{\mathcal{E}_p} \alpha_i(E) d E=1$.
+%\dvd{Is it helpful, necessary, or confusing to include the $p$ subscript on $\alpha$? It is required if we normalize the passbands separately. But maybe we don't need to do this?}
+We assume that the $\alpha_{i}(E)$ is known but the $A_{ip}$ is not, reflecting the fact that the relative effective area across a narrow band of energies is generally better known than its absolute value. This is the same assumption made in \citet{chen2019calibration} and \citet{marshall2021concordance}.
+
+We consider an absorbed power-law spectrum in each of the ten passbands in Definition~\ref{def:spectralmodel}. 
+\begin{definition}[X-ray Spectra Model] \label{def:spectralmodel}
+The {spectral shape} for source $s$ %$n_E(\theta_s)$ 
+(in ph/cm$^2$/s/keV), is given by
+\begin{equation*}
+q(E;{\tilde{\theta_s}}) = 
+ {\left(\frac{E}{E_0}\right)^{1-\tilde{\Gamma}_s} }
+ \exp\Big\{-N_H \sigma(E) + \gamma_s [\, \log(E/{E_0})\,]^2\Big\},
+\end{equation*}
+%\dvd{I didn't think we needed to change the power from $-\Gamma$ to $1-\Gamma$. Note the relationship betwen $n_E$ and $q$ in Eq'n 1.}
+%where %$E_0=1$ keV,  $n_s$ is a normalization factor at reference energy $E_0$. 
+{where $\theta_s = ({n_s}, \Gamma_s, \gamma_s)$,} $N_{\rm H}$ is the {(assumed known)} interstellar medium (ISM) column density in atoms/cm$^2$, and $\sigma(E)$ is the cross-section of the ISM in cm$^2$. 
+This results in a band-wise log-scale flux from the above spectral model with parameters $\theta_s = (a, b, c)$ given by 
+\begin{equation}
+\label{eqn:spectrum_model_log}
+    g_p(\theta_s) = a + \log \int_{E\in \mathcal{E}_p} E^{1-b + c \log E} e^{-N_{\rm H} \sigma(E)}{\rm d}E, 
+\end{equation}
+{where $a=\log(n_s) +\tilde{\Gamma}_s\log(E_0)$, $b=\Gamma_s$, and $c=\gamma_s$. The dependency of $(a, b, c)$ on index $s$ is surpressed to simplify notation.}% We note that in this definition, for notational simplicity, we supress the dependency on index $s$ for all parameters except $\theta_s$.}
+\end{definition}
+
+%\dvd{There is something strange about the paramterization:  If $E_0=1$keV then there is only one free parameter among $a$ and $b$. Should there be an $n_0$ in $a$? See (7). Note Herman says ``once you take the log of the fluxes, the $E_0$ terms are irrelevant'' }{this is the logarithm of equation (2), the flux, so there is an $n_s$}
+%{HLM: I made a few changes to the definition because $\theta_s$ includes $n_s$ but the definition of $q$ does not.  Also, the equation for $a$ wasn't quite right.  Personally, I would have written the integral as a function of $x = E/E_0$, so it is then unitless.  Then, there'd be a factor of $E_0^2$ out front and inside the equation for $a$.}
+%If $p$-th passband $\mathcal{E}_p$ is defined by energy limits $[E_{1p},E_{2p}]$, then we can approximate $\sigma(E)$ for passband $\mathcal{E}_p$ as
+%\begin{equation}
+% \label{eqn:flux_simple}
+%    \sigma_p = (E_{0p}/\tilde E_p)^{-\zeta_p},
+%\end{equation}
+%where $E_{0p}=[(E_{2p} + E_{1p})/2]$, $\tilde{E_p} = 0.192$ and $\zeta_p = 2.83$ for $p=1$ and $p=2$, and $\tilde E_p = 0.185$ keV and $\zeta_p = 2.4$ for all other passbands $p$.
+
+%Parameters $a, b,$ and $c$ are to be estimated. 
+In practice, $\sigma(E)$ is calculated approximately within each energy band, as we detail in Definition~\ref{model_3}. In Section~\ref{subsec:observed_c}, we describe a crude procedure to derive physically meaningful ranges for $a, b,$ and $c$, which are used {as starting values} in the subsequent Bayesian model. 
+This procedure uses the calibration data in a minimal manner in an effort to avoid double use of the data. 
+%We note that the procedure for deriving the ranges remains utilizing the data in a minimal way in order not to effectively result in using data twice. 
+
+%\sd{What if we define effective area like this: the effective area of instrument $i$ at energy $E$ is represented as $A_i(E)\alpha_i(E)$ where $\int_{\mathcal{E}_p}\alpha_i(E)dE=1$. Then we define the absolute effective area for passband $p$ as $\tilde{A}_{ip}$, where $\tilde{A}_{ip}\int_{\mathcal{E}_p}\alpha_i(E)dE=\int_{\mathcal{E}_p}A_i(E)\alpha_i(E)dE$, or $\tilde{A}_{ip}=\int_{\mathcal{E}_p}A_i(E)\alpha_i(E)dE$. This implies that the `effective area' for our analysis $\tilde{A}_{ip}$ is a weighted average of absolute effective area $A_i(E)$ over passband $\mathcal{E}_p$. We can redefine $\tilde{A}$ as $A$ once we completely shift from continuous $E$ to discrete passabnd $p$.}
+
+\subsection{Multiplicative Model for Expected Counts}
+
+\label{subsec:multiplicativemodel_expected}
+
+Suppose that the passband $\mathcal{E}_p$ of instrument $i$ is composed of $\mathcal{K}_{ip}$ photon-counting detector channels. 
+%If a detector records photon counts in a total of  $\mathcal{K}_{ip}$ many channels in passband interval $\mathcal{E}_p$ for instrument $i$, 
+The \textit{expected} photon count in channel $k$ is related to the true photon energy $E$ via the product of photon spectrum, effective area, and exposure time. We denote this expected count by 
+\begin{equation*}
+C_{ispk} = t_{is}  \int_{\mathcal{E}_p} A_{ip}\alpha_{i}(E) n_E(\theta_s) \Phi_{ik}(E) {\rm d}E,
+\end{equation*}
+where $t_{is}$ is the exposure time. The instrument response function $\Phi_{ik}(E)$ tabulates the probability that a photon of energy $E$ is recorded in detector channel $k$, with
+\begin{equation}
+\sum_p\sum_{k\in\mathcal{K}_{ip}} \Phi_{ik}(E) = 1.
+\end{equation}
+Plugging in the expressions for $n_E(\theta_s)$ and $F_{sp}$ given in Equations \eqref{eqn:spectral_shape} and \eqref{eqn:flux}, we obtain $C_{ispk} ={E_0}\, \hat{T}_{ispk} \,A_{ip} \,F_{sp} $,
+where 
+\begin{equation}\label{eqn:estimate_t}
+\hat{T}_{ispk}(\theta_s) =
+t_{is}\frac
+{\int_{\mathcal{E}_p} \alpha_{i}(E)\,{\frac{E_0}{E}}q(E; \theta_s)\Phi_{ik}(E)\,{\rm d}E}
+{\int_{\mathcal{E}_p} q(E; \theta_s) \,{\rm d}E}
+\end{equation} 
+can be calculated numerically given the effective area curve $\alpha_{i}(E)$ and the parameter $\theta_s$.
+%\begin{eqnarray}\label{eqn:count_ispk}
+%C_{ispk} & = & \left[t_{is} \frac{ \int_{\mathcal{E}_p} \alpha_{ip}(E) q(E; \theta_s) \Phi_{ik}(E) {\rm d}E}{\int_{\mathcal{E}_p} q(E;\theta_s) dE} \right] A_{ip} F_{sp}\nonumber\\
+%           & \equiv & \hat{T}_{ispk} \,A_{ip} \,F_{sp}.
+%\end{eqnarray}
+Aggregating over the passbands, we obtain
+\begin{equation}\label{eqn:mean_formula}
+C_{isp}
+=\sum_{k\in\mathcal{K}_{ip}}
+\ \hat{T}_{ispk}\ A_{ip}\ F_{sp} / {E_0} 
+= \hat{T}_{isp}\ A_{ip}\ F_{sp}/ {E_0} .
+\end{equation}
+\noindent
+For simplicity, we refer to %the scale
+$A_{ip}$ as the ``effective area''.
+%in the remainder of this paper.
+
+%Since we assume that the shape of effective area $\alpha_{ip}(E)$ is known (but not its scale $A_{ip}$), $\hat{T}_{isp}$ can be calculated from the expression
+%\begin{equation}\label{eqn:estimate_t}
+%\hat{T}_{ispk}(\theta_s) = t_{is}\frac{\int_{\mathcal{E}_p} \alpha_{ip}(E)\,q(E; \theta_s)\Phi_{ik}(E)\,{\rm d}E}{\int_{\mathcal{E}_p} q(E; \theta_s)\,{\rm d}E},
+%\end{equation} 
+%by plugging in $q(E;\theta_s)$ from \eqref{eqn:estimate_t}. 
+%We calculate $\hat{T}_{ispk(\theta_s)}$ numerically in a manner that depends only weakly on 
+
+
+
+\subsection{Observed Photon Fluxes}
+\label{subsec:observed_c}
+Due to complications of data recording, instead of directly using observed photon counts, we follow a standard protocol to derive photon-count summaries, $c_{isp}$, an equivalent observed version of the expected photon count $C_{isp}$.% defined in Equation~\eqref{eqn:mean_formula}. 
+In this section, we describe how we compute observed fluxes (which gives $c_{isp}$). This material is not required for the main results and is included for readers interested in the technical details.
+
+
+The photon flux $\hat{f}_{isp}$ is calculated {from Equation~\eqref{eqn:flux} and Definition~\ref{def:spectralmodel}} %\dvd{separately from what?} 
+through an absorbed power-law spectrum with known column density $N_H$ and unknown slope $\tilde{\Gamma}_{is}$,
+%\begin{equation}\label{eqn:power_law}
+%\hat{f}_{isp} = n_{0,is} {E_0} \int_{\mathcal{E}_p} (E/E_0)^{1-\tilde{\Gamma}_{is}} e^{-N_{\rm H} \sigma(E)} dE,
+%\end{equation}
+%\dvd{Can we use parameters that are consistent with (3)?}
+\noindent
+%where $E_0$ = 1 keV, and 
+where $n_{0,is}$ {(corresponding to $n_s$ in Equation~\eqref{eqn:flux})} is a known normalization factor at reference energy $E_0=1eV$ and  
+%$N_{\rm H}$ is the interstellar medium column density in atoms/cm$^2$, and $\sigma(E)$ is the cross-section of the ISM in cm$^2$.
+the flux units are $10^{-11}$ erg/cm$^2$/s.  Except for setting $N_{\rm H}$ to externally determined values specific to each object, we do not attempt to tie the spectral parameters fitted to each band. For each instrument and GTI (Good Time Interval), the absorbed flux in each band is computed using the model \eqref{eqn:spectrum_model_log}
+by numerical integration using the fitted values.
+%\dvd{What is the ``unabsorbed flux''? Can you use $\hat\Gamma$ for the fitted value? Is this the MLE?}
+%\dvd{{\bf READ ME (18 Dec 2025):} I think we have fixed this -- by removing the references to the unabsroed flux and fitted value. Herman says we cam simplify this and the previous paragraph. This is just saying that we are doing what is described near (7) in order to compute the fluxes used in our concordance analysis}
+%\vlk{I am confused by what exactly is being done here.  Is it the case that fits are carried out for the full energy range, including NH, but the absorbed/unabsorbed flux is estimated for each passband separately, or is the fit done separately for each passband, with (or without?) a fixed NH?}
+We expect the values of ${\hat f_{isp}}$  to depend only weakly on the estimates of $\tilde{\Gamma}_{is}$: small deviations would not result in significant changes. Not all instruments are sensitive to all the passbands we consider. Thus, some of the passband-specific fits were unreliable due to insufficient signal.
+
+Calibration scientists provide default estimates $a_{ip}$ and measurement uncertainties $\tau_{ip}$ for the effective areas $A_{ip}$. In Section~\ref{sec:methodology}, we use $a_{ip}$ and $\tau_{ip}$ to formulate prior distributions for the effective areas in our Bayesian model. Using the $a_{ip}$, the passband-wise photon counts are calculated (based on Equation~\eqref{eqn:mean_formula}) as
+\begin{equation}\label{eqn:count_isp}
+c_{isp} = \sum_{k\in{\cal K}_{ip}} c_{ispk}% = a_{ip} \hat{f}_{isp} \sum_{k\in{\cal K}_{ip}} \hat{T}_{ispk}
+\equiv \, \hat{T}_{isp} \, a_{ip} \,\hat{f}_{isp} / {E_0} .
+\end{equation}
+This gives the observed photon fluxes, i.e., noisy measurements of $C_{isp}$ that we use as data.
+
+
+%The photon-count summaries $c_{isp}$ are computed separately for each instrument–source–passband combination. We fit a robust local model within each of the $P$ passbands (for each observed source$\times$instrument combination) using available prior information for $A_{ip}$ and $B_{ip}$. Finally, the estimated value of $A_{ip}$ is compared with its prior estimate $a_{ip}$ for concordance. In summary, we use the known instrumental and spectral quantities to compute photon counts for each observation, and then jointly re-estimate those underlying parameters from observed photon counts. Our goal is to derive principled estimators of $A_{ip}$ and $F_{sp}$ from observed photon counts $c_{isp}$, where its expected photon counts are related as \eqref{eqn:mean_formula}.
+
+
+%However, when estimating $T_{isp}$, we fit the $P$-dimensional parameter $\{\tilde{\Gamma}_{sp}, p=1,\ldots, P\}$, resulting in a highly flexible overall spectral model for each source. Thus, we estimate $T_{isp}$ with $\hat T_{isp}= T_{isp}(\hat{\tilde{\Gamma}}_{sp})$. %\sd{$\Gamma$ notation is used for prior covariance and all subsequent proofs, see Table \ref{tab:model_priors}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Data Description}\label{sec:data_description}
+
+
+%Ten instrument combinations   were determined to be sufficiently distinct to warrant cross-calibration using multiple source-instrument combinations. Each of the ten instruments is used to measure photons from $45$ sources. 
+
+
+
+
+The data analyzed in this study are similar to those used in \citep{marshall2021concordance}. They were obtained using ten instruments, each on board the \textit{Chandra} or the XMM-\textit{Newton} X-ray observatory, see Figure \ref{fig:photon_heatmap}, and 
+selected because they are sufficiently distinct to warrant cross-calibration using multiple source-instrument combinations.
+A subset of {45} XCAL sources was selected for detailed analysis; each was observed by at least two instruments (and at least once by each of Chandra and XMM). % 2 of the 10 instruments. %\dvd{or should that be at least two of the Chandra instruments?}
+The sources are from four AGNs, specifically, from the quasars/blazars: 3C 273, Mk 590, PKS 2155-304, and 1H 1426$+$428.
+% Deleted AGN: Mk 421
+We refer to these AGNs as `targets'. Table~\ref{tab:target_count} lists the number of sources considered for each of the AGN targets and the names of ten of the 45 sources appear in Table~\ref{tab:source_counts}. The blazars are 3C 273, 1H1426$+$428, Mk 421, Mk 590, and PKS 2155$-$304, for which $N_{\rm H}$ is 1.79, 1.55, 1.61, 3.07, and 1.36, respectively.
+
+
+\begin{table}[t!]
+\centering
+\caption{Number of sources associated to each of the four AGN targets in the dataset.}
+\begin{tabular}{lcccc}
+\hline\hline
+&\multicolumn{4}{c}{AGN Targets}\\
+\cline{2-5}
+& 3C273 & H1426+428 & Mkn590 & PKS2155-304 \\ 
+\hline
+Sources & \multirow{1}{*}{18} & \multirow{1}{*}{2} & \multirow{1}{*}{3}  & \multirow{1}{*}{22}\\
+%Count \\
+\hline
+\end{tabular}
+\label{tab:target_count}
+\end{table}
+
+
+
+
+
+
+Due to flux and spectral variability, only strictly simultaneous observations are used, resulting in a unique GTI (good time interval) for each data set, which we use as a source label. XMM allows simultaneous data collection in all five of its instruments (PN, MOS1, MOS2, RGS1, RGS2), as does Chandra in the HEG and MEG datasets. Thus, these data share the same time intervals.  Thus, for datasets which include XMM, there are up to four XMM instruments, and for datasets which include Chandra, there are either one or two instruments with the same interval %over which the observations are carried out
+(i.e., the same GTIs).
+
+
+
+
+
+%{Namely, we consider 45 independent sources, each of them might be observed by a few instruments, in our analysis. For example, table~\ref{tab:source_counts} gives the number of observations of ten of the 45 sources observed by each passband.} 
+%From now on, we shall call the 45 observations as sources. \dvd{This is rather confusing terminology. It sounds like you are saying there are multiple sources for each source. Why not just call them observations or datasets?}
+
+\begin{deluxetable*}{lcccccccccc}
+\tablecaption{Joint frequencies of 10 instruments and 10 passbands. The ten passbands are represented by their indices.}% A zero count in any cell indicates that the parameter $B_{ip}$ for that instrument–passband pair is not estimable.
+\label{tab:instrument_counts}
+\tablehead{
+\multicolumn{1}{c}{\multirow{2}{*}{\footnotesize Instrument}} & \multicolumn{10}{c}{Passband Indices}\\
+\cline{2-11}
+ & \colhead{1} & \colhead{2} & \colhead{3} & \colhead{4} & \colhead{5} & \colhead{6} & \colhead{7} & \colhead{8} & \colhead{9} & \colhead{10}
+}
+\startdata
+{\scriptsize PN}        & 39 & 43 & 43 & 43 & 43 & 43 & 42 & 43 & 43 & 43 \\
+{\scriptsize MOS1}      & 33 & 41 & 41 & 41 & 40 & 40 & 40 & 41 & 41 & 41 \\
+{\scriptsize MOS2}      & 36 & 38 & 38 & 38 & 37 & 37 & 37 & 38 & 38 & 38 \\
+{\scriptsize RGS1}      &  0 & 45 & 45 & 45 & 42 & 42 &  0 &  0 &  0 &  0 \\
+{\scriptsize RGS2}      &  0 & 45 & 45 & 45 & 39 & 39 &  0 &  0 &  0 &  0 \\
+{\scriptsize HRCS.LEG}  &  8 &  8 &  8 &  8 &  8 &  8 &  7 &  8 &  5 &  0 \\
+{\scriptsize ACIS.MEG}  &  0 &  6 & 15 & 16 & 16 & 16 & 16 & 16 & 16 & 10 \\
+{\scriptsize ACIS.HEG}  &  0 &  0 &  0 & 16 & 14 & 14 & 16 & 17 & 17 & 17 \\
+{\scriptsize ACIS.LEG}  &  0 & 17 & 17 & 17 & 17 & 17 & 17 & 17 & 17 & 16 \\
+{\scriptsize HRCI.LEG}  &  1 &  1 &  1 &  1 &  1 &  1 &  1 &  1 &  1 &  0 \\
+\enddata
+%\tablecomments{Each cell reports the number of photon observations in the corresponding passband for each instrument. Passband indices 1 through 10 are listed in the column headers.}
+\end{deluxetable*}
+
+For each source-instrument pair, detected photons in the energy range $(0.15, 10)$keV were tabulated into passbands to obtain an observed spectrum. We use the passbands defined in \citep{marshall2021concordance}, with the exception that the $1.2-1.8$ keV band was subdivided into two bands, $1.2-1.5$ keV and $1.5-1.8$ keV.  %For both bands, we adopt the same prior uncertainty values \dvd{What does this mean? There has been no mention of ``prior values'' for any of the passbands Do you mean the uncertainties on the instrument-by-passband default effective areas?} as those specified for the full-band calibration in \citet{marshall2021concordance}. 
+%These collected photons are then recast as energy spectra, effectively creating frequency histograms %\dvd{do you want to describe this in terms of passbands?} over photon energy. And this gives passbands, which are hardware-limited ranges where counts are binned. 
+All Chandra measurements employed a grating, and only the dispersed spectra were used in the analysis. 
+The resolutions (i.e., accuracy of photon energy measurement) and the {effective areas} 
+%sensitivities (effectively 
+%(essentially the efficiency with which photons of a given energy are recorded) 
+of the various instruments differ significantly. Thus,
+%{causing significant differences in effective areas}, 
+initial corrections are applied to the data using {default calibration quantities} %calibration
+that are known to be only approximately correct.
+
+We remove poorly determined source measurements from the data by fitting a simple model, which we describe below, to determine initial estimates of the spectral parameters $(a,b,c)$ and then remove data points where $|g_p-g_p(\hat{\theta})| > 0.56$, indicating a flux that deviates from the model by a factor of 1.75 or more. The flux in Equation~\eqref{eqn:spectrum_model_log}, given the spectral parameters $\theta=(a,b,c)$, can be approximated by
+\begin{align}
+ \label{eqn:flux_model}
+   g_p(a,b,c) & = a + K_p + \alpha_p b + \beta_p c + \gamma_p b c,
+   \end{align}
+where $K_p  = \xi_p + d_p - N_{\rm H} \sigma_p$, $\alpha_p  = -\xi_p $, $\beta_p  = 0.014 + 0.132 \xi_p + \xi_p^2$, $\gamma_p  = -0.05 \xi_p${, $\xi_p \equiv \log E_{0p}$, and $d_p \equiv \log (E_{2p} - E_{1p})$ }.
+The fitting formula in \eqref{eqn:flux_model}  provides approximations of $g_p$ that are accurate to about 0.01 with one or two exceptions at low energies due to the vagaries of poorly known interstellar gas abundances. The process of obtaining Equation~\eqref{eqn:flux_model} involves some algebra, physics intuition, and trial and error, as the absorption model is not an analytic function but a lookup table with discontinuities which generally appear at the bandpass boundaries. The range of guaranteed accuracy is for $1.5 < b < 3$ and $-0.3 < c< 0.5$.  The values of $a$ are expected to be in the range $[0.1,10]$ in units of keV~cm$^{-2}$~s$^{-1}$. The fluxes in the blazar XCAL data file are in units of $10^{-11}$ erg~cm$^{-2}$~s$^{-1}$, which differs from the model units by a factor of $1.6{\times}10^{-9}$ erg~keV$^{-1}$.
+
+%, but with an additional distinction made between %detectors used for Chandra  {detectors}, i.e., LETGS becomes LETG/ACIS, LETG/HRC-S, and LETG/HRC-I) and separating XMM MOS1 from MOS2 and XMM RGS1 from RGS2.  %By enforcing strict simultaneity {of observations},  {Thus none of the Chandra instrument combinations are simultaneous } \dvd{if none are simultaneous, in what sense is ``simultaneity'' being ``strictly enforced''?} with any other, unlike the XMM instruments, which can take data at the same time.
+%{Note that XMM allows simultaneous data collection in all five instruments (PN, MOS1, MOS2, RGS1, RGS2), as does Chandra in the HEG and MEG datasets; that is, these data share the same time intervals.  Thus, for datasets which include XMM, there are up to four XMM instruments, and for datasets which include Chandra, there are either one or two instruments with the same interval over which the observations are carried out (i.e., the same GTIs).}
+%The exception is the Chandra ACIS/MEG, which can be obtained at the same time as the ACIS-HEG data.  Thus, there are up to four XMM instruments plus 1-2 Chandra instruments for each GTI in the data set.
+
+%\dvd{The following paragraph sounds more like ``model'' than ``data''. Do we need a new section?  Or is this a pre-processing step? Is your overall model fit to the fitted fluxes? If this is the case, I think it is fine to keep this as part of the ``data'' section, but it needs to be stated more clearly.}
+
+%\dvd{Herman computes $f$ with local spectral fits in xspec, that is fits based on a single passband. This uses the prior on the effective area, but also includes the RMF. Is $N_H$ also fit or is it an input parameter?} \dvd{Herman has clarified that $N_H$ is assumed known throughout.}
+
+
+In summary, photon spectra from a total of $45$ sources are measured simultaneously by at least two of the 10 instruments, in a subset of 10 energy passbands (e.g., see Table~\ref{tab:instrument_counts}). These are organized into a photon count data cube with elements $c_{isp}$, where $i=1,\ldots, 10$ indexes instruments, $s=1,\ldots,45$ indexes  GTI sources, and $p=1,\ldots, 10$ indexes the passbands. This yields $4500$ potential combinations of instruments, sources, and passbands. Each combination has either zero or one observation, which means that we either observe a particular combination or that it is missing. 
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[scale=0.4]{Plots/heatmap_photon_source_2.pdf}
+  \caption{Heatmap of observed log-transformed photon count $y_{isp}=\log c_{isp}$ for source `2463', for ten instruments and ten passbands. The heatmap color shades of cells are proportional to corresponding observed quantity $y_{isp}$, while the missing values are denoted as `NA'.}
+\label{fig:photon_heatmap}
+\end{figure}
+
+Of the 4500 possible entries in the data cube, many are missing for different reasons. For example, since our aim is to develop a robust calibration framework, we exclusively focus on high-flux observations. Thus, zero-count observations which typically arise from weak photon flux or instrumental limitations have been excluded, reducing the data to 2252 observed entries. Figure~\ref{fig:photon_heatmap} illustrates the log-transformed observed photon count for the source `2463'. that a large number of the observations for source `2463' are missing. 
+
+Table~\ref{tab:instrument_counts} presents a two-way summary of the number of sources observed for each passband-instrument combination. We also excluded measurements that lacked uncertainties, which reduced the data cube to 2155 observations. Additionally, we removed observations related to specific instrument-passband combinations for which expert-provided uncertainties for the effective areas were not available. Figure~\ref{fig:heatmap_tau} shows that uncertainties are missing for 17 instrument-passband combinations. Finally, we are left with 2098 observations, for which we assume the missingess is independent of the observations, from the 10 instruments, 45 photon sources, and 10 passbands. Table~\ref{tab:source_counts} presents a two-way summary of the number of observations of each source-passband combination that is included in our final data set among the ten possible instruments, for 10 out of the 45 sources.  %We assume that observations that are missing are so at random.
+
+ %A zero in this table means that the correspoinding effective area cannot be estimated. 
+
+%frequency tables of the observations. Each cell of these two tables represents one log-effective area parameter $B_{ip}$ and one log-flux $G_{sp}$ parameters respectively. Parameters that correspond to zero-frequencies in these two tables remain non-estimable. 
+
+%\dvd{This remaining materiral in this subsection seems misplaced.  This section should be describing the data. I expect this can be removed if it is covered elsewhere in the paper?}: When a parameter is estimated from a limited number of observations, the posterior may be overly reliant on the prior distribution. In our setting, although the dataset contains several thousand observations, the model includes 542 parameters, implying that the posterior distributions of certain parameters may be sensitive to prior mis-specification. 
+
+
+%For certain observations, corresponding measurement uncertainties were not provided, as a result those observations are deleted from our analysis, leaving only 2155 observations. Additionally for some instrument-passband combinations, the prior uncertainty estimates of the effective area are unavailable. Figure \ref{fig:heatmap_tau} shows that prior standard deviation values are missing for a total of 17 instrument-passband combinations. All observations that correspond to these unavailable prior estimates are similarly treated as missing values. After this deletion, we are left with 2098 observations involving 10 instruments, 45 photon sources, and 10 energy passbands.
+%Originally there are 2252 available and 2248 missing photon counts. Then 154 more are deleted for unavailable prior variances \tau.
+
+
+%Employing a hierarchical Bayesian modeling strategy allows estimation of model parameters only from the available data, highlighting an advantage of the proposed methodology. More discussion on advantages of this methodology is provided in Section \ref{sec:model_evaluation}.
+
+\begin{deluxetable*}{lcccccccccc}
+\caption{Joint instrument observation frequencies of 10 sources and 10 passbands for 10 out of 45 sources. The ten passbands are represented by their indices.}% A zero count in any cell of this table would imply that the parameter $F_{sp}$ for that source–passband pair is not estimable. 
+\label{tab:source_counts}
+\tablehead{
+\multicolumn{1}{c}{\multirow{2}{*}{Source}} & \multicolumn{10}{c}{Passband Indices}\\
+\cline{2-11}
+ & \colhead{1} & \colhead{2} & \colhead{3} & \colhead{4} & \colhead{5} & \colhead{6} & \colhead{7} & \colhead{8} & \colhead{9} & \colhead{10}
+}
+\startdata
+2462  & 4 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 3 \\
+2463  & 3 & 6 & 6 & 7 & 7 & 7 & 5 & 5 & 5 & 5 \\
+2464A & 3 & 6 & 6 & 6 & 5 & 5 & 4 & 4 & 4 & 4 \\
+2464B & 3 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+5169A & 2 & 4 & 5 & 6 & 6 & 6 & 3 & 4 & 4 & 4 \\
+5169B & 2 & 5 & 6 & 7 & 7 & 7 & 5 & 5 & 5 & 4 \\
+5170A & 3 & 6 & 6 & 6 & 5 & 5 & 4 & 4 & 4 & 4 \\
+5170B & 2 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+4430  & 3 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+4431  & 3 & 6 & 6 & 6 & 6 & 6 & 4 & 4 & 4 & 4 \\
+\enddata
+\end{deluxetable*}
+
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[scale=0.45]{Plots/heatmap_tau.pdf}
+  \caption{Heatmap of prior standard deviation $\tau_{ip}$ for log-effective area across all instruments and passbands. The shade of each cell is proportional to the values of the standard deviations, provided by IACHEC scientists. The missing values are represented by white cells labeled `NA'. Due to absence of prior variance information for these cases, all corresponding observations have been discarded, and effective area parameters corresponding to these cells cannot not estimated.}
+  \label{fig:heatmap_tau}
+\end{figure}
+
+
+%In order to further improve the parameter estimation quality, we discarded one source named `5318' and one instrument named `HRCI.LEG', and some other observations with extreme photon counts. The source `5318' had exceptionally high value compared to other sources (see Figure \ref{fig:photon_heatmap}), and as a result, the corresponding observations had high residual error. This leaves us with only four targets and 45 sources. More discussion on data pruning is given in the Appendix. 
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\section{Methodology}\label{sec:methodology}
+
+In this section, we outline our model framework and justify its assumptions on dependency structures and prior distributions. Following calibration concordance literature, we begin with a multiplicative model for the expected photon counts and then use a log transform to obtain an additive model for which Gaussian assumptions are straightforward to justify. Three models are considered, based on different prior structures, in order of increasing complexity; the last model is the one we newly propose in this paper, which accounts for the spectrum model and various dependency structures in effective areas and source fluxes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\subsection{Challenges with The Multiplicative Model}\label{sec:multiplicative_model}
+
+
+\subsection{Logarithm Additive Model in Literature}\label{sec:log_transformed_model}
+
+In Section \ref{sec:data_measurement_framework}, we formulate the calibration concordance problem into a parametric estimation setup, which we can rely on to obtain inferences of instrument-specific effective area parameters $A_{ip}$ and source-specific flux parameters $F_{sp}$ from the passband-wise aggregated observed photon counts $c_{isp}$ defined in Section~\ref{subsec:observed_c}. The multiplicative model given in Equation~\eqref{eqn:mean_formula} in Section~\ref{subsec:multiplicativemodel_expected} yields a naive ratio estimate. %. The expectation $C_{isp} =\mathbb{E}(c_{isp})$ is modeled multiplicatively via
+%\begin{equation}\label{eqn:mean_model}
+%C_{isp}=
+%{E_0} \,\hat{T}_{isp}A_{ip}F_{sp},
+%\end{equation}
+%for $i=i,\cdots, I, s=1, \ldots,S$ and $p=1, \cdots, P$.
+More precisely, given prior estimates $a_{ip}$ for the effective area $A_{ip}$, a simple way to estimate $F_{sp}$ is by computing the ratio $\hat{F}_{sp}=\displaystyle\frac{{E_0} \sum_i c_{isp}}{\sum_i a_{ip}\hat{T}_{isp}}$. However, this approach is challenging since this ratio estimator is neither unbiased nor consistent. Instead, \citet{chen2019calibration} and \citet{marshall2021concordance} model the observed photon counts $c_{isp}$ by introducing a multiplicative log-normal error $\xi_{isp}$.
+\begin{equation}\label{eqn:multiplicative_model}
+    c_{isp}= \hat{T}_{isp}\, A_{ip}\, F_{sp}\, \xi_{isp}\, \exp(-\sigma_i^2/2) {/E_0},
+\end{equation}
+where $\log \xi_{isp}\sim \mathcal{N}(0,\sigma_i^2)$; the adjustment $\exp(-\sigma_i^2/2)$ ensures the expected value $C_{isp} =\mathbb{E}(c_{isp})$,
+since for log-normal distribution, $\mathbb{E}[X]=\exp(\sigma^2/2)$ when $\log X\sim \mathcal{N}(0,\sigma^2)$. Note that the error distribution is assumed to depend only on the instrument for simplicity.
+
+\begin{comment}
+The log-normal distributional assumption offers two key advantages. First, the log-normal model allows a separate formulation of the mean and variance, providing flexibility to capture uncertainty in measurements; especially since $T_{isp}$ is only approximately calculated by \eqref{eqn:estimate_t}. \dvd{This does not match (5) which defines $\hat T_{ispk}$.} Second, the log function transforms the multiplicative model into an additive model with Gaussian error and a more familiar formulation. Additionally, this representation facilitates conjugate Gaussian and inverse-gamma priors, under which we can introduce a hierarchical prior construction. Using Conjugate priors implies closed-form expressions \dvd{for (conditional) estimates} with shrinkage estimator interpretation.
+%Additionally, this representation facilitates the use of conjugate Gaussian and inverse-gamma priors, enabling hierarchical prior specifications.
+
+We set %our prior estimate 
+\dvd{the prior mean} of $A_{ip}$ to $a_{ip}$ and define log {error of the } effective area as
+\begin{equation*}
+    {B}_{ip} = \log A_{ip} - \log a_{ip} = \log \frac{A_{ip}}{a_{ip}}.
+\end{equation*}
+Hence, %the transformed log-effective area 
+${B}_{ip}$ is assumed to have zero prior mean and can %. The log {relative} effective area can also 
+be written 
+\[
+{B}_{ip}=\log\left[1+\frac{A_{ip}-a_{ip}}{a_{ip}}\right]\approx\frac{A_{ip}-a_{ip}}{a_{ip}},
+\]
+when the error $|A_{ip}-a_{ip}|$ is small. This implies that ${B}_{ip}$ can be approximately described as a unit-free log relative error in $a_{ip}$ as an estimate of $A_{ip}$ on the original scale. \dvd{We consider (?)} a tolerance level of $0.20$ %has been considered 
+as a standard for the log error of the effective area $B_{ip}$, since it equivalently implies a $20\%$ tolerance bound on the effective area $A_{ip}$. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+    
+\end{comment}
+
+As given in \citet{chen2019calibration} and \citet{marshall2021concordance}, we rewrite the equation \eqref{eqn:multiplicative_model} after taking the logarithm on both sides as
+\begin{equation}\label{eqn:log_model}
+    y_{isp}= -\frac{\sigma_i^2}{2} + B_{ip} + G_{sp} + \varepsilon_{isp},
+\end{equation}
+where $B_{ip}=\log A_{ip}-\log a_{ip}$, $G_{sp}=\log F_{sp}$ and $\varepsilon_{isp}\sim\mathcal{N}(0,\sigma_i^2)$. Similarly, we subtract previously estimated $\log a_{ip}$ and $\log \hat{T}_{isp}$ to define ${y}_{isp}=\log c_{isp} - \log\hat{T}_{isp} - \log a_{ip}-${$\log E_0$}, assuming that all observed photon counts are positive (as mentioned in Section \ref{sec:data_description}). The transformed quantity $y_{isp}$ is the response variable for our log-transformed model. The equation in \eqref{eqn:log_model} serves as our working model equation for instrument calibration, with $B_{ip}$, $G_{sp}$ and $\sigma_i^2$ as its model parameters.
+
+The presence of the half-variance correction term of $-\frac{1}{2}\sigma_i^2$ in Equation \eqref{eqn:log_model} distinguishes it from being a simple linear regression equation. As a result, the posterior mean and variance estimates for each parameter are dependent on each other. Any bias in the posterior variance estimates can therefore propagate to the posterior of location estimates, leading to inflated residual errors. This interdependence creates the need for a carefully specified model that adequately captures variability arising from measurement error, passband-wise correlation, instrument, and source–specific effects. Given the resulting model structure, closed-form expressions for posterior summaries are unavailable. Thus, we need to use sampling-based inference methods, where we draw samples from the joint posterior distribution of parameters using the Markov chain Monte Carlo algorithms. %Hamiltonian Monte Carlo sampling.
+%Notably, to ensure that the mean model in \eqref{eqn:mean_model} is consistent with the log-normal formulation, a correction term of $-0.5\hspace{0.08cm}\sigma_i^2$ is necessary. This adjustment arises from the property that $\EE[e^{X}]=e^{0.5\sigma}$ when $X\sim \mathcal{N}(0,\sigma^2)$. The current form \eqref{eqn:log_model} ensures that the expected values after taking exponential on both sides in \eqref{eqn:log_model} match properly. %Furthermore, $B_{ip}$ and $G_{jp}$ are not independent due to their shared passband index $p$.
+
+
+We can rewrite Equation~\eqref{eqn:log_model} using a vectorized form for notational convenience. We %vectorize the quantities over the passband index $p$ to 
+define% $\boldsymbol{y}_{is}=(y_{is1},\ldots,y_{isP})$, $\boldsymbol{B}_{i}=(B_{i1},\ldots,B_{iP})$, and $\boldsymbol{G}_{s}=(G_{s1},\ldots,G_{sP})$. 
+\begin{align*}
+     \boldsymbol{y}_{is}&=(y_{is1},\ldots,y_{isP}),\\ \boldsymbol{B}_{i}&=(B_{i1},\ldots,B_{iP}), \\
+     \boldsymbol{G}_{s}&=(G_{s1},\ldots,G_{sP}). 
+\end{align*}
+The resulting vectorized model equation is
+\begin{equation}\label{eqn:log_vector_model}
+    \boldsymbol{y}_{is} = -0.5\sigma_i^2\boldsymbol{1}_P + \boldsymbol{B}_i + \boldsymbol{G}_s + \boldsymbol{\varepsilon}_{is},
+\end{equation}
+where $\boldsymbol{\varepsilon}_{is}\sim\mathcal{N}(\boldsymbol{0}, \sigma_i^2I_P)$; $\boldsymbol{1}_P$ denotes a vector of ones of length $P$ and $I_P$ is the identity matrix of size $P$. Throughout the rest of this paper, boldface characters will denote vectors, and normal font characters will denote scalars and matrices. We shall use vector notation as needed to simplify the expressions.
+
+With 2098 observations and 542 parameters, the model is only weakly identifiable. Thus, we resort to hierarchical modeling to pool information and obtain stable estimates. By constraining parameters that share common indices through appropriate prior distributions, we create inter-dependency within the parameters at the posterior level. As a result, the posterior distributions of the parameters with common indices share information. This reduces posterior estimation uncertainty and improves stability. For example, if we have a log-effective area parameter $B_{ip}$ that has only one observation for that particular instrument-passband combination (e.g., the last row in Table \ref{tab:instrument_counts}), the parameter $B_{ip}$ is estimated based on its own observations and information coming from posteriors of other parameters that share common indices. The remainder of this section presents three progressively constrained prior formulations.
+
+We define Model 1, originally proposed in \citet{chen2019calibration} with a simpler data structure, as a baseline calibration model. In this model, the log-effective area vector $\boldsymbol{B}_i$ is assigned a Gaussian prior with no correlation across passbands, the log-flux vector $\boldsymbol{G}_s$ follows a non-informative prior, and the instrument-specific variance $\sigma_i^2$ is assigned a conjugate inverse-gamma prior with parameters $(3, 2\nu_i^2)$. We further assume the prior covariance matrix for $\boldsymbol{B}_i$ to be diagonal, with diagonal entries $\tau_{ip}^2$ provided by calibration scientists (Figure~\ref{fig:heatmap_tau}).
+\begin{definition}[\textbf{Model 1}: Baseline Calibration Model without Correlation Structures in \citet{chen2019calibration}]\label{model_1}
+This model is given by Equation \eqref{eqn:log_vector_model} with the priors for model parameters given by: log-effective area $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ where $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i^2)$ is diagonal matrix, log-flux {$\boldsymbol{G}_s \sim \text{non-informative prior}$}, and $\sigma_i^2\sim \text{Inverse-Gamma(3, 2$\nu_i^2$)}$.
+\end{definition}
+Photon count uncertainties $\nu_{isp}$ are originally specified by observers for each observation. We set $\nu_i^2$ to be the instrument-wise average, i.e., $\nu_i^2=\frac{1}{SP}\sum_s\sum_p\nu_{isp}^2$. In other words, the prior hyperparameters are chosen such that the prior mean of $\sigma_i^2$ matches the measurement uncertainty estimate $\nu_i^2$. Under conjugate prior assignment, the resulting posterior estimates of $B_{ip}$ and $G_{sp}$ admit a shrinkage estimator formulation, which helps in stable posterior estimation.
+
+Since the primary goal of this study is to systematically model the data measurement uncertainties, a mis-specification in the prior uncertainty estimate can introduce bias in the posterior distribution of model parameters. Particularly, the posterior distribution of each log-effective area parameter $B_{ip}$ is directly dependent on observations that are under the same instrument-passband combination via data likelihood and indirectly dependent on other observations with similar instrument and passband indices via posterior distributions of other log-effective area parameters. Moreover, if the number of observations in passband $p$ of instrument $i$ is low, the posterior distribution is largely influenced by the posterior dependency within log-effective parameters in $\boldsymbol{B}$. Due to this reason, we deleted those observations that come from unknown uncertainty categories. In our dataset, the frequency of observations from instrument HRCI.LEG is very low. This introduces some bias in its posterior parameter estimation, resulting into high posterior variance $\sigma_i^2$ for instrument HRCI.LEG in all models. This behavior is also reflected in the posterior estimates of log-effective area, where posterior estimates of $B_{ip}$ for this instrument has higher spread with a small portion lying outside the tolerance boundary, see Figure \ref{fig:appx_instrument_plot}-(h).
+
+Figure \ref{fig:instrument_sample_plot} shows boxplots of the posterior distributions of $B_{ip}$ for $i=$ MOS1 for all passbands from Model 1 in Definition~\ref{model_1}. Across all passbands, the 95\% credible intervals lie within the $\pm 0.2$ pre-specified tolerance band for the logarithm of effective areas by calibration scientists, corresponding to a 20\% tolerance bound for the effective area $A_{ip}$ on the original scale.% The spans of boxplots are within the $\pm$0.2 tolerance boundaries. 
+
+%\dvd{It is a bit odd to have the results (Fig 2) in the methods section.}
+
+%This approach accounts for the variability in effective area calibrations observed across instruments, as noted by IACHEC scientists. %, who highlight the inconsistencies in ground-based calibrations.
+%These variations result in differences in the reliability of estimated effective areas across instruments, for detail see \citep{marshall2021concordance}. %For the prior variances of the prior distributions, we rely on the values $\tau_{ip}$ given by the calibration scientists.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[scale=0.45]{Plots/boxplot_instrument_MOS1.pdf}
+  \caption{Boxplots of posterior samples of the log-effective area $B_{ip}$ for instrument MOS1, obtained from Model 1 in Definition~\ref{model_1}, across the ten passbands. The rectangle of each boxplot spans the interquartile range (50\% posterior credible interval), while the whiskers denote the central 95\% posterior credible interval of $B_{ip}$ in each passband. If the posterior estimates lie within $\pm$0.20 threshold, our model performance will match our desired results.\textcolor{blue}{Change}}
+\label{fig:instrument_sample_plot}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\subsection{Correlation Across Passbands}\label{sec:correlation_passbands}
+
+%We start with heteroskedasticity and correlation of the log-effective area, $B_{ip}$ across passbands. 
+In \citet{marshall2021concordance}, Model 2 (given in Definition~\ref{def:model_2}) is proposed, in which the correlations of log-effective area across passbands are introduced for each instrument. The rationale for modeling passband-wise correlation is to validate the astrophysical phenomenon that the effective areas of a single instrument are inherently correlated across energy bands. 
+
+More precisely, we assume $\mathbf{B}_i\sim\mathcal{N}(0,\Gamma_i)$, where $\Gamma_i$ is not diagonal as in Model 1 (Definition~\ref{model_1}). The prior correlations (the $R_i$ matrix in Definitions~\ref{def:model_2}, \ref{model_3}, and \ref{model_3_ext}) are calculated by calibration scientists using Monte Carlo integration; see \citet{drake2007monte,kashyap2008handle,xu2014fully} for details. Since the Monte Carlo simulation methods used to derive correlations are experimental, we do not use the same methods when computing the mean and variance parameters.  For the prior mean and variance (denoted as $a_{ip}$ and $\tau_{ip}^2$ respectively), we rely on the values provided by calibration scientists, as detailed in IACHEC meetings from 2017–2019 (\citep{madsen2019summary, madsen2020summary}) and elaborated in \citep{marshall2021concordance}. The $\tau_{ip}$ values that we use in this paper are given in Figure~\ref{fig:heatmap_tau}.  %We introduce new notation for the prior mean and variance to distinguish these values from their Monte Carlo estimates.
+
+
+\begin{definition}[\textbf{Model 2}: Calibration Model with Correlation among Passbands in \citet{marshall2021concordance}] This model is given by Equation \eqref{eqn:log_vector_model} with the priors for model parameters specified as: log-effective area $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ where $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i)R_i\text{diag}(\boldsymbol{\tau}_i)$ is a known covariance matrix with correlation matrix $R_i$, log-flux {$\boldsymbol{G}_s \sim \text{non-informative prior}$}, and $\sigma_i^2\sim \text{Inverse-Gamma(3, 2$\nu_i^2$)}$.
+\label{def:model_2}
+\end{definition}
+
+%Specifically, $\boldsymbol{B}_i = (B_{ip})_{p=1}^P$ is assigned a prior distribution $\mathcal{N}(\boldsymbol{0}, \Gamma_i)$, where $\Gamma_i$ denotes the covariance matrix associated with instrument $i$. The key difference between these two models lies in the structure of $\Gamma_i$. While Model 1 assumes $\Gamma_i$ to be diagonal, enforcing independence across passbands, Model 2 allows for a correlated structure within each instrument. In other words, the log-effective area corresponding to instrument $i$, $\boldsymbol{B}_{i}\overset{\text{indep}}{\sim}\mathcal{N}(0,\Gamma_i)$, where $\Gamma_i$ is diagonal matrix for Model 1, $\Gamma_i=\text{diag}(\boldsymbol{\tau}_i)^\top\text{diag}(\boldsymbol{\tau}_i)$. Model 2 includes passband-specific correlations via the covariance $\Gamma_i=\text{diag}(\boldsymbol{\tau}_i)^\top R_i\text{diag}(\boldsymbol{\tau}_i)$, with $R_i$ being the correlation matrix derived from Monte Carlo estimates $\hat{\rho}$ provided by calibration experts. This implies that Model 1 has corr$(B_{ip},B_{ip'})=0$ for $p\ne p'$, while corr$(B_{ip},B_{ip'})$ maybe non-zero in Model 2 for $p\ne p'$.
+%This appendix contains supplementary plots that support the main analysis. Detailed descriptions for each plot are provided in the respective figure captions.
+
+\begin{comment}
+On the log-relative scale, the log-effective area for a given energy passband range $\mathcal{E}_p = [E_1, E_2]$ is modeled as
+\begin{equation*}
+B_{ip} = B_i(\mathcal{E}_p, \xi) = \log \int_{\mathcal{E}_p} A_i(E, \xi) dE,
+\end{equation*}
+where $A_i(\cdot,\cdot)$ is the effective area of instrument $i$ and $\xi$ represents intrinsic parameters, such as geometric area, filter thickness, and chemical composition, initially estimated during ground calibrations. Uncertainties in $\xi$ are described by the prior distribution $p(\xi)$, as detailed in \citep{drake2007monte} and \citep{xu2014fully}.
+
+Since exact hyperparameter values for the Gaussian priors are not directly available, we rely on two sources of information to guide our selections. While the prior correlation is calculated from Monte Carlo estimates, the prior means and variances for log-effective area come from estimates produced by IACHEC scientists. To obtain the correlation estimates, we first calculate the mean $\beta$, variance $\gamma$ and correlation $\rho$ based on the formula
+\begin{align}\label{eqn:montecarlo_1}
+\beta_{ip} &= \int B_i(\mathcal{E}_p, \xi) p(\xi) d\xi,\\
+{\gamma}^2_{ip}&=\int\left[B_i\left(\mathcal{E}_p, \xi\right)-\beta_{ip}\right]^2 p(\xi) d \xi,\label{eqn:montecarlo_2}\\
+\rho_{i,pq}&=\frac{1}{\sqrt{\gamma_{ip} \gamma_{iq}}}\\ &\hspace{0.8cm}\times\int\left[B_i\left(\mathcal{E}_p, \xi\right)-\beta_{ip}\right]\left[ B_i\left(\mathcal{E}_q, \xi\right)-\beta_{iq}\right] p(\xi) d \xi.\label{eqn:montecarlo_3}
+\end{align}
+We use Monte Carlo integration using separately acquired calibration data $\{B_i^{(k)}\left(\mathcal{E}_p\right), k=1 \ldots K\}$ of sample size $K$ for instrument $i$ and passband $p$ to get estimates of
+\begin{align}\label{eqn:montecarlo_4}
+\hat{\beta}_{ip} & = \frac{1}{K} \sum_{k=1}^K B_i^{(k)}\left(\mathcal{E}_p\right),\\
+\hat{\gamma}^2_{ip} & =\frac{1}{K-1} \sum_{k=1}^K\left[B_i^{(k)}\left(\mathcal{E}_p\right)-\hat{\beta}_{ip}\right]^2,\\
+\hat{\rho}_{i,pq}&=\frac{1}{(K-1) \sqrt{\hat{\gamma}_{ip} \hat{\gamma}_{iq}}} \\ &\hspace{1cm}\times\sum_{k=1}^K\left[B_i^{(k)}\left(\mathcal{E}_{p}\right)-\hat{\beta}_{ip}\right]\left[B_i^{(k)}\left(\mathcal{E}_{q}\right)-\hat{\beta}_{iq}\right].
+\end{align}
+
+Similar Monte Carlo estimates for ACIS instrument data analyses are generated and used in \citep{drake2007monte,xu2014fully,kashyap2008handle}.
+\end{comment}
+
+
+
+
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Newly Proposed Hierarchical Model}\label{sec:hierarchical_model}
+In this section, we describe our newly proposed hierarchical model, extending the works in literature described in Section~\ref{sec:log_transformed_model} by considering source flux models and structural dependencies of hyperparameters.  Motivated by the power-law formula for the photon flux in Equation~\eqref{eqn:spectrum_model_log}, we adopt this as a prior structure for the log-flux $\boldsymbol{G}_{s}$ in Model 3 given in Definition~\ref{model_3}.
+%A conjugate Gaussian prior is assigned for $\boldsymbol{G}_{s}\sim\mathcal{N}(\boldsymbol{g}({\theta}_s),\Lambda_s)$.
+\begin{definition}\label{model_3}[\textbf{Model 3}: Calibration Model with Correlation among Passbands and Spectrum Model for Source Fluxes] This model is given by Equation \eqref{eqn:log_vector_model} with the priors for model parameters specified as: log-effective area $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ where $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i)R_i\text{diag}(\boldsymbol{\tau}_i)$ is a covariance matrix with known correlation matrix $R_i$, $\sigma_i^2\sim \text{Inverse-Gamma(3, 2$\nu_i^2$)}$, and log-flux {$\boldsymbol{G}_s\sim \mathcal{N}_P(\boldsymbol{g}({\theta}), \Lambda_s$)}, with $\boldsymbol{g}(\theta)=(g_1(\theta),\ldots,g_P(\theta))$, where $g_p(\theta)$ is given in Equation~\eqref{eqn:spectrum_model_log}.
+Priors for $(a, b, c)$ are assigned based on expert recommendations: $b\sim\text{Uniform}(-3, 5)$, $c\sim\text{Uniform}(-0.3, 0.5)$ and $a$ follows a non-informative prior.
+\end{definition}
+In Equation~\eqref{eqn:spectrum_model_log}, $\sigma(E) = (E/\tilde{E}_p)^{-\zeta_p}$ in passband $p$, with $\tilde{E}_p$ and $\zeta_p$ defined later. In practice, to make the computation faster, we can use the following approximation If $p$-th passband $\mathcal{E}_p$ is defined by energy limits $[E_{1p},E_{2p}]$, then we can approximate $\sigma(E)$ for passband $\mathcal{E}_p$ as
+    $\sigma_p = (E_{0p}/\tilde E_p)^{-\zeta_p}$,
+where $E_{0p}=[(E_{2p} + E_{1p})/2]$, $\tilde{E_p} = 0.192$ and $\zeta_p = 2.83$ for $p=1$ and $p=2$, and $\tilde E_p = 0.185$ keV and $\zeta_p = 2.4$ for all other passbands $p$. Numerically, this approximation does not significantly change parameter estimation or posterior inference.
+
+We treat one AGN target as different sources when it is observed at different GTI, due to significant variations in photon emission over time. Each of the 45 photon sources is observed from one of the four nuclei targets. The number of sources corresponding to each target is given in Table \ref{tab:target_count}. This indicates that the true flux spectrum originating from the same target should have the same shape. Moreover, the scale of true flux also depends on its source. By assigning target- and source-dependent prior specifications on the log-flux parameters $\boldsymbol{G}_{s}$, we end up with multiple sub-models and variants within Model 3, which is given by Definition~\ref{model_3_ext}. Specifically, Model 3 is classified into four sub-models (denoted as Model 3A, 3B, 3C, 3D) by varying prior covariance structure of $\boldsymbol{G}_s$. The sub-models are created to cover all four combinations of involving heterogeneity and correlation in the prior covariance structure of $\boldsymbol{G}_s$. Further variants of Model 3 are considered over the structural choice of the prior means of $\boldsymbol{G}_s$. In the `base' variant, the hyperparameters $a$, $b$, and $c$ do not differ by source. In the `source' variant, we consider separate values for the scaling hyperparameter $a_s$ indexed by source $s$ to capture source-specific scaling (brightness). The `target' variant additionally considers target-specific values for $b_t$ and $c_t$. Note that each of the 45 sources is associated with only one of the five AGN targets; this means specifying the source $s$ uniquely determines the target $t$. In other words, we can express the target index as a function of the source index. %
+\begin{definition}\label{model_3_ext}[Extension of Model 3]
+    We extend Model 3 with sub-cases by varying the prior hyperparameters of log-flux $\boldsymbol{G}_s$. Different structural choices for prior covariance matrix $\Lambda_s$, namely Model (3A) $\Lambda_s=\psi^2I_P$, (3B) $\Lambda_s=\psi^2M_P$, (3C) $\Lambda_s=\psi_s^2I_P$, (3D) $\Lambda_s=\psi_s^2M_P$, where $I_P$ is the identity matrix of size $P$, $M_P$ is the first-corder auto-regressive correlation matrix of size $P$, and $\psi^2,\psi_s^2\sim\text{Inverse-Gamma}(3,0.5)$.
+    Furthermore, the hyperparameter ${\theta}$ of the mean $\boldsymbol{g}_p({\theta})$ can vary depending on the source $s$ and the target $t$. The parameter ${\theta}_s$ has four variants: (Base) ${\theta}_s=(a,b,c)$ (Source) ${\theta}_s=(a_s,b,c)$ %, (Double-source) ${\theta}_s=(a_s,b_s,c)$
+ and (Source-target) ${\theta}_s=(a_s,b_t,c_t)$.
+\end{definition}
+The extensions of Model 3 are constructed based on prior knowledge of the dependency structures of astrophysical quantities. All three models and their corresponding variants are summarized in Table \ref{tab:model_priors}. Intuitively, separate estimation of source- and target-dependent hyperparameters may yield a better fit than the simplest version of Model 3 since they allow more flexibility. To identify the most suitable model, we fit all models to our photon count data and evaluate their relative performance in Section~\ref{sec:waic}.
+\begin{table*}[t!]
+    \centering
+    \caption{Overview of the prior specifications across the three models. For simplicity, sub-model distinctions within Model 3 are not shown.}
+    \begin{tabular}{c|c|c|c}
+    \hline
+        \multirow{2}{*}{Models} & \multicolumn{3}{c}{Priors}\\\cline{2-4}
+    
+        & log-effective area & log-flux & error variance\\\hline
+            
+        \multirow{2}{*}{Model 1} & $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ & \multirow{2}{*}{$\boldsymbol{G}_s \sim \text{non-informative prior}$} & \\
+        & $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i^2)$ & & \\\cline{1-3}
+        
+        \multirow{2}{*}{Model 2} & $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ & \multirow{2}{*}{$\boldsymbol{G}_s \sim \text{non-informative prior}$} & \\
+        & $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i)R_i\text{diag}(\boldsymbol{\tau}_i)$ & & $\sigma_i^2\sim$ \\\cline{1-3}
+
+
+        \multirow{4}{*}{Model 3} & 
+        & $\boldsymbol{G}_s \sim N_P(\boldsymbol{g}(\theta_s), \Lambda_s)$ & \text{IG}$(3,\nu_i)$\\
+        & $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ & $g_{p}(\theta_s) = a_s + \log \int_{\mathcal{E}_p} E^{-b_t + c_t \log E} {e^{-N_{\rm H} \sigma_p}}dE$ & \\
+        & $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i)R_i\text{diag}(\boldsymbol{\tau}_i)$ & $a_s \sim \text{non-informative prior}$ & \\
+        & & $b_t \sim U(-3, 5),\ c_t \sim U(-0.3, 0.5)$ & \\\hline
+    \end{tabular}
+    \label{tab:model_priors}
+\end{table*}
+
+
+%\begin{definition}\label{model_3_EXT}[\textbf{Model 3-EXT}: : Calibration Model with Correlation among Passbands and Priors for Source Fluxes] This model is given by Equation \eqref{eqn:log_vector_model} with model parameters log-effective area $\boldsymbol{B}_i \sim \mathcal{N}(0,\Gamma_i)$ where $\Gamma_i = \text{diag}(\boldsymbol{\tau}_i)R_i\text{diag}(\boldsymbol{\tau}_i)$ is a covariance matrix with correlation matrix $R_i$, $\sigma_i^2\sim \text{Inverse-gamma(3, $\nu_i$)}$, and log-flux {$\boldsymbol{G}_s\sim \mathcal{N}_P(\boldsymbol{g}({\theta}_s), \Lambda_s)$},
+%where $\psi_s^2\sim\text{Inv-gamma}(3,0.5)$,
+%\begin{equation}\label{eqn:G_prior_ext}
+%g_p({\theta}_s)=a_s+\log\int_{\mathcal{E}_p}E^{-b_t+c_t\log E}dE,
+%\end{equation}
+%\begin{equation*}\quad\quad\text{and}\quad\boldsymbol{g}=(g_1,\ldots,g_P),\quad{\theta}_s=(a_s,b_t,c_t).
+%\end{equation*}
+%with $b_t\sim\text{Uniform}(-3, 5)$, $c_t\sim\text{Uniform}(-0.3, 0.5)$ and $a_s$ follows a non-informative prior, where source index $s$ runs from 1 to 45 and target index $t$ runs from 1 to 4. Each of the 45 sources is associated to exactly one target as summarized in Table \ref{tab:target_count}.
+%\end{definition}
+
+%The prior distributions for all three models are summarized in Table \ref{tab:model_priors}.
+
+%Here we give more insight on how a hierarchical Bayesian model handles missing data while estimating the model parameters. In all three models described above, the log-effective area $B_{ip}$, log-flux $G_{jp}$ and model variance $\sigma_i^2$ are our model parameters. Additionally, we incorporate several hyperparameters based on their underlying assumptions. For instance, the log-effective area parameter is defined specifically for each instrument-passband combination. To obtain meaningful posterior point estimates and associated measures of posterior variability, it is necessary to have \textcolor{magenta}{at least three or a minimum requisite number of observations for each particular instrument-passband pairing}. This is ensured from the joint frequency table given in Table X.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\section{Model Evaluation}\label{sec:model_evaluation}
+
+In this section, we justify our choice of model structures, followed by a brief introduction to model comparison using information criteria. We begin by establishing theoretical foundations for our modeling framework: posterior parameter identifiability and properness.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Posterior Propriety And Parameter Identifiability}\label{sec:identifiability}
+
+The model described in \eqref{eqn:log_model} is structurally not identifiable since for any given set of parameter values, one may introduce passband-specific constants $c_p$ such that 
+$\tilde{B}_{ip}=B_{ip}-c_{p}$ and $\tilde{G}_{sp}=G_{sp}+c_{p}$ for each passband $p$. Under this transformation, the sum $B_{ip} + G_{sp}$ remains unchanged. This invariance induces non-identifiability at the likelihood level, commonly referred to as likelihood non-identifiability. We address this issue by applying constraints with instrument and source-specific priors. As a result, for posterior inference, it is necessary to verify the posterior identifiability of the model parameters under the proposed prior structures.
+%Note that the parameter $\boldsymbol{\sigma}^2$ remains structurally identifiable, because the variance of $y_{isp} \mid\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma^2}$ should always be equal to $\sigma_i^2$. This means
+%\begin{equation*}
+%p(\boldsymbol{y} \mid \boldsymbol{\sigma}, \boldsymbol{B}, \boldsymbol{G}) = p(\boldsymbol{y} \mid \tilde{\boldsymbol{\sigma}}, \tilde{\boldsymbol{B}}, \tilde{\boldsymbol{G}}) \,\,\,\,\forall\,\boldsymbol{y}\quad \Rightarrow \boldsymbol{\sigma} = \tilde{\boldsymbol{\sigma}}.
+%\end{equation*}
+%In other words, we need to constraint the model parameters, so that there does not exist any such constant $c_{isp}$. Note that, only applying priors for log-effective area vector $\boldsymbol{B}_i$ and $\boldsymbol{G}_s$ would not be enough. We need to apply  %Note that since the error variance term $\sigma_i^2$
+
+To establish the posterior identifiability, first we need to show the the posterior is a proper, which is essential for valid posterior sampling, particularly in the context of Hamiltonian Monte Carlo (HMC) methods. In Model 1 and 2, the log-flux is assigned non-informative priors, which may lead to improper posterior distribution for the model parameters. To verify the propriety of the complete posterior distribution $p(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y})$, one needs to check that
+\begin{equation}\label{eqn:posterior_check}
+    \int p(\boldsymbol{B},\boldsymbol{G},\boldsymbol{\sigma}^2\mid \boldsymbol{y})\,d\boldsymbol{B}\,d\boldsymbol{G}\,d\boldsymbol{\sigma}^2 < \infty,
+\end{equation}
+where $\boldsymbol{\sigma}^2=(\sigma_1^2,\ldots,\sigma_I^2)$, $\boldsymbol{B}=(\boldsymbol{B}_1,\ldots,\boldsymbol{B}_I)$ and $\boldsymbol{G}=(\boldsymbol{G}_1,\ldots,\boldsymbol{G}_S)$. Proposition \ref{prop:proper} proves the posterior propriety with mild condition that each at least one observation exists for each source-passband combination.
+\begin{proposition}\label{prop:proper}
+The posterior distribution $p(\boldsymbol{B},\boldsymbol{G},\boldsymbol{\sigma}^2\mid \boldsymbol{y})$ is proper, provided that at least one observation exists for each source-passband combination.
+\end{proposition}
+
+Now that we have established that the posterior is proper for all three models, we move towards proving identifiability of the model parameters, which ensures uniqueness of posterior inference. For posterior identifiability, we need to show that if
+\begin{equation}\label{eqn:proper_condition}
+    p(\boldsymbol{B},\boldsymbol{G}, \boldsymbol{\sigma}^2\mid \boldsymbol{y})=p(\tilde{\boldsymbol{B}},\tilde{\boldsymbol{G}},\tilde{\boldsymbol{\sigma}}^2\mid \boldsymbol{y}),\quad\forall \,\boldsymbol{y},
+\end{equation}
+then the two sets of parameters are equal, $(\boldsymbol{B},\boldsymbol{G},\boldsymbol{\sigma}^2)=(\tilde{\boldsymbol{B}},\tilde{\boldsymbol{G}},\tilde{\boldsymbol{\sigma}}^2)$. According to the Bayes' theorem, from \eqref{eqn:proper_condition} we have
+\begin{equation*}
+    p(\boldsymbol{y}|\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2) p(\boldsymbol{B},\boldsymbol{G},\boldsymbol{\sigma}^2) =p(\boldsymbol{y}|\tilde{\boldsymbol{B}}, \tilde{\boldsymbol{G}},\tilde{\boldsymbol{\sigma}}^2) p(\tilde{\boldsymbol{B}},\tilde{\boldsymbol{G}},\tilde{\boldsymbol{\sigma}}^2).
+\end{equation*}
+Integrating both sides with respect to $\boldsymbol{y}$ over the sample space leads to equality of the prior factors on both sides gives $p(\boldsymbol{B},\boldsymbol{G}, \boldsymbol{\sigma}^2) =
+    p(\tilde{\boldsymbol{B}}, \tilde{\boldsymbol{G}},\tilde{\boldsymbol{\sigma}}^2)$,
+and hence
+\[p(\boldsymbol{y}\mid\boldsymbol{B},\boldsymbol{G},\boldsymbol{\sigma}^2) =p(\boldsymbol{y}\mid\tilde{\boldsymbol{B}},\tilde{\boldsymbol{G}},\tilde{\boldsymbol{\sigma}}^2),\qquad\text{for all }\boldsymbol{y}.\]
+This equality of the joint sampling densities
+implies equality of the parameters of their corresponding distributions. Since the Gaussian distribution is uniquely determined by the mean and variance parameters, and that the sampling distribution for $y_{isp}$ are Gaussian,  \[y_{isp}\mid\boldsymbol{B},\boldsymbol{G},\boldsymbol{\sigma}^2\sim\mathcal{N}\left({B}_{ip}+{G}_{sp}-\frac{{\sigma}_i^2}{2},{\sigma}_i^2\right),\]
+we can say the variances $\sigma_i^2=\tilde{\sigma}_i^2$ for all instrument $i$. This establishes the posterior identifiability for $\boldsymbol{\sigma}^2$. %And we are left to show that $\boldsymbol{B} =\tilde{\boldsymbol{B}}$ and $\boldsymbol{G} =  \tilde{\boldsymbol{G}}$.  \textcolor{blue}{complete the proof here}
+
+
+%Further, we can rewrite the complete posterior as
+%\begin{equation*}
+%     p(\boldsymbol{B},\boldsymbol{G}, \boldsymbol{\sigma}^2\mid \boldsymbol{y}) =p(\boldsymbol{B},\boldsymbol{G}\mid\boldsymbol{\sigma}^2, \boldsymbol{y})\,\, p(\boldsymbol{\sigma}^2\mid \boldsymbol{y}).
+%\end{equation*}
+%Due to posterior identifiability of $\boldsymbol{\sigma}^2$, we have $p(\boldsymbol{\sigma}^2|\boldsymbol{y}) =p(\tilde{\boldsymbol{\sigma}}^2|\boldsymbol{y})$, which implies 
+%\begin{equation}\label{eqn:identifiability_2}
+%p(\boldsymbol{B},\boldsymbol{G}\mid \boldsymbol{\sigma}^2,\boldsymbol{y}) =p(\tilde{\boldsymbol{B}},\tilde{\boldsymbol{G}} \mid\tilde{\boldsymbol{\sigma}}^2, \boldsymbol{y})\quad\forall \,\boldsymbol{y}.
+%\end{equation}
+
+In Proposition \ref{prop:identifiability}, we have proved that the conditional posterior $p(\boldsymbol{B},\boldsymbol{G}\mid \boldsymbol{\sigma}^2,\boldsymbol{y})$ has Gaussian distribution with positive definite covariance matrix. %Hence, the means and variances of the Gaussian distributions on both sides of \eqref{eqn:identifiability_2} are equal. Now comparing the likelihoods on both sides, 
+By Equation~\eqref{eqn:proper_condition} and the fact that ${\boldsymbol{\sigma}}^2=\tilde{\boldsymbol{\sigma}}^2$, we have
+\begin{equation*}
+p(\boldsymbol{B},\boldsymbol{G}\mid \boldsymbol{\sigma}^2,\boldsymbol{y})=p(\tilde{\boldsymbol{B}},\tilde{\boldsymbol{G}}\mid\tilde{\boldsymbol{\sigma}}^2, \boldsymbol{y}),\quad\forall \,\boldsymbol{y},
+\end{equation*}
+Thus we conclude that $\boldsymbol{B}=\tilde{\boldsymbol{B}}$ and $\boldsymbol{G}=\tilde{\boldsymbol{G}}$. This completes our proof of posterior identifiability.
+
+\begin{proposition}\label{prop:identifiability}
+The conditional posterior distribution $p({\boldsymbol{B}}, {\boldsymbol{G}}\, | \,\boldsymbol{\sigma}^2, \boldsymbol{y})$ is a multivariate Gaussian distribution $\mathcal{N}\big(\boldsymbol{\mu}_{BG} ( \boldsymbol{\sigma}^2,\boldsymbol{y}), \Sigma_{BG}( \boldsymbol{\sigma}^2,\boldsymbol{y})\big)$, where $\Sigma_{BG}( \boldsymbol{\sigma}^2,\boldsymbol{y})$ is a positive definite matrix.
+\end{proposition}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{table*}[t!]
+    \centering
+    \caption{Comparison of WAIC across all model variants with interaction terms. Lower WAIC values indicate better predictive performance. The best model performance, for Model 3C-st, is shown in bold font.}
+    \begin{tabular}{c|c|c|c|c|c|c|c}
+    \hline
+        \multirow{4}{*}{Models} 
+        &  & \multicolumn{6}{c}{Mean hyperparameters} \\ \cline{3-8}
+        & Covariance structure
+        & \multicolumn{2}{c|}{Base} 
+        & \multicolumn{2}{c|}{Source} 
+        & \multicolumn{2}{c}{Target} \\ \cline{3-8}
+        &  
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$ \\ \hline
+
+        \multicolumn{2}{c|}{1} 
+        & $-9896.24$ & $-9678.77$ 
+        &  &  
+        &  &   \\ \cline{1-4}
+
+        \multicolumn{2}{c|}{2} 
+        & $-9904.89$ & $-9688.46$ 
+        &  &  
+        &  &   \\ \hline
+
+        3A & homogeneity
+        & $-9905.66$ & $-9689.92$
+        & $-9905.33$ & $-9689.32$
+        & $-9903.38$ & $-9688.63$ \\ \cline{1-8}
+
+        3B & homogeneity $+$ correlation
+        & $-9903.35$ & $-9688.28$
+        & $-9903.10$ & $-9688.01$
+        & $-9903.78$ & $-9688.79$ \\ \cline{1-8}
+
+        3C & heterogeneity
+        & $-9905.64$ & $-9689.63$
+        & $-9905.80$ & $-9689.59$
+        & $\boldsymbol{-9905.49}$ & $\boldsymbol{-9689.02}$ \\ \cline{1-8}
+
+        3D & heterogeneity $+$ correlation
+        & $-9903.21$ & $-9688.16$
+        & $-9902.66$ & $-9687.37$
+        & $-9902.06$ & $-9686.77$ \\ \hline
+    \end{tabular}
+    \label{tab:waic}
+\end{table*}
+
+
+\subsection{Model Selection With Information Criterion}\label{sec:waic}
+ 
+To compare the posterior performance of the model variants, we use the \textit{Watanabe-Akaike Information Criterion (WAIC)}, introduced in \citep{watanabe2010asymptotic}, as our metric for model evaluation. WAIC evaluates a model's posterior predictive accuracy while adjusting for the model complexity (i.e., the effective number of parameters), as discussed in \citet{gelman2014understanding}. This measure is computed using \textit{log pointwise predictive density} (lppd) and \textit{effective number of parameters} ($p_{WAIC}$) in the model. For example, let a model with parameter $\omega$ is fitted to data $\{y_i\}_{i=1}^n$ with $n$ observations, and we obtain a posterior sample $\{\omega^{(j)}: j=1,\ldots,J\}$ of the parameter $\omega$ from its posterior likelihood $p(\omega|\boldsymbol{y})$. Then the WAIC is defined as
+\[\mathrm{WAIC}=-2 \mathrm{lppd}+2 p_{\mathrm{WAIC}},\]
+where 
+\[\text { lppd }=\sum_{i=1}^n \log \left(\frac{1}{J} \sum_{j=1}^J p\left(y_i \mid \omega^j\right)\right),\]
+and $p_{\text{WAIC}}$ is computed in two ways
+\begin{align*}
+    p_{\text {WAIC } 1}&=2 \sum_{i=1}^n\left(\log \bigg(\frac{1}{J} \sum_{j=1}^J p\left(y_i \mid \omega^j\right)\bigg)\right.\\
+    &\hspace{3cm}-\left.\frac{1}{J} \sum_{j=1}^J \log p\left(y_i \mid \omega^j\right)\right)
+\end{align*}
+and
+\[p_{\text {WAIC } 2}=\sum_{i=1}^n \text{Var}_{j=1}^J\left(\log p\left(y_i \mid \omega^j\right)\right).\]
+
+The two definitions of $p_{\text{WAIC}}$ yield slightly different effective numbers of parameters, and the corresponding WAIC values are denoted $\text{WAIC}_1$ and $\text{WAIC}_2$ respectively. A lower WAIC value would indicate a better-suited model for capturing data variability.
+
+In our problem setup, the posterior predictive distribution of ${y}_{isp}$ conditional on $B_{ip}$, $G_{sp}$, $\sigma_{i}$ is $\mathcal{N}(y_{isp};- {\sigma}_i^2/2 + {B}_{ip} + {G}_{sp},\,{\sigma}_i^2)$. Given posterior Monte Carlo samples $\omega^j=(\hat{B}_{ip},\hat{G}_{sp},\hat{\sigma}_{i})^j$, $j=1,\ldots,J$; we define the posterior predictive density as \[p(y_{isp}\mid\omega^j) =\frac{1}{\hat{\sigma}_i^j}\phi\left(\frac{y_{isp}+(\hat{\sigma}^j_i)^2/2-\hat{B}^j_{ip}-\hat{G}^j_{sp}}{\hat{\sigma}^j_i}\right)\]
+and
+\[\text { lppd }=\sum_{i,s,p} \log \left(\frac{1}{J} \sum_{j=1}^J p\left(y_{isp} \mid \omega^j\right)\right),\]
+where $\phi$ is the standard Gaussian probability density function. Using the posterior samples of the model parameters $\hat{B}_{ip}$, $\hat{G}_{sp}$, and $\hat{\sigma}_i^2$ obtained via the Hamiltonian Monte Carlo (HMC) from \texttt{STAN}, we construct the posterior predictive distribution of the observations $y_{isp}$ for each instrument–source–passband combination. These predictive samples are then used to compute WAIC for all candidate models and their variants. %We examined the WAIC values for our models in Section \ref{sec:model_comparison}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Data Analysis And Results}\label{sec:results}
+
+In this section, we evaluate and compare the performance of the proposed models using the Watanabe–Akaike information criterion (WAIC) and posterior predictive behavior. We then present detailed visualizations of the posterior estimates for relevant parameters to facilitate a comprehensive comparison between model variants. Supporting plots and figures are presented to illustrate the empirical findings. We conclude the section with a discussion of the feasibility of identifying time-dependent patterns in log-effective area estimates using our current data.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Model Comparison}\label{sec:model_comparison}
+
+Model selection is performed using the Watanabe–Akaike information criterion (WAIC), selecting a model that can capture most of the data variation with the fewest number of parameters. In the hierarchical modeling framework considered here, several parameters are informed by only a limited subset of the observations. Hence, controlling the effective number of parameters is an important consideration when selecting an appropriate model specification. The WAIC values are summarized in Table~\ref{tab:waic}. The results indicate that Model 1 exhibits higher WAIC values than the other models, suggesting that modeling with passband-wise correlation for the log-effective area parameter $B_{ip}$ enables it to accurately capture the data variation. Additionally, all variants in Model 3 achieve even lower WAIC than Model 2, suggesting that an informative Gaussian prior with a specified hierarchical structure on the log-flux parameter $G_{sp}$ further improves model performance.
+
+Next, we compared among all the variants of Model 3, as detailed in Definition \ref{model_3_ext}. By considering multiple variants of Model 3, we aim to capture a range of plausible model structures that are hypothesized by experts. Table \ref{tab:waic} shows that incorporating prior correlation across energy passbands for the log-flux parameter $G_{sp}$ does not appear to improve model performance. Specifically, Models 3A and 3C, which do not include passband-wise correlation in the log-flux, consistently achieve lower WAIC values than Models 3B and 3D, which do not impose such correlation.
+
+It is important to note that passband-wise correlation in the log-effective area $B_{ip}$ is included in all variants of Model 3 and appears to improve model performance. In contrast, imposing a first-order autoregressive structure on the log-flux prior does not yield similar benefits. When comparing Models 3A and 3C, both have comparable WAIC values in both the base and source-indexed variants. But Model 3C performs substantially better in the target-indexed variants. This implies that allowing source-specific variance $\psi_s^2$ in $\boldsymbol{G}_s$ improves the performance of the model. Overall, the source and target-indexed variant of Model 3C (Model 3C-st) yields the lowest WAIC under both definitions of the WAIC.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[scale=0.45]{Plots/mse_plot.pdf}
+  \caption{Mean squared error (MSE) across all models and sub-models, arranged in ascending order. The horizontal axis displays the corresponding model names. Model 3C-st, which achieves the lowest WAIC, also ranks among the lowest in RMSE.}
+  \label{fig:mse_plot}
+\end{figure}
+
+To support our choice of the best-performing model, we also compared posterior predictive errors across all models. Figure~\ref{fig:mse_plot} shows the posterior estimates of residual mean squared errors (RMSE) for all models, ordered from the smallest to the largest. Model 3C-st exhibits one of the lowest RMSE among the competing models. However, a lower RMSE value alone does not necessarily imply a superior model fit, as it does not account for model complexity or the effective number of parameters. Consistent with this comparison, Model 3C-st also produces lower posterior estimates of the variance parameter $\sigma_i^2$. Figure \ref{fig:sigma_plot} presents boxplots of $\sigma_i^2$ for Models 1 and 2 and two variants for Model 3, Model 3A-base, which is the simplest variant of Model 3, and Model 3C-st, which is the best performing model. In particular, for instrument  \texttt{HRCI.LEG}, Model 1 has the highest variance estimate, while Model 3C-st has the lowest posterior credible interval. We consider these four models for our subsequent comparative analysis.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[scale=0.45]{Plots/boxplots_sigma.pdf}
+  \caption{This figure presents boxplots of posterior samples of the model error variance $\sigma_i^2$ across ten instruments for four models (Models 1, 2, 3A-b, and 3C-st). The vertical axis is plotted on a logarithmic scale.}
+  \label{fig:sigma_plot}
+\end{figure}
+
+\begin{figure*}[t!]
+\centering
+%\includegraphics[]{Plots/boxplots_instrument_PN.pdf}\\
+%\includegraphics[]{Plots/boxplots_instrument_ACIS.LEG.pdf}
+\begin{minipage}{0.48\textwidth}
+\centering
+\fig{Plots/boxplots_instrument_PN.pdf}{\linewidth}{(a) Instrument PN}
+\end{minipage}
+%\newline
+%\hspace{0.03\textwidth}
+\begin{minipage}{0.48\textwidth}
+\centering
+\fig{Plots/boxplots_instrument_ACIS.LEG.pdf}{\linewidth}{(b) Instrument ACIS.LEG}
+\end{minipage}
+\caption{Boxplots of simulated posterior estimates of the log-effective area estimate $\hat{B}_{ip}$ across ten passbands for instruments (a) PN and (b) ACIS.LEG, under four models. The horizontal axis denotes ten energy passsbands. For each passband, boxplots of posterior estimates are plotted for four Models 1, 2, 3A-b and 3C-st. For instrument ACIS.LEG, the posterior estimates of $B_{ip}$ is missing in the lowest passband 0.16-0.33 keV, since there is no observation available for this particular instrument-passband combination. The parameter estimates are within tolerance boundary of $\pm$0.20.}
+\label{fig:instrument_plot}
+\end{figure*}
+
+\begin{figure*}[t!]
+\gridline{
+  \fig{Plots/boxplots_source_1703.pdf}{0.45\linewidth}{(a) Source 1703}
+  \fig{Plots/boxplots_source_4924A.pdf}{0.45\linewidth}{(b) Source 4924A}
+}
+\caption{Boxplots of posterior simulated values of the log-flux estimate $\hat{G}_{sp}$ across ten passbands for sources (a) 1703 and (b) 4924A, under four models.}
+\label{fig:source_plot}
+\end{figure*}
+
+Now we look into the posterior estimates of model parameters, starting with the log-effective area. The box plots of the logarithmic effective area parameter $B_{ip}$ for two instruments (PN and ACIS.LEG) are presented in Figure \ref{fig:instrument_plot}. As discussed in Section \ref{sec:log_transformed_model}, a tolerance threshold of $\pm0.20$ in log-effective area $B_{ip}$ corresponds to 20\% measurement error of effective area in the original scale. The majority of the estimates fall within the specified tolerance range, and the boxplots contain zero values, validating the effectiveness of our models' estimation capability. Here, the span of a boxplot is $1.5$ times the inter-quartile range. Plots for all ten instruments are given in the Appendix. From the posterior boxplots of all instruments, we conclude that in most cases, the differences across the three models are not significant. Based on the performance of all Model 3 variants, we consider Model 3C-st as our preferred choice for calibration concordance calculation.
+
+We present posterior distributions of the log-flux parameter $G_{sp}$ with boxplots in Figure \ref{fig:source_plot}, for two randomly selected sources 1703 and 4924A. The magnitudes of the log-flux estimates are source-specific. In some sources, the flux estimates increase with energy passband, whereas in others they decrease. This pattern originates from the shape of the underlying spectral distribution of the photon energy for each source. In the next seciton, we discuss the posterior performance of hyperparameters in our chosen Model 3C-st.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Inference of Model Parameters}\label{sec:plot_results}
+
+Besides having the lowest WAIC, Model 3C-st includes separate source and target-specific hyperparameters in the prior mean of log-flux $G_{sp}$. This allows posterior inference on the target-specific spectral parameters. In this section, we discuss how Model 3C-st facilitates the estimation of target-specific parameters without sacrificing posterior predictive capacity. Figure \ref{fig:abc_plot} presents plots of estimated posterior densities for parameters $a$, $b$ and $c$, corresponding to all three variants of Model 3C.
+
+In Figure \ref{fig:abc_plot}-(a), we give posterior densities of the parameter $a$ for three versions of Model 3C. In the base Model 3c-b, $a$ is a scalar parameter without an index and follows a unimodal distribution. But in Model 3C-s and 3C-st, we consider source-specific parameters $a_s$ for each of 46 sources. For these models, we have plotted the corresponding mixture density over all sources, which is significantly different from that in Model 3C-b. Allowing $a_s$ to vary across sources substantially widens the posterior spread relative to the shared model, reflecting greater source-level variability.
+
+Moreover, in Model 3C-st, the hyperparameters $b$ and $c$ also vary by target $t$, denoted by $b_t$ and $c_t$, whereas in Models 3C-b and 3C-s they are treated as index-free scalars across targets.  The posterior estimates of the parameters $b$ and $c$ change significantly when the model includes target-indexed parameters. It is important to note that the posterior distribution of $a$ remains largely unaffected by whether $b$ and $c$ are indexed by the target; similarly, the indexation of $a$ does not affect the posterior distributions for $b$ and $c$. Such behavior of posterior distributions indicates that our model can effectively disentangle the information governing these parameters.
+
+\begin{figure*}[t!]
+\centering
+\gridline{\fig{Plots/density_plot_a.pdf}{0.45\textwidth}{(a)}}
+\gridline{
+  \fig{Plots/density_plot_b.pdf}{0.45\textwidth}{(b)}\hfill
+  \fig{Plots/density_plot_c.pdf}{0.45\textwidth}{(c)}
+}
+\caption{Posterior density estimates of the hyperparameters in the prior for log-flux ${G}_{sp}$ under the three variants of Model 3C. Panel (a) shows the posterior densities of the hyperparameter $a$. In Models 3C-s and 3C-st, $a$ varies by source $s$, denoted by $a_s$; whereas in Model 3C-b it is shared across all sources. For Models~3C-s and 3C-st, the bold lines represent the mixture density across the source-specific components. The thin lines show selected individual posterior densities of $a_s$ for several sources. Panels (b) and (c) show the posterior densities of the hyperparameters $b$ and $c$, respectively. In Model 3C-st these parameters vary by target $t$, denoted by $b_t$ and $c_t$; while in Models 3C-b and 3C-s they are common across targets. Allowing $a_s$ to vary by source substantially increases the spread of the posterior relative to the shared model, reflecting greater source-level variability. This behavior is largely unaffected by whether $b$ and $c$ are estimated separately for each target. In contrast, the posterior distributions of $b$ and $c$ are nearly identical in Models 3C-b and 3C-s, but differ markedly when $b_t$ and $c_t$ are estimated separately for each target in Model 3C-st.}
+\label{fig:abc_plot}
+\end{figure*}
+
+
+\begin{figure*}[t!]
+\gridline{
+  \fig{Plots/Timeplot_Ins2_Pass7.pdf}{0.4\textwidth}{(a)}
+  \fig{Plots/Timeplot_Ins3_Pass1.pdf}{0.4\textwidth}{(b)}
+}
+\caption{Boxplots of posterior samples of log-effective areas plotted against the corresponding times (decimal years since 2000) of photon measurements. Panel (a) shows results for instrument MOS.M1 and passband 1.82--2.20~keV, while panel (b) corresponds to instrument MOS.M2 and passband 0.15--0.33~keV. Fitted linear and quadratic regression curves of the log-effective area against photon collection time are also superimposed.}
+\label{fig:timeplot}
+\end{figure*}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Evolution Of Effective Area Over Time}\label{sec:time}
+
+In the original dataset, each astronomical source is associated with a timestamp, defined as the `elapsed time' since the year $2000$ at the moment of photon measurement. We can use this to examine whether there is any temporal trend, increasing or decreasing, of an instrument's effective area. The recorded time is specific to the source being measured, hence we can denote it by $t(s)$, a function of the particular source $s$. Then for every source $s$, the log-effective area can be estimated as a function of time $t$ by
+$$\hat{B}_{ip}(t):=\hat{B}_{ip}(t(s)) =y_{isp}+\frac{1}{2}\hat{\sigma}_i^2-\hat{G}_{sp}.$$
+This formulation enables us to estimate a time-dependent version of log-effective area. In Figures \ref{fig:timeplot}, we present boxplots of the posterior distribution of the log-effective area estimates for two specific instrument-passband combinations, plotted against the timing of photon measurements. We also fit a linear and a quadratic polynomial regression curve for the simulated log-effective area $\hat{B}_{ip}(t)$ against time $t$ for each of these plots. {In Table~\ref{tab:regression_coef}, we present the coefficient estimates of a linear fit between the logarithm of the effective area against time.}  We observe no strong or systematic temporal trend in the log-effective area for many of the passbands, while for some others, we can see a clear linear trend. A more detailed investigation with a larger data set would be necessary to rigorously assess any potential time dependence with statistical significance.
+
+\begin{table}[tbph]
+    \centering
+    \begin{tabular}{c|c|c}
+        Instrument & Passband & Slope ($\pm$ Standard Deviation)  \\
+         & &
+    \end{tabular}
+    \caption{Coefficient estimates of a linear fit between the logarithm of the effective area against time for all instruments and passbands.}
+    \label{tab:regression_coef}
+\end{table}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\section{Conclusion And Discussion}\label{sec:conclusion}
+
+In this article, we establish an in-flight calibration standard using photon measurement data collected by multiple instruments observing various astronomical sources. We apply an additive log-normal model with a half-variance correction to the log-transformed photon counts. The models included energy passband levels in both instrument and source effects to capture passband-specific variations in the parameters, which were not accounted for in previous models in the literature. 
+
+Empirical estimates with cross-passband correlations are used, along with hierarchical priors involving parametric spectrum model for source fluxes. We consider three versions of prior structures to gradually introduce a parametric formulation of increasingly complex models. Relative model performance was evaluated using the Watanabe-Akaike Information Criterion (WAIC) to identify the best-performing model, adjusted for the effective number of parameters. %The quality of posterior estimation was assessed by re-estimating the deleted observation using the missing-value estimation technique. 
+We also examine the model's identifiability and assess the posterior propriety of the parameters. Finally, a comparative visualization of posterior estimates was presented through boxplots to understand the calibration requirement for a particular instrument.
+
+The current parameter estimates obtained are specific to calibrating the ten instruments considered in our analysis. To calibrate a new instrument, photon measurements from the same set of sources using the new instrument are required. Then we can fit the model again with the augmented dataset that includes observations from the new instrument, and use the parameter estimates for further analysis.
+
+Future work could explore richer prior structures. For instance, one may introduce a time-dependent polynomial term into the prior mean of the log-effective area, $B_{ip}$. This would allow inference on the temporal trend of each instrument’s efficacy. However, such an extension would substantially increase the model complexity and the risk of identifiability issues, potentially jeopardizing posterior convergence. Obtaining reliable posterior estimates for the polynomial coefficients under this framework would likely require a substantially larger dataset, which lies beyond the scope of the present analysis.
+
+
+
+
+\section{Appendix}
+
+\subsection{Proofs}
+%%%%%%%%%%%%%%%%%%%
+
+\begin{proof}[Proof of Proposition \ref{prop:identifiability}]
+The conditional posterior
+\begin{align*}
+&\hspace{-0.5cm}p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}, \boldsymbol{\sigma}^2\right)\\
+&\propto p\left(\boldsymbol{y} \mid \boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2\right) 
+        \, p\left(\boldsymbol{B},
+        \boldsymbol{G} \mid \boldsymbol{\sigma}^2\right) \\
+&\propto \prod_{i,s,p} \exp\left[ 
+        -\frac{\left(y_{isp} + \frac{\sigma_i^2}{2} - B_{ip} - G_{sp} \right)^2}{2\sigma_i^2} 
+        \right] \\
+&\hspace{2cm} \times \prod_i \exp\left( 
+        -\frac{1}{2} \boldsymbol{B}_i^\top \Gamma_i^{-1} \boldsymbol{B}_i 
+        \right).
+\end{align*}
+%p\left(\boldsymbol{B}, \boldsymbol{G} \mid \boldsymbol{y}, \boldsymbol{\sigma}^2\right)
+%\propto 
+where matrices $\Lambda$, $\Delta$, $\Theta$, $\Sigma$ and vectors $\boldsymbol{K}$, $\boldsymbol{Q}$ are defined in the notations below. Thus, the joint posterior of $(\boldsymbol{B},\boldsymbol{G})$ is multivariate normal
+\[
+\begin{bmatrix} \boldsymbol{B} \\ \boldsymbol{G} \end{bmatrix} \mid \boldsymbol{y},\boldsymbol{\sigma}^2 \sim \mathcal{N}(\boldsymbol{\mu}_{BG}, \Sigma_{BG}),
+\]
+where
+\[
+\boldsymbol{\mu}_{BG} = \begin{bmatrix} \boldsymbol{\mu}_B \\ \boldsymbol{\mu}_G \end{bmatrix}, \quad \Sigma_{BG} = \begin{bmatrix} \Lambda^{-1} & \Theta \\ \Theta^\top & \Delta^{-1} \end{bmatrix}^{-1}.
+\]
+The posterior means satisfy equations
+\begin{align*}
+\Lambda^{-1} \boldsymbol{\mu}_B + \Theta \boldsymbol{\mu}_G &= \Sigma^{-1} \boldsymbol{K},\\
+\Delta^{-1} \boldsymbol{\mu}_G + \Theta^\top \boldsymbol{\mu}_B &= \boldsymbol{Q},
+\end{align*}
+which can be explicitly solved as
+\begin{align*}
+\boldsymbol{\mu}_B &= \left(\Lambda^{-1} - \Theta \Delta \Theta^\top\right)^{-1}\left( \Sigma^{-1}\boldsymbol{K} - \Theta\Delta\boldsymbol{Q} \right),\\
+\boldsymbol{\mu}_G &= \Delta\boldsymbol{Q} - \Delta\Theta^\top\boldsymbol{\mu}_B.
+\end{align*}
+The symbols and notations employed above are detailed as follows.
+\begin{align*}
+\boldsymbol{B}_i &= (B_{i1}, \ldots, B_{iP})^\top, 
+\hspace{-0.4cm} &
+\boldsymbol{G}_s &= (G_{s1}, \ldots, G_{sP})^\top, \\
+\Sigma_i &= \sigma_i^2 I_P, 
+\hspace{-0.4cm} &
+\Sigma &= \operatorname{diag}(\Sigma_1, \ldots, \Sigma_I), \\
+\Theta &= \boldsymbol{1}_S^\top \otimes (\Sigma_1^{-1}, \ldots, \Sigma_I^{-1})^\top, 
+\hspace{-0.4cm} &
+\Lambda_i^{-1} &= S \Sigma_i^{-1} + \Gamma_i^{-1}, \\
+\Lambda &= \operatorname{diag}(\Lambda_1, \ldots, \Lambda_I), 
+\hspace{-0.4cm} &
+\Delta^{-1} &= I_S \otimes \left( \sum_i \Sigma_i^{-1} \right), \\
+\boldsymbol{K}_i &= \sum_s \left( \boldsymbol{y}_{is} + \frac{\sigma_i^2}{2} \boldsymbol{1}_P \right), 
+\hspace{-0.4cm} &
+\boldsymbol{K} &= (\boldsymbol{K}_1, \ldots, \boldsymbol{K}_I)^\top, \\
+\boldsymbol{Q}_s &= \sum_i \Sigma_i^{-1} \left( \boldsymbol{y}_{is} + \frac{\sigma_i^2}{2} \boldsymbol{1}_P \right), 
+\hspace{-0.4cm} &
+\boldsymbol{Q} &= (\boldsymbol{Q}_1, \ldots, \boldsymbol{Q}_S)^\top.
+\end{align*}
+To ensure identifiability, it is necessary to show that $\Sigma_{BG}^{-1}$ 
+%$ = \begin{bmatrix}\Lambda^{-1} & \Theta \\ \Theta^\top & \Delta^{-1}\end{bmatrix}$
+is positive definite. By Schur complement condition, $\Sigma_{BG}^{-1}$ is positive definite if and only if
+(a) $\Lambda$ is positive definite (holds by construction), and
+(b) $\Lambda^{-1} - \Theta\Delta\Theta^\top$ is positive definite.
+
+Direct calculation yields
+\[\Theta\Delta\Theta^\top = S \left( \boldsymbol{\eta} \boldsymbol{\eta}^\top / (\boldsymbol{\eta}^\top \boldsymbol{1}) \right) \otimes I_P,\]
+where $\boldsymbol{\eta} = (\sigma_1^{-2},\ldots,\sigma_I^{-2})^\top$. Then
+\begin{align*}
+    \Lambda^{-1} - \Theta\Delta\Theta^\top &= S\left( \operatorname{diag}(\boldsymbol{\eta}) - \frac{\boldsymbol{\eta}\boldsymbol{\eta}^\top}{\boldsymbol{\eta}^\top\boldsymbol{1}} \right) \otimes I_P\\
+    &\hspace{2cm}+ (\operatorname{diag}(\Gamma_i)_{i=1}^I)^{-1}.
+\end{align*}
+The matrix $\left(\operatorname{diag}(\boldsymbol{\eta}) - \frac{\boldsymbol{\eta}\boldsymbol{\eta}^\top}{\boldsymbol{\eta}^\top\boldsymbol{1}}\right)$ is non-negative definite by the Cauchy-Schwarz inequality. Since $\Gamma_i$'s are positive definite, $\operatorname{diag}(\Gamma_i^{-1})$ is also positive definite. Thus, $\Lambda^{-1} - \Theta\Delta\Theta^\top$ is a positive definite matrix, completing the proof.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%
+
+\begin{proof}[Proof of Proposition \ref{prop:proper}]
+Let $S_p$ be the set of sources measured by passband $p$, $P_s$ the passbands used to measure source $s$, and $I_{sp}$ the set of instruments employed to observe source $s$ in passband $p$. By assumption. According to our assumption $|I_{sp}|\ge1$ for every possible source-passband combination available in the data. The joint posterior density is
+\begin{align*}
+    p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) 
+    &\propto p\left(\boldsymbol{y}\mid\boldsymbol{B}, \boldsymbol{G},\boldsymbol{\sigma}^2\right)p(\boldsymbol{B},\boldsymbol{G})p(\boldsymbol{\sigma}^2)\\
+    &=\prod_{p}\prod_{s\in S_{p}}\prod_{i\in I_{sp}} \frac{1}{\sqrt{\sigma_i^{2}}} \\
+    &\hspace{0.6cm}\cdot\exp \left[-\frac{({y}_{isp} + \frac{\sigma_i^2}{2} - {B}_{ip} - {G}_{sp})^2}{2 \sigma_i^2}\right]\\
+    &\hspace{0.3cm}\times\prod_{i} |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2)\\
+    &\hspace{0.3cm}\times\, p(\boldsymbol{G})
+\end{align*}
+where $p(\sigma_i^2)\propto\sigma_i^{-2\alpha-2}\exp\left[-\frac{\beta}{\sigma_i^2}\right]$. Models 1 and 2 assign non-informative prior, i.e., $p(\boldsymbol{G})\propto1$. Now for every $p \in\{1, \ldots, P\}$, fix $s \in S_p$. Let $I_{sp}$ be the set of instruments used for source $s$ with passband $p$. Assume that $\mathcal{I}$ is a random index such that $\text{Pr}(\mathcal{I} = i, \mathcal{I}\in I_{sp}) \propto \sigma_i^{-2}$. Given this formulation, by Jensen's inequality
+\begin{align*}
+&\frac{\sum_{i \in I_{s p}} \sigma_i^{-2}\left(y_{i s p}^{\prime}-B_{i p}-G_{s p}\right)^2}{\sum_{i \in I_{s p}} \sigma_i^{-2}}\\
+&\hspace{1.5cm}=\mathbb{E}\left[\left(y_{\mathcal{I} s p}^{\prime}-B_{\mathcal{I}p}-G_{s p}\right)^2\right] \\
+&\hspace{1.5cm}\geq\left[\mathbb{E}\left(y_{\mathcal{I} s p}^{\prime}-B_{\mathcal{I}p}\right)-G_{s p}\right]^2 =\left[C_{s p}-G_{s p}\right]^2,
+\end{align*}
+where $C_{sp}=\mathbb{E}(y_{\mathcal{I}sp}^\prime-B_{\mathcal{I}p})$ is independent of $G_{sp}$. Thus, for some constant $C$,
+\begin{align*}
+    &p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right)\\
+    &\hspace{1cm}\leq C \prod_i |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) \\
+    &\hspace{2cm}\times \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\\
+    &\hspace{2.5cm}\cdot \exp \left[-\frac{1}{2} \left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right) (C_{sp} - {G}_{sp})^2\right].
+\end{align*}
+Integrating out $\boldsymbol{G}$ yields
+\begin{align*}
+    &\int p\left(\boldsymbol{B}, \boldsymbol{G}, \boldsymbol{\sigma}^2 \mid \boldsymbol{y}\right) \, d\boldsymbol{G}\\
+    &\leq C^* \prod_i |\Gamma_i|^{-\frac{1}{2}} 
+    \exp \left[-\boldsymbol{B}_{i}^\top \Gamma_i^{-1} \boldsymbol{B}_i \right] p(\sigma_i^2) \\
+    &\hspace{1cm}\times \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}}\sigma_i^{-1}\right)\left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1/2}.
+\end{align*}
+
+
+Applying arithmetic mean-geometric mean inequality,
+\begin{equation*}
+    \left( \sum_{i\in I_{sp}} \sigma_i^{-2} \right)^{-1} \leq \frac{1}{|I_{sp}|} \left(\prod_{i\in I_{sp}}\sigma_i^{-2}\right)^{-1/|I_{sp}|}.
+\end{equation*}
+Further integrating over $\boldsymbol{B}$ gives
+\begin{align*}
+    &\int \int p(\boldsymbol{B},\boldsymbol{G},\boldsymbol{\sigma}^2\mid \boldsymbol{y})\,d\boldsymbol{G}\,d\boldsymbol{B} \\
+    &\leq C^{**} \prod_{p}\prod_{s\in{S_p}}\left(\prod_{i\in I_{sp}} \sigma_i^{-1+1/|I_{sp}|}\right) \prod_i \sigma_i^{-2\alpha-2} e^{-\beta/\sigma_i^2}.
+\end{align*}
+Splitting into two cases, if $\sigma_i \geq 1$, then $\sigma_i^{-1+1/|I_{sp}|} \leq 1$ and the integrand is similar to an inverse-gamma density $\text{IG}(\alpha,\beta)$, hence finitely integrable with respect to $\boldsymbol{\sigma}^2$. Alternatively, if $\sigma_i < 1$, $\sigma_i^{-1+1/|I_{sp}|} \leq \sigma_i^{-1}$, and the exponent becomes $-(2\alpha+2+J_i)$, where $J_i$ is the number of observations available for instrument $i$, again giving an inverse-gamma density $\text{IG}(\alpha+\frac{J_i}{2},\beta)$ which is finitely integrable. Thus, the posterior is proper for Model 1 and 2.
+
+For Model 3, we have Gaussian prior for $\boldsymbol{G}_s$,
+\begin{equation*}
+    p\left(\boldsymbol{G}_s \mid \theta_s\right)=\mathcal{N}\left(\boldsymbol{g}\left(\theta_s\right), \Sigma_{G_s}\right),
+\end{equation*}
+with further hyperparameter $\theta_s$, where $g_p\left(\theta_s\right)=\theta_s^{\top} \boldsymbol{h}_p+k_p$ is a linear transformation of $\theta_s$, and $\boldsymbol{h}_p$ and $k_p$ are fixed. Define
+$\boldsymbol{g}\left(\theta_s\right)=H \theta_s+\boldsymbol{k}, \,\,H=\left(\boldsymbol{h}_1, \ldots, \boldsymbol{h}_P\right)^{\top}, \,\, \boldsymbol{k}:=\left(k_1, \ldots, k_P\right)^{\top}.$ Therefore, even if the prior of $\theta_s$ is non-informative  $p\left(\theta_s\right)\propto 1$, the marginal density $p\left(\boldsymbol{G}\right)$ can be upper-bounded by a Gaussian density
+\begin{align*}
+    p(\boldsymbol{G})&=\prod_s\int p(\boldsymbol{G}_s|\theta_s)\,p(\theta_s)\,d\theta_s\\
+    &\le D\prod_s\int p(\boldsymbol{G}_s|\theta_s)\,d\theta_s\\
+    &\le D^*\prod_s\int\exp \Big[-\frac{1}{2}
+    (\boldsymbol{G}_s-H\theta_s-\boldsymbol{k})^\top\Sigma_{G_s}^{-1}\\
+    &\hspace{4cm}\cdot (\boldsymbol{G}_s-H\theta_s-\boldsymbol{k})\Big]\,d\theta_s\\
+    &\le\prod_sD^{**}\exp \left[-\frac{1}{2}\left(\boldsymbol{G}_s-\boldsymbol{k}\right)^{\top} L_s\left(\boldsymbol{G}_s-\boldsymbol{k}\right)\right].
+\end{align*}
+This shows that the marginal density of log-flux is upper-bounded by a constant that is independent of $\boldsymbol{\theta}$ and source $s$. The rest of the proof of posterior properness for Model 3 follows as before.
+\end{proof}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Missing Value Estimation And Predictive p-values}\label{sec:missing_estimation}
+
+%The model is trained using available data after excluding of some observations due to lack of prior information or identified as outliers with high prediction error. This improved parameter estimation as evidenced by the posterior boxplots of model parameters. 
+To further assess the performance of our model, we conduct a posterior predictive check. A standard randomized train-test split of the dataset is not feasible in our context, since as the removal of certain observations may result into unidentifiable model parameters for specific instrument–passband combinations. To address this issue, we use posterior predictive p-value for each of our available observations. We also calculated leave-one-out type missing value prediction for observations only for those observations that supports it.
+
+To explain this procedure more precisely, we first need to understand how we can estimate any missing observations using our hierarchical model architecture. Recall that our model parameters log-effective area $B_{ip}$ and log-flux $G_{sp}$ depend on joint instrument-passband indices and on joint source-passband indices respectively. In order to estimate a missing observation, we must have at least one observation from the same instrument-passand index combination (table \ref{tab:instrument_counts}) and one observation from the same source-passband index combination (table \ref{tab:source_counts}). In other words, if we want to estimate missing observation $y_{isp}$ then we need at least one observation from each of the sets $\{y_{is^\prime p}\}_{s^\prime\ne s}$ and $\{y_{i^\prime sp}\}_{i^\prime\ne i}$. If this condition is satisfied, we can estimate the missing observation as
+\begin{equation*}
+    \hat{y}_{isp}=-\frac{1}{2}\hat{\sigma}_i^2+\hat{B}_{ip}+\hat{G}_{sp}.
+\end{equation*}
+
+We can take advantage of this estimation framework to test the quality of our model fit. First, we predict each of the 2098 available observations from the samples of posterior estimates of $B_{ip}$, $G_{sp}$ and $\sigma_i^2$, based on the full dataset, call it $\hat{y}_{isp}^{\text{full}}$. Then we carefully remove one log-photon observation $y_{isp}$, ensuring that the frequencies in Tables \ref{tab:instrument_counts} and \ref{tab:source_counts} do not drop to zero any further than there already are. Then the removed value is re-estimated based on the remaining data, we call this predictive value $\hat{y}_{isp}^{\text{loo}}$. We can have such leave-one-out (LOO) predictive value for 2035 out of 2098 observations that satisfy the frequency condition.
+
+Then we can compare the simulated values of $\hat{y}_{isp}^{\text{full}}$ against the observed $\hat{y}_{isp}$ to get predictive p-value $p_{isp}^{\text{full}}$. If most of the p-values are above 0.05 then we can conclude that our model performance is good. Then we also compare the observed ${y}_{isp}$ with the leave-one-out predictive samples $\hat{y}_{isp}^{\text{loo}}$ to get the LOO p-values $p_{isp}^{\text{loo}}$. We can compare two sets of p-values for all observations to understand the robustness of our model. In Figure \ref{fig:prediction_quality}, each panel presents two histograms for posterior predictive samples $\hat{y}_{isp}^{\text{full}}$ and LOO posterior predictive samples $\hat{y}_{isp}^{\text{loo}}$, along with the true observed value ${y}_{isp}$ for one observation.
+\begin{figure*}[t!]
+\gridline{
+  \fig{Plots/Prediction_histogram_1.pdf}{0.45\textwidth}{(a)}
+  \fig{Plots/Prediction_histogram_4.pdf}{0.45\textwidth}{(b)}
+}
+\caption{Histograms of predicted log-photon counts for two observations from instruments (a) MOS.M1 and (b) ACIS.HEG respectively. Each panel compares the predictive samples of $\hat{y}_{isp}^{\text{loo}}$ and $\hat{y}_{isp}^{\text{loo}}$ generated by Model 3C-st fitted with full data and then leaving the corresponding observation respectively. The vertical dashed line indicates the true observed value. Panel (a) shows a higher prediction accuracy in both cases of with or without the observation, implying a very robust model fitting. While some observations like in panel (b) exhibits reduced predictive performance.}
+\label{fig:prediction_quality}
+\end{figure*}
+
+In general, parameter estimation and prediction quality for the first five instruments is higher since they have greater observation concentration, hence a better parameter estimation. This is reflected in the panel (b) in Figure \ref{fig:pvalue_plot}, where the predictive histograms are slightly biased from the true observed value (vertical dashed lines). This implies that the model's prediction capability is weak around lower frequencies. At the same time, two posterior predictive histograms based on the full dataset and leave-one-out dataset are close. From such behavior we can infer that the particular observation do not have a high leverage, but the estimation bias persists.
+
+We can calculate the LOO prediction $\hat{y}_{isp}^{\text{loo}}$ and p-value $p_{isp}^{\text{loo}}$ for only 2035 out total of 2098 observations. In Figure \ref{fig:pvalue_plot}, we have presented a scatterplot of two p-values $p_{isp}^{\text{full}}$ and $p_{isp}^{\text{loo}}$ for these observations. Ideally in a perfect scenario, our model should have around 5\% of p-values below 0.05. The proportions of p-values below the 0.05 threshold in two cases are 8\% and 11\% respectively, which suggests a strong predictive performance. Additionally, if the LOO p-value for certain observation is far less than the posterior p-value, then we conclude that the observation has high leverage on the model, and presence of that one observation in the dataset highly influence the posterior estimation of model parameters. Except only a few observations, we do not see such pattern.
+
+\begin{figure*}[t!]
+  \centering
+  \includegraphics[scale=0.5]{Plots/predictive_pvalues.pdf}
+\caption{Scatterplot of predictive p-values and leave-one-out p-values corresponding to 2035 observations. }
+\label{fig:pvalue_plot}
+\end{figure*}
+
+We note that some of the estimations result in high uncertainty, even if the total number of samples is high. This results in biased estimate for parameters that correspond to less number of observations. Figure \ref{fig:heatmap_tau} shows the prior standard deviation values of log-effective area. Note that such prior value is not available for some instruments. It can happen if the prior value is not provided by the experts or if there is no observation associated to that instrument-passband combination.  Table \ref{tab:instrument_counts} shows that HRCS.LEG and HRCI.LEG both have less number of observations than other instruments. Such un-balanced distribution of observations across instruments affects parameter estimation quality. In such situation, small mis-specification in prior can lead to a biased posterior estimate for effective area. This is one of the reason, why the prior hyperparameter specification is crucial for posterior analysis. To improve estimation quality and avoid bias, all observations corresponding to non-available prior hyperparameters are discarded from our study.
+
+Only for instrument HRCI.LEG, the estimates for log-effective area seem to be more biased, in comparison to other parameters. A possible reason of such bias is the imbalance in data frequency across instruments. We can re-write the posterior distribution of $B_{ip}$ as following
+\[p(B_{ip}\mid\boldsymbol{B}_{-ip},\boldsymbol{y})\propto p(\boldsymbol{y}\mid\boldsymbol{B})\,\,p(B_{ip}|\boldsymbol{B}_{-ip})\]
+where $\boldsymbol{B}_{-ip}$ denotes all log-effective area parameters except $B_{ip}$. After taking logarithm, we get
+\[\log p(B_{ip}\mid\boldsymbol{B}_{-ip},\boldsymbol{y}) =\log p(\boldsymbol{y}\mid\boldsymbol{B})+\log p(B_{ip}|\boldsymbol{B}_{-ip}).\]
+Now the conditional posterior log-likelihood of $B_{ip}$ depends on the data likelihood $p(\boldsymbol{y}\mid\boldsymbol{B})$ and the posterior distribution of $B_{ip}$ given other effective area parameters. This is how posterior estimates of parameter is influenced by balance in joint frequencies from Table \ref{tab:instrument_counts} and \ref{tab:source_counts}.
+
+To assess the robustness of the model fit, all models have been refitted to partial data with a subset of instruments and sources. In each case, the resulting posterior estimates were consistent with those obtained under the full dataset.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Additional Results from Model Fitting}
+
+In this section, we provide more visualizations of our fitted models. The styles of the figures in this section are exactly the same as the figures in the main text and are self-explanatory. 
+
+In Figure \ref{fig:appx_instrument_plot} and \ref{fig:appx_source_plot}, we have presented the boxplots of parameters $B_{ip}$ and $G_{sp}$ respectively. Figure \ref{fig:instrument_plot} and \ref{fig:appx_instrument_plot} jointly displays boxplots of log-effective area $B_{ip}$ for all instruments. For parameter $G_{sp}$, Figure \ref{fig:source_plot} and \ref{fig:appx_source_plot} jointly displays boxplots of log-flux parameter $G_{sp}$ for a total ten sources. 
+\begin{figure*}
+\centering
+\gridline{
+  \fig{Plots/boxplots_instrument_MOS1.pdf}{0.33\textwidth}{(a) Instrument MOS1}\hfill
+  \fig{Plots/boxplots_instrument_MOS2.pdf}{0.33\textwidth}{(b) Instrument MOS2}\hfill
+}
+\gridline{
+  \fig{Plots/boxplots_instrument_RGS1.pdf}{0.33\textwidth}{(c) Instrument RGS1}\hfill
+  \fig{Plots/boxplots_instrument_RGS2.pdf}{0.33\textwidth}{(d) Instrument RGS2}\hfill
+}
+\gridline{
+  \fig{Plots/boxplots_instrument_ACIS.MEG.pdf}{0.33\textwidth}{(e) Instrument ACIS.MEG}
+  \fig{Plots/boxplots_instrument_ACIS.HEG.pdf}{0.33\textwidth}{(f) Instrument ACIS.HEG}
+}
+\gridline{
+  \fig{Plots/boxplots_instrument_HRCS.LEG.pdf}{0.33\textwidth}{(g) Instrument HRCS.LEG}
+  \fig{Plots/boxplots_instrument_HRCI.LEG.pdf}{0.33\textwidth}{(h) Instrument HRCI.LEG}
+}
+\caption{Boxplots of simulated posterior estimates of the log-effective area estimate $\hat{B}_{ip}$ across ten passbands for instruments (a) MOS1, (b) MOS2, (c) RGS1, (d) RGS2, (e) ACIS.MEG, (f) ACIS.HEG, (g) HRCS.LEG, (h) HRCI.LEG under four models 1, 2, 3A-b and 3C-st. For some instruments, certain passbands do not have any observation. Posterior estimates of $B_{ip}$ for those instrument-passband combinations are missing. Only for the highest passband 5.50-10.0 keV in instrument HRCI.LEG, some of the estimate outliers are outside the 0.20 tolerance boundary.}
+\label{fig:appx_instrument_plot}
+\end{figure*}
+
+
+\begin{figure*}
+\centering
+\gridline{
+  \fig{Plots/boxplots_source_4430.pdf}{0.33\textwidth}{(a) Source 4430}\hfill
+  \fig{Plots/boxplots_source_14455.pdf}{0.33\textwidth}{(b) Source 14455}\hfill
+}
+\gridline{
+  \fig{Plots/boxplots_source_6088.pdf}{0.33\textwidth}{(c) Source 6088}\hfill
+  \fig{Plots/boxplots_source_6089.pdf}{0.33\textwidth}{(d) Source 6089}\hfill
+}
+\gridline{
+  \fig{Plots/boxplots_source_4924B.pdf}{0.33\textwidth}{(e) Source 4924B}\hfill
+  \fig{Plots/boxplots_source_4924C.pdf}{0.33\textwidth}{(f) Source 4924C}\hfill
+}
+\gridline{
+  \fig{Plots/boxplots_source_1704.pdf}{0.33\textwidth}{(g) Source 1704}\hfill
+  \fig{Plots/boxplots_source_4406.pdf}{0.33\textwidth}{(h) Source 4406}\hfill
+}
+\caption{Boxplots of simulated posterior estimates of the log-flux estimate $\hat{G}_{sp}$ across ten passbands for sources (a) 4430, (b) 14455, (c) 6088, (d) 6089, (e) 4924B, (f) 4924C, (g) 1704, (h) 4406 under four models 1, 2, 3A-b and 3C-st. Boxplots from the same row correspond to same AGN target, but different sources. Since the distribution of photons over energy passbands inherently depends on the target, the plots of flux parameters coming from different sources but same target show similar pattern over energy passbands.}
+\label{fig:appx_source_plot}
+\end{figure*}
+
+
+\begin{table*}
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|c|cc|cc|}
+\hline
+\textbf{Model} & \textbf{Uncertainty}, $\nu_i^2$ & \multicolumn{2}{c|}{$\psi_s^2\sim IG(a,b)$} & \multicolumn{2}{c|}{WAIC} \\
+\cline{3-6}
+ & $\sigma_i^2\sim IG(3,2\nu_i^2)$ & \textbf{(a,b)} & \textbf{(mean, var)} & \textbf{WAIC\_1} & \textbf{WAIC\_2} \\
+\hline
+3C-st & AM & (3, 0.5)    & (0.25, 0.062) & -9529.01  & -9340.56 \\
+3C-st & AM & (2.5, 0.15) & (0.10, 0.020) & -9526.47  & -9338.46 \\
+3C-st & AM & (3, 0.2)    & (0.10, 0.010) & -9526.94  & -9338.60 \\
+3C-st & AM & (6, 0.5)    & (0.10, 0.003) & -9527.87  & -9339.64 \\
+\hline
+3C-st$^*$ & RM & (3, 0.5)    & (0.25, 0.062) & -9905.49  & -9689.02 \\
+3C-st & RM & (2.5, 0.15) & (0.10, 0.020) & -9985.30  & -9757.08 \\
+3C-st & RM & (3, 0.2)    & (0.10, 0.010) & -9985.34  & -9756.82 \\
+3C-st & RM & (6, 0.5)    & (0.10, 0.003) & -9986.20  & -9757.82 \\
+\hline
+3C-st & HM & (3, 0.5)    & (0.25, 0.062) & -9567.35  & -9414.34 \\
+3C-st & HM & (2.5, 0.15) & (0.10, 0.020) & -10047.91 & -9804.09 \\
+3C-st & HM & (3, 0.2)    & (0.10, 0.010) & -10047.76 & -9803.47 \\
+3C-st & HM & (6, 0.5)    & (0.10, 0.003) & $\boldsymbol{-10048.70}$ & $\boldsymbol{-9804.17}$\\
+3C-st & HM & (11, 1.0)   & (0.10, 0.001) & -10048.31 & -9803.38 \\
+3C-st & HM & (3, 0.1)    & (0.05, 0.003) & -10046.76 & -9802.90 \\
+3C-st & HM & (6, 0.25)   & (0.05, 0.001) & -10047.78 & -9803.72 \\
+3C-st & HM & (11, 0.5)   & (0.05, 0.000) & -10047.96 & -9803.68 \\
+\hline
+\end{tabular}
+\caption{WAIC comparison with prior specifications on $\psi_s^2$. Here mean $=\frac{b}{(a-1)}$, variance $=\frac{b^2}{(a-1)^2(a-2)}$.}
+\end{table*}
+
+\begin{table*}
+    \centering
+    \caption{Original table. $\psi^2\sim IG(3,0.5)$}
+    \begin{tabular}{c|c|c|c|c|c|c|c}
+    \hline
+        \multirow{4}{*}{Models} 
+        &  & \multicolumn{6}{c}{Mean hyperparameters} \\ \cline{3-8}
+        & Covariance structure
+        & \multicolumn{2}{c|}{Base} 
+        & \multicolumn{2}{c|}{Source} 
+        & \multicolumn{2}{c}{Target} \\ \cline{3-8}
+        &  
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$ \\ \hline
+
+        \multicolumn{2}{c|}{1} 
+        & $-9896.24$ & $-9678.77$ 
+        &  &  
+        &  &   \\ \cline{1-4}
+
+        \multicolumn{2}{c|}{2} 
+        & $-9904.89$ & $-9688.46$ 
+        &  &  
+        &  &   \\ \hline
+
+        3A & homogeneity
+        & $-9905.66$ & $-9689.92$
+        & $-9905.33$ & $-9689.32$
+        & $-9903.38$ & $-9688.63$ \\ \cline{1-8}
+
+        3B & homogeneity $+$ correlation
+        & $-9903.35$ & $-9688.28$
+        & $-9903.10$ & $-9688.01$
+        & $-9903.78$ & $-9688.79$ \\ \cline{1-8}
+
+        3C & heterogeneity
+        & $-9905.64$ & $-9689.63$
+        & $-9905.80$ & $-9689.59$
+        & $\boldsymbol{-9905.49}$ & $\boldsymbol{-9689.02}$ \\ \cline{1-8}
+
+        3D & heterogeneity $+$ correlation
+        & $-9903.21$ & $-9688.16$
+        & $-9902.66$ & $-9687.37$
+        & $-9902.06$ & $-9686.77$ \\ \hline
+    \end{tabular}
+\end{table*}
+
+\begin{table*}
+    \centering
+    \caption{Updated table. $\psi^2\sim IG(6,0.5)$}
+    \begin{tabular}{c|c|c|c|c|c|c|c}
+    \hline
+        \multirow{4}{*}{Models} 
+        &  & \multicolumn{6}{c}{Mean hyperparameters} \\ \cline{3-8}
+        & Covariance structure
+        & \multicolumn{2}{c|}{Base} 
+        & \multicolumn{2}{c|}{Source} 
+        & \multicolumn{2}{c}{Target} \\ \cline{3-8}
+        &  
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$ \\ \hline
+
+        \multicolumn{2}{c|}{1} 
+        & $-10040.75$ & $-9794.25$ 
+        &  &  
+        &  &   \\ \cline{1-4}
+
+        \multicolumn{2}{c|}{2} 
+        & $-10047.28$ & $-9801.95$ 
+        &  &  
+        &  &   \\ \hline
+
+        3A & homogeneity
+        & $-10047.77$ & $-9803.32$
+        & $-10047.84$ & $-9803.31$
+        & $-10046.80$ & $-9803.12$ \\ \cline{1-8}
+
+        3B & homogeneity $+$ correlation
+        & $-10046.26$ & $-9802.52$
+        & $-10046.37$ & $-9802.22$
+        & $-10046.67$ & $-9803.26$ \\ \cline{1-8}
+
+        3C & heterogeneity
+        & $-10048.03$ & $-9803.27$
+        & $-10047.93$ & $-9803.00$
+        & $\boldsymbol{-10048.70}$ & $\boldsymbol{-9804.17}$ \\ \cline{1-8}
+
+        3D & heterogeneity $+$ correlation
+        & $-10046.04$ & $-9802.15$
+        & $-10046.13$ & $-9801.82$
+        & $-10046.10$ & $-9802.30$ \\ \hline
+    \end{tabular}
+\end{table*}
+
+\begin{table*}
+    \centering
+    \caption{Alternate table. $\psi^2\sim IG(11,1)$}
+    \begin{tabular}{c|c|c|c|c|c|c|c}
+    \hline
+        \multirow{4}{*}{Models} 
+        &  & \multicolumn{6}{c}{Mean hyperparameters} \\ \cline{3-8}
+        & Covariance structure
+        & \multicolumn{2}{c|}{Base} 
+        & \multicolumn{2}{c|}{Source} 
+        & \multicolumn{2}{c}{Target} \\ \cline{3-8}
+        &  
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$ \\ \hline
+
+        3A & homogeneity
+        & $-10047.87$ & $-9803.43$
+        & $-10047.98$ & $-9803.60$
+        & $-10047.38$ & $-9803.54$ \\ \cline{1-8}
+
+        3B & homogeneity $+$ correlation
+        & $-10046.48$ & $-9802.66$
+        & $-10046.78$ & $-9803.59$
+        & $-10046.66$ & $-9802.85$ \\ \cline{1-8}
+
+        3C & heterogeneity
+        & $-10047.71$ & $-9802.91$
+        & $-10047.97$ & $-9803.24$
+        & $\boldsymbol{-10048.31}$ & $\boldsymbol{-9803.38}$ \\ \cline{1-8}
+
+        3D & heterogeneity $+$ correlation
+        & $-10046.07$ & $-9802.55$
+        & $-10046.37$ & $-9802.67$
+        & $-10046.41$ & $-9802.83$ \\ \hline
+    \end{tabular}
+\end{table*}
+
+\begin{table*}
+    \centering
+    \caption{Alternate table. $\psi^2\sim IG(2.5,0.15)$}
+    \begin{tabular}{c|c|c|c|c|c|c|c}
+    \hline
+        \multirow{4}{*}{Models} 
+        &  & \multicolumn{6}{c}{Mean hyperparameters} \\ \cline{3-8}
+        & Covariance structure
+        & \multicolumn{2}{c|}{Base} 
+        & \multicolumn{2}{c|}{Source} 
+        & \multicolumn{2}{c}{Target} \\ \cline{3-8}
+        &  
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$
+        & WAIC$_1$ & WAIC$_2$ \\ \hline
+
+        3A & homogeneity
+        & $-10048.12$ & $-9803.77$
+        & $-10048.02$ & $-9803.69$
+        & $-10046.39$ & $-9802.63$ \\ \cline{1-8}
+
+        3B & homogeneity $+$ correlation
+        & $-10046.52$ & $-9802.74$
+        & $-10046.14$ & $-9801.92$
+        & $-10047.10$ & $-9803.51$ \\ \cline{1-8}
+
+        3C & heterogeneity
+        & $-10047.43$ & $-9802.24$
+        & $-10047.57$ & $-9802.69$
+        & $\boldsymbol{-10047.91}$ & $\boldsymbol{-9804.09}$ \\ \cline{1-8}
+
+        3D & heterogeneity $+$ correlation
+        & $-10045.74$ & $-9802.34$
+        & $-10046.27$ & $-9802.38$
+        & $-10046.31$ & $-9802.49$ \\ \hline
+    \end{tabular}
+\end{table*}
+
+\begin{table*}
+\centering
+\caption{Summary statistics of $\psi_s^2$ under IG(6,0.5)}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{c|cccccc}
+\hline
+Sources & Min & 1st Qu. & Median & Mean & 3rd Qu. & Max \\ \hline
+Row 1 & 0.02035 & 0.05192 & 0.06362 & 0.06826 & 0.07936 & 0.34444 \\
+Row 2 & 0.02118 & 0.05182 & 0.06352 & 0.06803 & 0.07902 & 0.36881 \\
+Row 3 & 0.02152 & 0.05323 & 0.06539 & 0.07019 & 0.08163 & 0.40560 \\
+Row 4 & 0.02172 & 0.05603 & 0.06886 & 0.07385 & 0.08612 & 0.42164 \\
+Row 5 & 0.02251 & 0.05464 & 0.06744 & 0.07254 & 0.08452 & 0.35356 \\
+Row 6 & 0.01767 & 0.05114 & 0.06257 & 0.06695 & 0.07783 & 0.32163 \\
+\hline
+\end{tabular}
+\end{table*}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\bibliography{references}{}
+\bibliographystyle{aasjournal}
+
+
+\end{document}
+
+% End of file `sample7.tex'.
+
+\begin{figure*}[ht]
+\gridline{
+  \fig{Plots/Plot_Instrument_ACIS.MEG_fulldata.pdf}{0.4\textwidth}{(a)}
+  \fig{Plots/Plot_Instrument_ACIS.MEG_outlier_2.pdf}{0.4\textwidth}{(b)}
+}
+\caption{Boxplots of posterior simulated values of log-effective area for instrument ACIS.MEG. Posterior estimates (a) before and (b) after outlier deletion show improved estimation after removing the top ten outliers. More posterior samples are closer to or within the $20\%$ tolerance range, marked by two horizontal dotted lines.}
+\label{fig:ACIS.MEG}
+\end{figure*}
+
+
+\subsection{Residual Reduction Through Data Pruning}\label{sec:data_pruning}
+
+After fitting all three models, we identified a small number of observations with high posterior predictive errors. In the Bayesian framework, such errors serve as important diagnostics for assessing model fit. Observations exhibiting large posterior predictive errors, $y_{isp}-\hat{y}_{isp}$, were treated as potential outliers and are deleted to get better estimation. However, removing these outliers might potentially bring the joint frequencies of certain source–passband and instrument–passband combinations, as presented in Tables~\ref{tab:instrument_counts} and \ref{tab:source_counts}, to zero. In such cases, the estimation quality of corresponding log-effective area and log-flux parameters will be low. This stops us from randomly deleting a large number of outliers. Hence, we need to carefully consider how many outliers are safe to be removed in order to maintain the frequencies after outlier deletion. Similar issue has been discussed in Section \ref{sec:missing_estimation}.
+
+For outlier detection, we used the absolute prediction error $|y_{isp} - \hat{y}_{isp}|$, as our primary metric. this approach proved to be more successful in detecting true outliers than the standardized absolute error, $|y_{isp} - \hat{y}_{isp}|/\sigma_i$. Using standardized errors for this purpose is less effective since the posterior estimates of some $\sigma_i$'s are very low, resulting in higher magnitudes for the standardized errors of certain instruments. This led to wrongly flagging some of the observations with good posterior predictions as potential outliers. In contrast, the absolute prediction error can successfully identify the true outliers, which enables significant improvement in posterior estimation of log-effective area with fewer observation deletion.
+
+In order to evaluate the influence of potential outliers, some observations were removed based on our error metric, and the models were refitted to the reduced dataset. Figure illustrates how the range and $100(1-\alpha)$\% credible intervals of absolute posterior predictive errors evolve as additional outliers are deleted. Remarkably, after the removal of just 10 observations (approximately 0.5\% of the observations), significant improvements are observed in both parameter estimation and model variance for certain instruments. One such example has been shown in Figure. Furthermore, deleting 10 observations did not substantially reduce these counts, thereby supporting the reliability and accuracy of the final posterior estimates. Also, such outlier deletion did not have any significant affect on the posterior estimates of log-flux parameters, proving the robustness of posterior inference of our models. The available observation count reduces to $2209$ after outlier deletion.
+
+
+Things to consider
+
+1. Check: "Each combination has at most one observation, meaning either we have one observation for a particular combination, or the corresponding observation is missing."
+
+2. Two types of missing observations mentioned together.
+
+3. include `observational study'
+
+4. Include "In order to avoid systematic biases that may arise from comparing data obtained with such a diverse set of instruments, power-law models are fit to the energy spectra over small passbands, which are then used to estimate the flux within each of the passbands. "
+
+5. Include "we calculate the passband-wise aggregate and fit..."
+
+6. Notaion theta use dtwice, bold theta
+
+7. Range of b
+
+8. Mention shrinkage estimator
+
+9. Obs deleted in two steps
+
+10. Do we need weakly identifiable detailed definition?
+
+11. "Missing at random" language
+
+%% For this sample we use BibTeX plus aasjournalv7.bst to generate the
+%% the bibliography. The sample7.bib file was populated from ADS. To
+%% get the citations to show in the compiled file do the following:
+%%
+%% pdflatex sample7.tex
+%% bibtext sample7
+%% pdflatex sample7.tex
+%% pdflatex sample7.tex
+
+%% This command is needed to show the entire author+affiliation list when
+%% the collaboration and author truncation commands are used.  It has to
+%% go at the end of the manuscript.
+%\allauthors
+
+%% Include this line if you are using the \added, \replaced, \deleted
+%% commands to see a summary list of all changes at the end of the article.
+%\listofchanges
+

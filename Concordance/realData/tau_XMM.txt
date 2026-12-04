@@ -1,0 +1,4 @@
+Inst soft med hard
+pn 2 2 2.3
+MOS1 6 6 7.3
+MOS2 6 6 7.3

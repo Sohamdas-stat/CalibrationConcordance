@@ -1,0 +1,369 @@
+---
+title: 'Residual Errors for All Models'
+author: 'Soham Das'
+date: '2026-08-15'
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+# Saves residual errors of all models in files
+# Plots MSE for all models
+knitr::opts_chunk$set(echo = TRUE, fig.height = 10, fig.width = 8)
+```
+
+```{r user_settings, message=FALSE, echo=FALSE, warning=FALSE}
+instruments_to_delete <- c()
+sources_to_delete <- c()
+selected_models <- c('1','2'
+                     ,'3A-b','3A-s','3A-st'
+                     ,'3B-b','3B-s','3B-st'
+                     ,'3C-b','3C-s','3C-st'
+                     ,'3D-b','3D-s','3D-st'
+                     )
+thin_choice <- 1
+cutoff_choice_per_chain <- 25000
+save_error_tab <- T
+save_plot <- T
+
+seed <- 42
+set.seed(seed)
+main_loc <- '~/Concordance'
+```
+```{r load_libraries, echo=FALSE, warning=FALSE, message=FALSE}
+library(rstan)
+library(dplyr)
+library(Matrix)
+library(ggplot2)
+library(reshape2)
+
+data_loc <- paste0(main_loc, '/realData')
+corr_data_loc <- paste0(data_loc, '/correlations')
+sim_loc <- paste0(main_loc, '/simulations')
+out_loc <- paste0(main_loc, '/output')
+plot_loc <- paste0(main_loc, '/plots')
+```
+
+## Loading data
+
+```{r load_data, warning=FALSE, echo=FALSE}
+setwd(data_loc)
+instrument_all <- c('PN', 'MOS1', 'MOS2', 'RGS1', 'RGS2', 'HRCS.LEG',
+                    'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG')
+instrument <- instrument_all[!(instrument_all %in% instruments_to_delete)]
+I <- length(instrument)
+I_delete <- which(instrument_all %in% instruments_to_delete)
+tau_matrix <- read.csv('Tau_Matrix_May24.csv', header = T, row.names = 1)
+tau_modified <- tau_matrix[2:11,1:10]
+row.names(tau_modified) <- instrument_all
+if(length(I_delete)>0){
+  tau_modified <- tau_modified[-I_delete,]
+}
+source_to_gti <- read.table('gti_target.txt', header = T)
+source_to_gti <- subset(source_to_gti, !(Source %in% sources_to_delete))
+source <- unique(source_to_gti$Source)
+S <- length(source)
+targets <- unique(source_to_gti$Target)
+Tg <- length(targets)
+filenames <- c('Bandpass015033','Bandpass033054','Bandpass054080',
+               'Bandpass080120','Bandpass120150','Bandpass150182',
+               'Bandpass182220','Bandpass220350','Bandpass350550',
+               'Bandpass550100')
+P <- length(filenames)
+filenames_data <- paste0(filenames, '.txt')
+filenames_uncertainty <- paste0(filenames, '_uncertainty.txt')
+data_table <- NULL
+uncertainty <- array(0, dim = c(I,S,P))
+for(p in 1:P){
+  Dat <- read.table(filenames_data[p], header = T, row.names = 1)
+  colnames(Dat) <- instrument_all
+  uncertainty_table <- read.table(filenames_uncertainty[p], header = T, row.names = 1)
+  if(length(I_delete)>0){
+    Dat <- Dat[,-I_delete]
+    uncertainty_table <- uncertainty_table[,-I_delete]
+  }
+  if(length(sources_to_delete)>0){
+    uncertainty_table <- uncertainty_table[-which(
+      row.names(uncertainty_table) %in% sources_to_delete),]
+  }
+  Dat <- Dat * (uncertainty_table > 0)
+  Dat_new <- melt(as.matrix(Dat), varnames = c('Source','Instrument'),
+                  value.name = 'Photon')
+  Dat_new <- Dat_new[which(Dat_new$Photon > 0),]
+  Dat_new <- cbind(Dat_new, rep(p, nrow(Dat_new)))
+  Dat_new <- Dat_new[,c(2,1,4,3)]
+  data_table <- rbind(data_table, Dat_new)
+  uncertainty[,,p] <- t(as.matrix(uncertainty_table))
+}
+colnames(data_table) <- c('Instrument', 'Source', 'Passband', 'Photon')
+data_table$log_Photon <- log10(data_table$Photon)
+uncertainty <- apply(uncertainty, 1, 
+                     function(x) mean(1/(x[x != 0 & !is.na(x)])^2))
+if(length(instruments_to_delete)>0){
+  uncertainty <- uncertainty[-I_delete]
+}
+uncertainty_sq <- 1/uncertainty
+```
+
+# Preprocessing
+
+```{r preprocessing-1, echo=FALSE}
+passbands <- c('0.15-0.33', '33-54', '54-80', '80-120', '120-150',
+               '150-182', '182-220', '220-350', '350-550',
+               '550-1000')
+lower_bounds <- c(0.15,0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50)
+upper_bounds <- c(0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50,10.0)
+I_unique <- unique(data_table$Instrument)
+S_unique <- unique(data_table$Source)
+P_unique <- c(1:length(passbands))
+N <- length(data_table$log_Photon)
+
+for(i in 1:I){
+  for(p in 1:P){
+    if(is.na(tau_modified[i,p])){
+      data_table <- subset(data_table, 
+                            Instrument != instrument[i] | Passband != p)
+    }
+  }
+}
+print(dim(data_table))
+IP_table <- table(data_table$Instrument, data_table$Passband)
+tau_modified[IP_table == 0] = NA
+SP_table <- table(data_table$Source, data_table$Passband)
+```
+```{r preprocessing-2, echo=FALSE}
+I_index <- NULL
+S_index <- NULL
+IP_index <- NULL
+SP_index <- NULL
+P_index <- as.integer(factor(data_table$Passband))
+N <- nrow(data_table)
+for(n in c(1:nrow(data_table))){
+  I_index <- c(I_index, which(instrument == as.character(data_table$Instrument[n])))
+  S_index <- c(S_index, which(source == as.character(data_table$Source[n])))
+  rank <- (I_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(IP_table)))[1:rank]
+  IP_index <- c(IP_index, sum(temp!=0))
+  rank <- (S_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+  SP_index <- c(SP_index, sum(temp!=0))
+}
+tau_sq <- (as.matrix(tau_modified)/100)^2
+tau_vectorized <- as.vector(t(tau_sq))
+Sigma <- tau_vectorized[!is.na(tau_vectorized)]
+IP <- max(IP_index)
+SP <- max(SP_index)
+SP2P_map <- sapply(1:SP, FUN=function(sp){unique(P_index[which(SP_index == sp)])})
+SP2S_map <- sapply(1:SP, FUN=function(sp){unique(S_index[which(SP_index == sp)])})
+S2T_map <- sapply(1:S, FUN = function(x){which(targets == source_to_gti[x,2])})
+y <- data_table$log_Photon
+```
+```{r preprocessing-3, echo=FALSE}
+source_vec_length <- rep(0, S)
+for(s in 1:S){
+  temp_table <- subset(data_table, Source == source[s])
+  pass <- unique(temp_table$Passband)
+  source_vec_length[s] <- length(pass)
+}
+
+E_0 <- (upper_bounds+lower_bounds)/2
+N_H <- c(1.79, 1.55, 3.07, 1.36)
+E_tilde <- c(rep(0.192, 2), rep(0.185, 8))
+zeta <- c(rep(2.83, 2), rep(2.4, 8))
+sigma_p <- (E_0/E_tilde)^(-zeta)
+```
+```{r correlations, warning=FALSE, echo=FALSE}
+setwd(corr_data_loc)
+tau_temp <- as.matrix(tau_modified)/100
+corr_acis <- as.matrix(read.table('correlation_lnacis.txt', header = T, row.names = 1)[3:12])
+corr_hrcs <- as.matrix(read.table('correlation_lnhrcsletg.txt', header = T, row.names = 1)[3:12])
+corr_pn <- as.matrix(read.table('correlation_lnxmmpn.txt', header = T, row.names = 1)[3:12])
+rownames(corr_acis) <- NULL
+rownames(corr_hrcs) <- NULL
+rownames(corr_pn) <- NULL
+colnames(corr_acis) <- NULL
+colnames(corr_hrcs) <- NULL
+colnames(corr_pn) <- NULL
+
+corr_list <- list(
+  corr_pn, corr_pn, corr_pn,      # PN, M1, M2
+  corr_pn, corr_pn,               # R1, R2
+  corr_hrcs,                      # HRCS.LEG
+  corr_acis, corr_acis, corr_acis,# ACIS.MEG, HEG, LEG
+  corr_hrcs                       # HRCI.LEG
+)
+if(length(I_delete)>0){
+  corr_list <- corr_list[-I_delete]
+}
+Sigma_list <- list()
+for (i in seq_len(nrow(tau_temp))){
+  temp <- !is.na(tau_temp[i, ])
+    corr <- corr_list[[i]][temp, temp, drop = FALSE]
+    diag_tau <- diag(tau_temp[i, temp])
+    Sigma_list[[length(Sigma_list) + 1]] <- diag_tau %*% corr %*% diag_tau
+}
+Sigma <- as.matrix(bdiag(Sigma_list))
+```
+
+# Getting Error Table
+
+```{r functions, warning=FALSE, echo=FALSE, eval=T}
+get_stan_params <- function(fit){
+  n_warmup <<- fit@sim$warmup
+  n_chain <<- fit@sim$chains
+  n_iter <<- fit@sim$iter
+  n_thin <<- fit@sim$thin
+  n_sim <<- (fit@sim$n_save[1] - n_warmup) * n_chain
+  n_sim_per_chain <<- n_sim / n_chain
+  warmup_per_chain <<- n_warmup / n_thin
+  draws <<- rstan::extract(fit, permuted = FALSE, inc_warmup = TRUE)
+  sampling_per_chain <<- dim(draws)[1] - warmup_per_chain
+  sampling_only <<- draws[(warmup_per_chain+1):dim(draws)[1], , , drop = FALSE]
+  select_sample <- seq(1, cutoff_choice_per_chain, by=thin_choice)
+  samples <<- sampling_only[select_sample, , ]
+  temp <- dimnames(samples)[[3]]
+  samples <<- matrix(samples,
+                             nrow = dim(samples)[1] * dim(samples)[2])
+  colnames(samples) <<- temp
+}
+
+get_error_table <- function(N, plot_scatter = F){
+  error_tab <- data.frame(NULL)
+  for(n in 1:N){
+    i <- I_index[n]
+    p <- P_index[n]
+    s <- S_index[n]
+    ip <- IP_index[n]
+    sp <- SP_index[n]
+    B <- mean(samples[,paste0('B_effect[',ip,']')])
+    G <- mean(samples[,paste0('G_effect[',sp,']')])
+    sigma2 <- mean(samples[,paste0('sigma2[',i,']')])
+    y_hat <- B + G - sigma2/2 + rnorm(1, 0, sqrt(sigma2))
+    y_true <- y[n]
+    err <- y_hat - y_true
+    std_err <- err / sqrt(sigma2)
+    error_tab <- rbind(error_tab, c(err, std_err, i, s, p, ip, sp, B, G, sigma2, y_hat, y_true))
+  }
+  colnames(error_tab) <- c('Error','Std_Error','I_index','S_index',
+                           'P_index','IP_index','SP_index', 'B', 'G',
+                           'sigma2','y_hat', 'y_true')
+  error_tab <- error_tab[order(abs(error_tab$Std_Error), 
+                               decreasing = T),]
+  if(plot_scatter){
+    colors <- rainbow(I)
+    error_tab_1 <- error_tab[order(error_tab$I_index, error_tab$P_index), ]
+    plot(error_tab_1$Std_Error, col=colors[error_tab_1$I_index],
+         pch=20, cex=0.2, ylab='Error',
+         main='Scatterplot of signed errors in y for 10 instruments')
+    legend('bottomright', legend = 1:I, col=colors, pch=20,
+         title='Instruments', ncol=5)
+    
+    colors <- rainbow(S)
+    error_tab_1 <- error_tab[order(error_tab$S_index, error_tab$I_index), ]
+    plot(error_tab_1$Std_Error, col=colors[error_tab_3$S_index],
+         pch=20, cex=0.2, ylab='Error', 
+         main='Scatterplot of signed errors in y for 46 sources')
+
+    colors <- rainbow(P)
+    error_tab_1 <- error_tab[order(error_tab$P_index, error_tab$I_index), ]
+    plot(error_tab_1$Std_Error, col=colors[error_tab_2$P_index],
+         pch=20, cex=0.2, ylab='Error', # ylim=c(-4,2),
+         main='Scatterplot of signed errors in y for 10 passbands')
+    legend('bottomright', legend = 1:P, col=colors, pch=20,
+           title='Passbands', ncol=5)
+    }
+  return(error_tab)
+}
+```
+
+```{r main, dev='pdf', warning=FALSE, echo=FALSE}
+for(m in seq_along(selected_models)) {
+  setwd(sim_loc)
+  cat('Working on Model',selected_models[[m]],'\n')
+  fit <- readRDS(paste0('Sim_model_',selected_models[[m]],'.rds'))
+  get_stan_params(fit)
+  err_tab <- get_error_table(N, plot_scatter = F)
+  err_tab <- err_tab[order(abs(err_tab$Std_Error), decreasing = T),]
+  if(save_error_tab){
+    cat('Saving file\n')
+    setwd(out_loc)
+    write.csv(err_tab, file = paste0('Residual_model_',
+                                     selected_models[[m]],'.csv'),
+              row.names = FALSE)
+  }
+}
+```
+
+```{r mse, warning=FALSE, echo=F, eval=T}
+setwd(out_loc)
+prefix <- 'Residual_model_'
+colname <- 'Std_Error'
+err_list <- lapply(selected_models, function(m) {
+  tab <- read.csv(paste0(prefix, m, '.csv'))
+  tab[[colname]]
+})
+names(err_list) <- selected_models
+
+pct_exceed <- sapply(err_list, function(v) mean(abs(v) > 3))
+pct_norm <- (pct_exceed - min(pct_exceed)) / (max(pct_exceed) - min(pct_exceed))
+cat('\nPerecntage of standard error outside +/- 3 limit\n', round(pct_exceed*100,2),'\n')
+
+MSE <- sapply(selected_models, function(m) mean(err_list[[m]]^2))
+MSE <- MSE[order(MSE, decreasing = F)]
+```
+```{r mse_plot, warning=FALSE, echo=FALSE, eval=T}
+axis_title_size   <- 20
+legend_text_size  <- 12
+legend_title_size <- 20
+tick_text_size    <- 15
+
+df <- data.frame(
+  Model = names(MSE),
+  MSE   = as.numeric(MSE)
+)
+df <- df[order(df$MSE),]
+p_mse_barplot <- ggplot(df, aes(x = Model, y = MSE)) +
+  geom_col(fill = "steelblue") +
+  coord_cartesian(ylim = c(1.5, 1.8)) +
+  theme_minimal() +
+  labs(
+    x = "Models",
+    y = "Mean Squared Error",
+    title = "Model Comparison via MSE"
+  ) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 12),
+    axis.title = element_text(size = 14)
+  )
+df <- df[order(df$MSE), ]
+
+p_mse_lineplot <- ggplot(df, aes(x = reorder(Model, MSE), y = MSE)) +
+  geom_point(size = 3) +
+  geom_line(group = 1) +
+  theme_minimal() +
+  labs(
+    x = "Models",
+    y = "Mean Squared Error",
+    #title = "Model Comparison via MSE"
+  ) +
+  theme(
+          axis.text.x  = element_text(size = tick_text_size, angle = 45, hjust = 1),
+          axis.text.y  = element_text(size = tick_text_size),
+          axis.title.x = element_text(size = axis_title_size),
+          axis.title.y = element_text(size = axis_title_size),
+          #plot.title   = element_text(size = title_size),
+          legend.text  = element_text(size = legend_text_size),
+          legend.title = element_text(size = legend_title_size)
+  )
+
+if (save_plot) {
+    setwd(plot_loc)
+    ggsave(
+        filename = paste0("mse_plot.pdf"),
+        plot = p_mse_lineplot,
+        width = 7,
+        height = 5,
+        units = "in",
+        device = cairo_pdf
+    )
+}
+```

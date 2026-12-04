@@ -1,0 +1,262 @@
+---
+title: 'Model 3'
+author: 'Soham Das'
+date: '2026-08-15'
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r library and loaction, warning=FALSE, message=FALSE}
+library(rstan)
+library(Matrix)
+library(reshape2)
+options(mc.cores = parallel::detectCores())
+rstan_options(auto_write = TRUE)
+rstan_options(threads_per_chain = 1)
+
+main_loc <- '~/Concordance'
+data_loc <- paste0(main_loc, '/realData')
+corr_data_loc <- paste0(data_loc, '/correlations')
+sim_loc <- paste0(main_loc, '/simulations')
+
+sources_to_delete <- c()
+instruments_to_delete <- c()
+submodel <- 'A'     # 'A','B','C','D'
+variant <- 's'      # 'b','s','st'
+save_output <- T
+
+# Simulation parameters
+output_size <- 100000
+chains <- 4
+warmup <- 5000
+thin <- 2
+iter <- (output_size / chains + warmup) * thin
+iter_vb <- 20000
+output_vb <- 1000
+
+seed <- 10
+set.seed(seed)
+```
+
+## Loading data
+
+```{r load_data, warning=FALSE}
+setwd(data_loc)
+instrument_all <- c('PN', 'MOS1', 'MOS2', 'RGS1', 'RGS2', 'HRCS.LEG',
+                    'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG')
+instrument <- instrument_all[!(instrument_all %in% instruments_to_delete)]
+I <- length(instrument)
+I_delete <- which(instrument_all %in% instruments_to_delete)
+tau_matrix <- read.csv('Tau_Matrix_May24.csv', header = T, row.names = 1)
+tau_modified <- tau_matrix[2:11,1:10]
+row.names(tau_modified) <- instrument_all
+if(length(I_delete)>0){
+  tau_modified <- tau_modified[-I_delete,]
+}
+source_to_gti <- read.table('gti_target.txt', header = T)
+source_to_gti <- subset(source_to_gti, !(Source %in% sources_to_delete))
+source <- unique(source_to_gti$Source)
+S <- length(source)
+targets <- unique(source_to_gti$Target)
+Tg <- length(targets)
+filenames <- c('Bandpass015033','Bandpass033054','Bandpass054080',
+               'Bandpass080120','Bandpass120150','Bandpass150182',
+               'Bandpass182220','Bandpass220350','Bandpass350550',
+               'Bandpass550100')
+P <- length(filenames)
+filenames_data <- paste0(filenames, '.txt')
+filenames_uncertainty <- paste0(filenames, '_uncertainty.txt')
+data_table <- NULL
+uncertainty <- array(0, dim = c(I,S,P))
+for(p in 1:P){
+  Dat <- read.table(filenames_data[p], header = T, row.names = 1)
+  colnames(Dat) <- instrument_all
+  uncertainty_table <- read.table(filenames_uncertainty[p], header = T, row.names = 1)
+  if(length(I_delete)>0){
+    Dat <- Dat[,-I_delete]
+    uncertainty_table <- uncertainty_table[,-I_delete]
+  }
+  if(length(sources_to_delete)>0){
+    uncertainty_table <- uncertainty_table[-which(
+      row.names(uncertainty_table) %in% sources_to_delete),]
+  }
+  Dat <- Dat * (uncertainty_table > 0)
+  Dat_new <- melt(as.matrix(Dat), varnames = c('Source','Instrument'),
+                  value.name = 'Photon')
+  Dat_new <- Dat_new[which(Dat_new$Photon > 0),]
+  Dat_new <- cbind(Dat_new, rep(p, nrow(Dat_new)))
+  Dat_new <- Dat_new[,c(2,1,4,3)]
+  data_table <- rbind(data_table, Dat_new)
+  uncertainty[,,p] <- t(as.matrix(uncertainty_table))
+}
+colnames(data_table) <- c('Instrument', 'Source', 'Passband', 'Photon')
+data_table$log_Photon <- log10(data_table$Photon)
+uncertainty <- apply(uncertainty, 1, 
+                     function(x) mean(1/(x[x != 0 & !is.na(x)])^2))
+if(length(instruments_to_delete)>0){
+  uncertainty <- uncertainty[-I_delete]
+}
+uncertainty_sq <- 1/uncertainty
+```
+
+# Preprocessing
+
+```{r preprocessing-1}
+passbands <- c('0.15-0.33', '33-54', '54-80', '80-120', '120-150',
+               '150-182', '182-220', '220-350', '350-550',
+               '550-1000')
+lower_bounds <- c(0.15,0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50)
+upper_bounds <- c(0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50,10.0)
+I_unique <- unique(data_table$Instrument)
+S_unique <- unique(data_table$Source)
+P_unique <- c(1:length(passbands))
+N <- length(data_table$log_Photon)
+
+for(i in 1:I){
+  for(p in 1:P){
+    if(is.na(tau_modified[i,p])){
+      data_table <- subset(data_table, 
+                            Instrument != instrument[i] | Passband != p)
+    }
+  }
+}
+print(dim(data_table))
+IP_table <- table(data_table$Instrument, data_table$Passband)
+tau_modified[IP_table == 0] = NA
+SP_table <- table(data_table$Source, data_table$Passband)
+```
+```{r preprocessing-2}
+I_index <- NULL
+S_index <- NULL
+IP_index <- NULL
+SP_index <- NULL
+P_index <- as.integer(factor(data_table$Passband))
+N <- nrow(data_table)
+for(n in c(1:nrow(data_table))){
+  I_index <- c(I_index, which(instrument == as.character(data_table$Instrument[n])))
+  S_index <- c(S_index, which(source == as.character(data_table$Source[n])))
+  rank <- (I_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(IP_table)))[1:rank]
+  IP_index <- c(IP_index, sum(temp!=0))
+  rank <- (S_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+  SP_index <- c(SP_index, sum(temp!=0))
+}
+tau_sq <- (as.matrix(tau_modified)/100)^2
+tau_vectorized <- as.vector(t(tau_sq))
+Sigma <- tau_vectorized[!is.na(tau_vectorized)]
+IP <- max(IP_index)
+SP <- max(SP_index)
+SP2P_map <- sapply(1:SP, FUN=function(sp){unique(P_index[which(SP_index == sp)])})
+SP2S_map <- sapply(1:SP, FUN=function(sp){unique(S_index[which(SP_index == sp)])})
+S2T_map <- sapply(1:S, FUN = function(x){which(targets == source_to_gti[x,2])})
+y <- data_table$log_Photon
+```
+```{r preprocessing-3}
+source_vec_length <- rep(0, S)
+for(s in 1:S){
+  temp_table <- subset(data_table, Source == source[s])
+  pass <- unique(temp_table$Passband)
+  source_vec_length[s] <- length(pass)
+}
+
+E_0 <- (upper_bounds+lower_bounds)/2
+N_H <- c(1.79, 1.55, 3.07, 1.36)
+E_tilde <- c(rep(0.192, 2), rep(0.185, 8))
+zeta <- c(rep(2.83, 2), rep(2.4, 8))
+sigma_p <- (E_0/E_tilde)^(-zeta)
+```
+```{r correlations, warning=FALSE}
+setwd(corr_data_loc)
+tau_temp <- as.matrix(tau_modified)/100
+corr_acis <- as.matrix(read.table('correlation_lnacis.txt', header = T, row.names = 1)[3:12])
+corr_hrcs <- as.matrix(read.table('correlation_lnhrcsletg.txt', header = T, row.names = 1)[3:12])
+corr_pn <- as.matrix(read.table('correlation_lnxmmpn.txt', header = T, row.names = 1)[3:12])
+rownames(corr_acis) <- NULL
+rownames(corr_hrcs) <- NULL
+rownames(corr_pn) <- NULL
+colnames(corr_acis) <- NULL
+colnames(corr_hrcs) <- NULL
+colnames(corr_pn) <- NULL
+
+corr_list <- list(
+  corr_pn, corr_pn, corr_pn,      # PN, M1, M2
+  corr_pn, corr_pn,               # R1, R2
+  corr_hrcs,                      # HRCS.LEG
+  corr_acis, corr_acis, corr_acis,# ACIS.MEG, HEG, LEG
+  corr_hrcs                       # HRCI.LEG
+)
+if(length(I_delete)>0){
+  corr_list <- corr_list[-I_delete]
+}
+Sigma_list <- list()
+for (i in seq_len(nrow(tau_temp))){
+  temp <- !is.na(tau_temp[i, ])
+    corr <- corr_list[[i]][temp, temp, drop = FALSE]
+    diag_tau <- diag(tau_temp[i, temp])
+    Sigma_list[[length(Sigma_list) + 1]] <- diag_tau %*% corr %*% diag_tau
+}
+Sigma <- as.matrix(bdiag(Sigma_list))
+```
+
+# Stan model
+
+```{r model, results='hide', message=FALSE, warning=FALSE, eval=TRUE}
+setwd(sim_loc)
+data_list <- list(N=N, I=I, S=S, P=P, Tg=Tg, IP=IP, SP=SP,
+                  S2T = S2T_map, SP2S=SP2S_map, SP2P=SP2P_map,
+                  I_index=I_index, IP_index=IP_index, 
+                  SP_index=SP_index, N_H=N_H, sigma_p=sigma_p,
+                  Sigma=Sigma, alpha=3, beta=2*uncertainty_sq,
+                  source_vec_length=source_vec_length,
+                  u=6, v=0.5,
+                  lb=lower_bounds, ub=upper_bounds, y=y)
+model_file <- paste0('Stan_model_3', submodel, '-',variant,'.stan')
+save_file <- paste0('Sim_model_3', submodel, '-',variant,'.rds')
+stan_model_3 <- stan_model(file = model_file, auto_write = TRUE)
+```
+
+```{r sample_vb, warning=FALSE, eval=T}
+start_time <- Sys.time()
+fit_vb <- vb(object = stan_model_3, data = data_list, seed = seed, 
+             iter = iter_vb, tol_rel_obj = 1e-3,
+             output_samples = output_vb, algorithm = 'meanfield')
+params_vb <- rstan::extract(fit_vb, permuted = T)
+end_time <- Sys.time()
+print(end_time - start_time)
+```
+```{r sample_hmc, warning=FALSE, eval=T}
+get_median <- function(x) {
+  d <- dim(x)
+  if (length(d) > 1) {
+    return(apply(x, seq_along(d)[-1], median))
+  } else {
+    return(median(x))
+  }
+}
+
+end_time <- Sys.time()
+median_init <- lapply(params_vb, get_median)
+init_hmc <- function() median_init
+fit_hmc <- sampling(object = stan_model_3, data = data_list, seed = seed,
+                    thin=thin,iter = iter, warmup = warmup, chains = chains,
+                    init = init_hmc,
+                    control = list(adapt_delta = 0.9, max_treedepth = 12))
+print(Sys.time() - end_time)
+params <- rstan::extract(fit_hmc)
+```
+```{r save_fit, warning=F, eval=T}
+if(save_output){
+  setwd(sim_loc)
+  saveRDS(fit_hmc, file = save_file)
+}
+params <- rstan::extract(fit_hmc)
+cat('Dim of parameter a:',dim(params$a),'\n')
+cat('Dim of parameter b:',dim(params$b),'\n')
+cat('Dim of parameter c:',dim(params$c),'\n')
+cat('Length of B_effect estimate:',length(params$B_effect[output_size,]),'\n')
+cat('Dimension of G_effect estimate:',length(params$G_effect[output_size,]),'\n')
+```

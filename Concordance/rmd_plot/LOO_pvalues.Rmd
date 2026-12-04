@@ -1,0 +1,643 @@
+---
+title: 'Model 3 Leave-One-Out p-values'
+author: 'Soham Das'
+date: '2026-05-31'
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r user_settings, message=FALSE, echo=FALSE, warning=FALSE}
+sources_to_delete <- c()
+instruments_to_delete <- c()
+save_table <- T
+save_histogram <- T
+selected_model <- '3C-st'
+begin_index <- 1
+end_index <- 10
+total_index_count <- end_index - begin_index + 1
+current_section <- 1
+total_section <- 1
+num_per_section <- (end_index-begin_index+1)/total_section
+end_index <-  begin_index - 1 + (current_section*num_per_section)
+begin_index <- end_index - num_per_section + 1
+
+output_size <- 4000
+chains <- 4
+warmup <- 1000
+thin <- 1
+iter <- (output_size / chains + warmup) * thin
+iter_vb <- 1000
+output_vb <- 1000
+
+seed <- 42
+set.seed(seed)
+main_loc <- '~/Concordance'
+```
+```{r load_libraries, echo=FALSE, warning=FALSE, message=FALSE}
+library(rstan)
+library(reshape2)
+library(abind)
+library(Matrix)
+library(gridExtra)
+library(ggplot2)
+library(parallel)
+library(stats)
+options(mc.cores = parallel::detectCores())
+rstan_options(auto_write = FALSE)
+rstan_options(threads_per_chain = 1)
+Sys.setenv(R_MAX_VSIZE = '32GB')
+
+data_loc <- paste0(main_loc, '/realData')
+corr_data_loc <- paste0(data_loc, '/correlations')
+sim_loc <- paste0(main_loc, '/simulations')
+out_loc <- paste0(main_loc, '/output')
+plot_loc <- paste0(main_loc, '/plots')
+```
+
+```{r functions, echo=FALSE, eval=T}
+get_stan_params <- function(fit){
+  n_warmup <<- fit@sim$warmup
+  n_chain <<- fit@sim$chains
+  n_iter <<- fit@sim$iter
+  n_thin <<- fit@sim$thin
+  n_sim <<- (fit@sim$n_save[1] - n_warmup) * n_chain
+  n_sim_per_chain <<- n_sim / n_chain
+  warmup_per_chain <<- n_warmup
+  draws <<- rstan::extract(fit, permuted = FALSE, inc_warmup = TRUE)
+  sampling_per_chain <<- dim(draws)[1] - warmup_per_chain
+  sampling_only <<- draws[(warmup_per_chain+1):dim(draws)[1], , , drop = FALSE]
+  samples <<- sampling_only
+  temp <- dimnames(samples)[[3]]
+  samples <<- matrix(samples,
+                             nrow = dim(samples)[1] * dim(samples)[2])
+  colnames(samples) <<- temp
+}
+
+extract_param_array <- function(samples, name) {
+  if (name %in% par_names) {
+    return(samples[, name, drop = FALSE])
+  }
+  pattern <- paste0('^', name, '\\[')
+  matched_names <- grep(pattern, par_names, value = TRUE)
+  if (length(matched_names) == 0) {
+    stop(paste0('Parameter ', name, ' not found in samples.'))
+  }
+  return(samples[, matched_names, drop = FALSE])
+}
+
+get_median <- function(x) {
+  d <- dim(x)
+  if (length(d) > 1) {
+    return(apply(x, seq_along(d)[-1], median))
+  } else {
+    return(median(x))
+  }
+}
+```
+```{r model, warning=FALSE, eval=F}
+setwd(sim_loc)
+file_path <- paste0('Sim_model_',selected_model,'.rds')
+model_stan <- rstan::stan_model(file = paste0('Stan_model_',
+                                              selected_model,'.stan'))
+fit <- readRDS(file = file_path)
+get_stan_params(fit)
+samples_full <- samples
+par_names <- fit@sim$fnames_oi
+```
+
+## Loading data
+
+```{r load_data, warning=FALSE, echo=FALSE}
+setwd(data_loc)
+instrument_all <- c('PN', 'MOS1', 'MOS2', 'RGS1', 'RGS2', 'HRCS.LEG',
+                    'ACIS.MEG', 'ACIS.HEG', 'ACIS.LEG', 'HRCI.LEG')
+instrument <- instrument_all[!(instrument_all %in% instruments_to_delete)]
+I <- length(instrument)
+I_delete <- which(instrument_all %in% instruments_to_delete)
+tau_matrix <- read.csv('Tau_Matrix_May24.csv', header = T, row.names = 1)
+tau_modified <- tau_matrix[2:11,1:10]
+row.names(tau_modified) <- instrument_all
+if(length(I_delete)>0){
+  tau_modified <- tau_modified[-I_delete,]
+}
+source_to_gti <- read.table('gti_target.txt', header = T)
+source_to_gti <- subset(source_to_gti, !(Source %in% sources_to_delete))
+source <- unique(source_to_gti$Source)
+S <- length(source)
+targets <- unique(source_to_gti$Target)
+Tg <- length(targets)
+filenames <- c('Bandpass015033','Bandpass033054','Bandpass054080',
+               'Bandpass080120','Bandpass120150','Bandpass150182',
+               'Bandpass182220','Bandpass220350','Bandpass350550',
+               'Bandpass550100')
+P <- length(filenames)
+filenames_data <- paste0(filenames, '.txt')
+filenames_uncertainty <- paste0(filenames, '_uncertainty.txt')
+data_table <- NULL
+uncertainty <- array(0, dim = c(I,S,P))
+for(p in 1:P){
+  Dat <- read.table(filenames_data[p], header = T, row.names = 1)
+  colnames(Dat) <- instrument_all
+  uncertainty_table <- read.table(filenames_uncertainty[p], header = T, row.names = 1)
+  if(length(I_delete)>0){
+    Dat <- Dat[,-I_delete]
+    uncertainty_table <- uncertainty_table[,-I_delete]
+  }
+  if(length(sources_to_delete)>0){
+    uncertainty_table <- uncertainty_table[-which(
+      row.names(uncertainty_table) %in% sources_to_delete),]
+  }
+  Dat <- Dat * (uncertainty_table > 0)
+  Dat_new <- melt(as.matrix(Dat), varnames = c('Source','Instrument'),
+                  value.name = 'Photon')
+  Dat_new <- Dat_new[which(Dat_new$Photon > 0),]
+  Dat_new <- cbind(Dat_new, rep(p, nrow(Dat_new)))
+  Dat_new <- Dat_new[,c(2,1,4,3)]
+  data_table <- rbind(data_table, Dat_new)
+  uncertainty[,,p] <- t(as.matrix(uncertainty_table))
+}
+colnames(data_table) <- c('Instrument', 'Source', 'Passband', 'Photon')
+data_table$log_Photon <- log10(data_table$Photon)
+uncertainty <- apply(uncertainty, 1, 
+                     function(x) mean(1/(x[x != 0 & !is.na(x)])^2))
+if(length(instruments_to_delete)>0){
+  uncertainty <- uncertainty[-I_delete]
+}
+uncertainty_sq <- 1/uncertainty
+```
+
+# Preprocessing
+
+```{r preprocessing-1, echo=FALSE}
+passbands <- c('0.15-0.33', '33-54', '54-80', '80-120', '120-150',
+               '150-182', '182-220', '220-350', '350-550',
+               '550-1000')
+lower_bounds <- c(0.15,0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50)
+upper_bounds <- c(0.33,0.54,0.80,1.20,1.50,1.82,2.20,3.50,5.50,10.0)
+I_unique <- unique(data_table$Instrument)
+S_unique <- unique(data_table$Source)
+P_unique <- c(1:length(passbands))
+N <- length(data_table$log_Photon)
+
+for(i in 1:I){
+  for(p in 1:P){
+    if(is.na(tau_modified[i,p])){
+      data_table <- subset(data_table, 
+                            Instrument != instrument[i] | Passband != p)
+    }
+  }
+}
+print(dim(data_table))
+IP_table <- table(data_table$Instrument, data_table$Passband)
+tau_modified[IP_table == 0] = NA
+SP_table <- table(data_table$Source, data_table$Passband)
+```
+```{r preprocessing-2, echo=FALSE}
+I_index <- NULL
+S_index <- NULL
+IP_index <- NULL
+SP_index <- NULL
+P_index <- as.integer(factor(data_table$Passband))
+N <- nrow(data_table)
+for(n in c(1:nrow(data_table))){
+  I_index <- c(I_index, which(instrument == as.character(data_table$Instrument[n])))
+  S_index <- c(S_index, which(source == as.character(data_table$Source[n])))
+  rank <- (I_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(IP_table)))[1:rank]
+  IP_index <- c(IP_index, sum(temp!=0))
+  rank <- (S_index[n] - 1) * P + P_index[n]
+  temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+  SP_index <- c(SP_index, sum(temp!=0))
+}
+tau_sq <- (as.matrix(tau_modified)/100)^2
+tau_vectorized <- as.vector(t(tau_sq))
+Sigma <- tau_vectorized[!is.na(tau_vectorized)]
+IP <- max(IP_index)
+SP <- max(SP_index)
+SP2P_map <- sapply(1:SP, FUN=function(sp){unique(P_index[which(SP_index == sp)])})
+SP2S_map <- sapply(1:SP, FUN=function(sp){unique(S_index[which(SP_index == sp)])})
+S2T_map <- sapply(1:S, FUN = function(x){which(targets == source_to_gti[x,2])})
+y <- data_table$log_Photon
+```
+```{r preprocessing-3, echo=FALSE}
+source_vec_length <- rep(0, S)
+for(s in 1:S){
+  temp_table <- subset(data_table, Source == source[s])
+  pass <- unique(temp_table$Passband)
+  source_vec_length[s] <- length(pass)
+}
+
+E_0 <- (upper_bounds+lower_bounds)/2
+N_H <- c(1.79, 1.55, 3.07, 1.36)
+E_tilde <- c(rep(0.192, 2), rep(0.185, 8))
+zeta <- c(rep(2.83, 2), rep(2.4, 8))
+sigma_p <- (E_0/E_tilde)^(-zeta)
+```
+```{r correlations, warning=FALSE, echo=FALSE}
+setwd(corr_data_loc)
+tau_temp <- as.matrix(tau_modified)/100
+corr_acis <- as.matrix(read.table('correlation_lnacis.txt', header = T, row.names = 1)[3:12])
+corr_hrcs <- as.matrix(read.table('correlation_lnhrcsletg.txt', header = T, row.names = 1)[3:12])
+corr_pn <- as.matrix(read.table('correlation_lnxmmpn.txt', header = T, row.names = 1)[3:12])
+rownames(corr_acis) <- NULL
+rownames(corr_hrcs) <- NULL
+rownames(corr_pn) <- NULL
+colnames(corr_acis) <- NULL
+colnames(corr_hrcs) <- NULL
+colnames(corr_pn) <- NULL
+
+corr_list <- list(
+  corr_pn, corr_pn, corr_pn,      # PN, M1, M2
+  corr_pn, corr_pn,               # R1, R2
+  corr_hrcs,                      # HRCS.LEG
+  corr_acis, corr_acis, corr_acis,# ACIS.MEG, HEG, LEG
+  corr_hrcs                       # HRCI.LEG
+)
+if(length(I_delete)>0){
+  corr_list <- corr_list[-I_delete]
+}
+Sigma_list <- list()
+for (i in seq_len(nrow(tau_temp))){
+  temp <- !is.na(tau_temp[i, ])
+    corr <- corr_list[[i]][temp, temp, drop = FALSE]
+    diag_tau <- diag(tau_temp[i, temp])
+    Sigma_list[[length(Sigma_list) + 1]] <- diag_tau %*% corr %*% diag_tau
+}
+Sigma <- as.matrix(bdiag(Sigma_list))
+```
+
+# Draw individual histograms
+
+```{r get_pvalue, echo=FALSE}
+plot_two_histograms <- function(p1, p2, vline_value){
+  label_p1 <- "p1"
+  label_p2 <- "p2"
+  label_vline <- "Observed value"
+  xlab <- expression(paste("Posterior predictive values, ", hat(y)[isp]))
+  ylab <- "Relative frequency"
+  title <- NULL
+  bins <- 40
+
+  axis_text_size   <- 10
+  axis_title_size  <- 14
+  legend_text_size <- 10
+  title_size       <- 14
+
+  p1 <- p1[is.finite(p1)]
+  p2 <- p2[is.finite(p2)]
+
+  x_min <- min(c(p1, p2, vline_value), na.rm = TRUE)
+  x_max <- max(c(p1, p2, vline_value), na.rm = TRUE)
+
+  pad <- 0.05 * (x_max - x_min)
+  if(pad == 0) pad <- 1
+
+  breaks <- seq(x_min, x_max, length.out = bins + 1)
+  bin_width <- diff(breaks)[1]
+  mids <- head(breaks, -1) + bin_width / 2
+
+  get_hist_df <- function(x, group_name){
+    h <- hist(x, breaks = breaks, plot = FALSE, include.lowest = TRUE)
+
+    data.frame(
+      value = mids,
+      rel_freq = h$counts / length(x),
+      group = group_name
+    )
+  }
+
+  df_main <- rbind(
+    get_hist_df(p1, "p1"),
+    get_hist_df(p2, "p2")
+  )
+
+  df_main$group <- factor(df_main$group, levels = c("p1", "p2"))
+
+  ## Color-blind friendly Okabe-Ito colors
+  fill_cols <- c(
+    p1 = "#0072B2",   # blue
+    p2 = "#D55E00"    # vermillion
+  )
+
+  y_max <- max(df_main$rel_freq, na.rm = TRUE)
+  if(!is.finite(y_max) || y_max <= 0) y_max <- 1
+
+  x_range <- (x_max + pad) - (x_min - pad)
+  y_range <- y_max
+
+  leg_x0 <- x_min - pad + 0.04 * x_range
+  leg_x1 <- leg_x0 + 0.045 * x_range
+  leg_x2 <- leg_x0 + 0.070 * x_range
+
+  leg_y1 <- y_max * 0.95
+  leg_y2 <- y_max * 0.86
+  leg_y3 <- y_max * 0.77
+
+  box_h <- 0.030 * y_range
+  box_w <- 0.045 * x_range
+
+  p <- ggplot(df_main, aes(x = value, y = rel_freq, fill = group)) +
+    geom_col(
+      width = bin_width,
+      alpha = 0.35,
+      position = "identity",
+      color = NA,
+      show.legend = FALSE
+    ) +
+    geom_vline(
+      xintercept = vline_value,
+      color = "black",
+      linetype = "dashed",
+      linewidth = 0.9,
+      show.legend = FALSE
+    ) +
+
+    ## Manual single legend
+    annotate(
+      "rect",
+      xmin = leg_x0,
+      xmax = leg_x0 + box_w,
+      ymin = leg_y1 - box_h,
+      ymax = leg_y1 + box_h,
+      fill = fill_cols["p1"],
+      alpha = 0.35,
+      color = NA
+    ) +
+    annotate(
+      "text",
+      x = leg_x2,
+      y = leg_y1,
+      label = label_p1,
+      hjust = 0,
+      size = legend_text_size / ggplot2::.pt
+    ) +
+    annotate(
+      "rect",
+      xmin = leg_x0,
+      xmax = leg_x0 + box_w,
+      ymin = leg_y2 - box_h,
+      ymax = leg_y2 + box_h,
+      fill = fill_cols["p2"],
+      alpha = 0.35,
+      color = NA
+    ) +
+    annotate(
+      "text",
+      x = leg_x2,
+      y = leg_y2,
+      label = label_p2,
+      hjust = 0,
+      size = legend_text_size / ggplot2::.pt
+    ) +
+    annotate(
+      "segment",
+      x = leg_x0,
+      xend = leg_x0 + box_w,
+      y = leg_y3,
+      yend = leg_y3,
+      color = "black",
+      linetype = "dashed",
+      linewidth = 0.9
+    ) +
+    annotate(
+      "text",
+      x = leg_x2,
+      y = leg_y3,
+      label = label_vline,
+      hjust = 0,
+      size = legend_text_size / ggplot2::.pt
+    ) +
+
+    coord_cartesian(
+      xlim = c(x_min - pad, x_max + pad),
+      ylim = c(0, y_max * 1.05)
+    ) +
+    scale_fill_manual(values = fill_cols) +
+    theme_minimal(base_size = axis_text_size) +
+    theme(
+      axis.text = element_text(size = axis_text_size),
+      axis.title = element_text(size = axis_title_size),
+      plot.title = element_text(size = title_size),
+      legend.position = "none"
+    ) +
+    labs(
+      x = xlab,
+      y = ylab,
+      title = title
+    )
+
+  return(p)
+}
+
+init_params <- function() {
+      list(B_effect = apply(extract_param_array(samples, 'B_effect'), 2, FUN=median),
+        G_effect = apply(extract_param_array(samples, 'G_effect'), 2, FUN=median),
+        sigma2 = apply(extract_param_array(samples, 'sigma2'), 2, FUN=median),
+        psi2 = apply(extract_param_array(samples, 'psi2'), 2, FUN=median),
+        a = apply(extract_param_array(samples, 'a'), 2, FUN=median),
+        b = apply(extract_param_array(samples, 'b'), 2, FUN=median),
+        c = apply(extract_param_array(samples, 'c'), 2, FUN=median))
+}
+
+get_pvalue <- function(loop_idx, draw_histogram=FALSE){
+  temp_obs <- data_table[loop_idx,]
+  new_data_table <- data_table[-loop_idx,]
+  i_index <- which(instrument == temp_obs$Instrument)
+  s_index <- which(source == temp_obs$Source)
+  p_index <- temp_obs$Passband
+  y_obs <- temp_obs$log_Photon
+  rank <- (i_index - 1) * P + p_index
+  temp <- as.vector(t(as.matrix(tau_modified)))[1:rank]
+  ip_index <- sum(!is.na(temp))
+  rank <- (s_index - 1) * P + p_index
+  temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+  sp_index <- sum(temp!=0)
+  
+  tab_1 <- table(data_table$Instrument, data_table$Passband)
+  tab_1_new <- table(new_data_table$Instrument, new_data_table$Passband)
+  tab_2 <- table(data_table$Source, data_table$Passband)
+  tab_2_new <- table(new_data_table$Source, new_data_table$Passband)
+  
+  # Original estimates
+  B_hat <- samples_full[,paste0('B_effect[',ip_index,']')]
+  G_hat <- samples_full[,paste0('G_effect[',sp_index,']')]
+  sigma2_hat <- samples_full[,paste0('sigma2[',i_index,']')]
+  y_mean_hat <- B_hat+G_hat-sigma2_hat/2
+  res_hat_full <- y_obs - y_mean_hat
+  y_hat <- y_mean_hat + rnorm(n=length(sigma2_hat),mean=0,sd=sqrt(sigma2_hat))
+  p_val_full <- 2*min(mean(y_obs > y_hat), mean(y_obs < y_hat))
+  #print(y_obs)
+  #print(mean(y_hat))
+  
+  if(sum(tab_1 < 1) < sum(tab_1_new < 1)){
+    return(c(as.integer(c(i_index, s_index, p_index, ip_index)), 
+             p_val_full, NA, 
+             quantile(res_hat_full, probs = c(0, 0.25, 0.5, 0.75, 1)),
+             rep(NA, 5)
+             ))
+  }
+  else if(sum(tab_2 < 1) < sum(tab_2_new < 1)){
+    return(c(as.integer(c(i_index, s_index, p_index, ip_index)), 
+             p_val_full, NA, 
+             quantile(res_hat_full, probs = c(0, 0.25, 0.5, 0.75, 1)),
+             rep(NA, 5)
+             ))
+  }
+  else{
+    print("1")
+    # New indexations
+    I_index <- NULL
+    S_index <- NULL
+    IP_index <- NULL
+    SP_index <- NULL
+    P_index <- as.integer(factor(new_data_table$Passband))
+    N <- nrow(new_data_table)
+    y <- new_data_table$log_Photon
+    IP_table <- table(new_data_table$Instrument, new_data_table$Passband)
+    SP_table <- table(new_data_table$Source, new_data_table$Passband)
+    SP_table <- as.data.frame(
+      matrix(subset(SP_table, !(row.names(SP_table) %in%
+                                  sources_to_delete)),
+             ncol = P), row.names = source)
+    for(n in c(1:N)){
+      I_index <- c(I_index, which(instrument == 
+                            as.character(new_data_table$Instrument[n])))
+      S_index <- c(S_index, which(source ==
+                            as.character(new_data_table$Source[n])))
+      rank <- (I_index[n] - 1) * P + P_index[n]
+      temp <- as.vector(t(as.matrix(tau_modified)))[1:rank]
+      IP_index <- c(IP_index, sum(!is.na(temp)))
+      rank <- (S_index[n] - 1) * P + P_index[n]
+      temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+      SP_index <- c(SP_index, sum(temp!=0))
+    }
+    IP <- max(IP_index)
+    SP <- max(SP_index)
+    y <- new_data_table$log_Photon
+    source_vec_length <- rep(0, S)
+    source_vec <- matrix(0, nrow = S, ncol = P)
+    for(s in 1:S){
+      temp_table <- subset(new_data_table, Source == source[s])
+      pass <- unique(temp_table$Passband)
+      temp <- length(pass)
+      source_vec[s,1:temp] <- pass
+      source_vec_length[s] <- temp
+    }
+    rank <- (s_index - 1) * P + p_index
+    temp <- as.vector(t(as.matrix(SP_table)))[1:rank]
+    sp_index <- sum(temp!=0)
+    print("2")
+    
+    # New estimates
+    data_list <- list(N=N, I=I, S=S, P=P, Tg=Tg, IP=IP, SP=SP,
+                  S2T = S2T_map, SP2S=SP2S_map, SP2P=SP2P_map,
+                  I_index=I_index, IP_index=IP_index, 
+                  SP_index=SP_index, N_H=N_H, sigma_p=sigma_p,
+                  Sigma=Sigma, alpha=3, beta=2*uncertainty_sq,
+                  source_vec_length=source_vec_length,
+                  u=6, v=0.5,
+                  lb=lower_bounds, ub=upper_bounds, y=y)
+    print("2")
+   fit_vb <- vb(object = model_stan, data = data_list, seed = seed, 
+                 iter = iter_vb, tol_rel_obj = 1e-3,
+                 output_samples = output_vb, algorithm = 'meanfield')
+#    params_vb <- rstan::extract(fit_vb, permuted = T)
+ #   fit_hmc <- sampling(object = model_stan, data = data_list, seed = seed,
+  #                      thin=thin, iter = iter, warmup = warmup, chains = chains,
+   #                     init = init_params,
+    #                    control = list(adapt_delta = 0.9, max_treedepth = 12))
+    print("2A")
+    get_stan_params(fit_vb)
+    B_hat <- samples[,paste0('B_effect[',ip_index,']')]
+    G_hat <- samples[,paste0('G_effect[',sp_index,']')]
+    sigma2_hat <- samples[,paste0('sigma2[',i_index,']')]
+    y_mean_hat <- B_hat+G_hat-sigma2_hat/2
+    res_hat_loo <- y_obs - y_mean_hat
+    y_hat <- y_mean_hat + rnorm(n=length(sigma2_hat),mean=0,sd=sqrt(sigma2_hat))
+    p_val_loo <- 2*min(mean(y_obs > y_hat), mean(y_obs < y_hat))
+    print("3")
+    
+    # Posterior predictive histograms (optional)
+    if(draw_histogram){
+      p <- plot_two_histograms(y_hat, y_hat_new, y_obs)
+      print(p)
+      if(save_histogram){
+        setwd(plot_loc)
+        ggsave(filename = paste0('Predictive_histogram_(',i_index,',',
+                                  s_index,',',p_index,').pdf'),
+               plot = p, device = cairo_pdf, width = 7, height = 5)
+      }
+    #print("4")
+    }
+    
+    return(c(as.integer(c(i_index, s_index, p_index, ip_index)), 
+             p_val_full, p_val_loo, 
+             quantile(res_hat_full, probs = c(0, 0.25, 0.5, 0.75, 1)),
+             quantile(res_hat_loo, probs = c(0, 0.25, 0.5, 0.75, 1))
+             ))
+  }
+}
+```
+```{r hist, warning=FALSE, echo=TRUE, eval=F}
+p_table <- rbind(NULL, get_pvalue(1, draw_histogram = T))
+p_table <- as.data.frame(p_table)
+colnames(p_table) <- c("I_index", "S_index", "P_index", "IP_index",
+                       "p_val_original","p_val_deleted",
+                       paste0("p1",c(1:5)),paste0("p2",c(1:5)))
+```
+
+# Calculate LOO p-value
+
+```{r main-forloop, warning=FALSE, message=TRUE, eval=T}
+start_time <- Sys.time()
+p_table <- data.frame(NULL)
+for(q in c(begin_index:end_index)){
+  print(q)
+  cat('\nLoop: ',(q-begin_index+1),'/',num_per_section,'\n')
+  out <- get_pvalue(q, draw_histogram = F)
+  if(!is.null(out)){
+    p_table <- rbind(p_table, round(out,4))
+  }
+}
+colnames(p_table) <- c("I_index", "S_index", "P_index", "IP_index",
+                       "p_val_full","p_val_loo",
+                       paste0("p1",c(1:5)),paste0("p2",c(1:5)))
+end_time <- Sys.time()
+elapsed_time <- end_time - start_time
+print(elapsed_time)
+print(p_table)
+if(save_table){
+  setwd(out_loc)
+  write.csv(p_table, file = paste0('Table_model_',selected_model,'_',
+                                   begin_index,'_',end_index,'.csv'))
+}
+```
+
+```{r main-parallel, warning=FALSE, message=TRUE, eval=F}
+run_parallel <- function(a,b){
+  start_time <- Sys.time()
+  results_list <- mclapply(c(a:b),
+                           FUN = function(x) get_pvalue(x, draw_histogram = FALSE),
+                           mc.cores = max(1,detectCores()-1))
+  results_list <- Filter(Negate(is.null), results_list)
+  p_table <- as.data.frame(do.call(rbind, results_list))
+  colnames(p_table) <- c('I_index', 'S_index', 'P_index',
+                         'IP_index','p_val_original',
+                         'p_val_deleted',paste0('p1',c(1:5)),
+                         paste0('p2',c(1:5)))
+  end_time <- Sys.time()
+  elapsed_time <- end_time - start_time
+  print(elapsed_time)
+  if(save_table){
+    setwd(out_loc)
+    write.csv(p_table, file = paste0('Table_model_',selected_model,'_',
+                                     a,'_',b,'.csv'))
+  }
+  return(p_table)
+}
+
+p_table <- run_parallel(a = begin_index, b = end_index)
+```
