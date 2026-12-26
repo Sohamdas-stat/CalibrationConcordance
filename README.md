@@ -1,16 +1,16 @@
 # CalibrationConcordance
 
-Research materials for Bayesian calibration concordance of space-based X-ray instruments.
+## Research materials for Bayesian calibration concordance of space-based X-ray instruments.
 
-Submitted to Royal Astronomical Society Techniques and Instruments (RASTI)
+### Submitted to Royal Astronomical Society Techniques and Instruments (RASTI)
 
-Software: R, Stan
+### Software: R, Stan
 
 Objective: Implementing Bayesian hierarchical model to small-sample data
 
 Includes: model implementations, observational inputs, model diagnostics, figures, manuscript drafts, presentations, and supporting literature.
 
-## Repository layout
+### Repository layout
 
 | Folder | Description |
 | --- | --- |
