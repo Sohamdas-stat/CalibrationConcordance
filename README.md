@@ -2,7 +2,7 @@
 
 ## Research materials for Bayesian calibration concordance of space-based X-ray instruments.
 
-### Submitted to Royal Astronomical Society Techniques and Instruments (RASTI)
+Submitted to Royal Astronomical Society Techniques and Instruments (RASTI)
 
 ### Software: R, Stan
 
